@@ -3,26 +3,37 @@
         "models": {
             "models/nemez/combine_soldiers/combine_soldier_pm.mdl": {
                 "name": "Combine Soldier",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_urban_pm.mdl": {
                 "name": "Combine Soldier Urban",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_recon_pm.mdl": {
                 "name": "Combine Soldier Recon",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_nova_pm.mdl": {
                 "name": "Combine Soldier Nova Prospect",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_border_patrol_pm.mdl": {
                 "name": "Combine Soldier Border Patrol",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_beta_pm.mdl": {
                 "name": "Combine Soldier Special Op.",
+                "skin": 0,
+                "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
+            },
+            "models/nemez/combine_soldiers/combine_soldier_coordinator_pm.mdl": {
+                "name": "Combine Soldier Coordinator",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             }
         },
@@ -38,14 +49,17 @@
         "models": {
             "models/nemez/combine_soldiers/combine_soldier_shotgunner_pm.mdl": {
                 "name": "Combine Soldier",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_urban_shotgunner_pm.mdl": {
                 "name": "Combine Soldier Urban",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_recon_pm.mdl": {
                 "name": "Combine Soldier Recon",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_nova_pm.mdl": {
@@ -55,16 +69,24 @@
             },
             "models/nemez/combine_soldiers/combine_soldier_border_patrol_pm.mdl": {
                 "name": "Combine Soldier Border Patrol",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_beta_pm.mdl": {
                 "name": "Combine Soldier Special Op.",
+                "skin": 0,
+                "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
+            },
+            "models/nemez/combine_soldiers/combine_soldier_coordinator_pm.mdl": {
+                "name": "Combine Soldier Coordinator",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             }
         },
         "leaderModels": {
             "models/nemez/combine_soldiers/combine_soldier_coordinator_pm.mdl": {
                 "name": "Combine Soldier Coordinator",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             }
         },
@@ -74,10 +96,12 @@
         "models": {
             "models/nemez/combine_soldiers/combine_soldier_elite_pm.mdl": {
                 "name": "Combine Elite",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_elite_wpu_pm.mdl": {
                 "name": "Combine Elite W.P.U.",
+                "skin": 0,
                 "bodygroups": [0, 0, 0, 0, 0]
             }
         },
@@ -87,7 +111,7 @@
         "models": {
             "models/skipp/snipers/combine_urban_sniper.mdl": {
                 "name": "Combine Soldier Marksman",
-                "bodygroups": [0, false, false, false, false, false, false, false],
+                "bodygroups": [0, false, false, false, false, false, false, 3],
                 "mats": {
                     "skipp/models/sniper/bishop_cape_greenscreen": "models/props_combine/com_shield001a",
                     "skipp/models/sniper/poncho_greenscreen": "models/props_combine/com_shield001a",
@@ -99,9 +123,10 @@
     },
     "ordinal": {
         "models": {
-            "models/jq/hlvr/characters/combine/combine_captain/combine_captain_hlvr_player.mdl": {
+            "models/wststr/hlvr/cmb_captain/cmb_captain_pm.mdl": {
                 "name": "Combine Ordinal",
-                "bodygroups": [0, 0]
+                "skin": 0,
+                "bodygroups": [2, 0, 0, 0, false, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0]
             }
         },
         "color": { "r": 0, "g": 220, "b": 220 }
@@ -110,8 +135,7 @@
         "models": {
             "models/wststr/hlvr/cmb_grunt/cmb_grunt_pm.mdl": {
                 "name": "Combine Grunt",
-                "skin": 2,
-                "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0]
+                "bodygroups": [1, 0, 0, 0, false, 1, 1, 1, 2, 0, 1, 1, 1, 0, 0, 0]
             }
         },
         "color": { "r": 0, "g": 220, "b": 220 }
@@ -127,10 +151,11 @@
     },
     "suppressor": {
         "models": {
-            "models/jq/hlvr/characters/combine/suppressor/combine_suppressor_hlvr_player.mdl": {
-                "name": "Combine A.P.F."
+            "models/wststr/hlvr/cmb_suppressor/cmb_suppressor_pm.mdl": {
+                "name": "Combine A.P.F.",
+                "bodygroups": [0, 1, 0, 0, false, 1, 0, 0, 0, 0, 0, 0, 0, 0, false, 2, 1]
             }
         },
-        "color": { "r": 0, "g": 220, "b": 220 }
+        "color": { "r": 200, "g": 150, "b": 0 }
     }
 }

@@ -496,7 +496,7 @@
             ],
             "primary": {
                 "weapon_pkm": {
-                    "name": "RPD",
+                    "name": "PKM",
                     "points": 6,
                     "ammoTypes": {
                         "1": {
