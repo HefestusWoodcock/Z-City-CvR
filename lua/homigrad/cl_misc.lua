@@ -141,3 +141,10 @@
 		list.Set("ContentCategoryIcons", cat, icon)
 	end
 --//
+
+hook.Add( "SpawnMenuOpen", "SpawnMenuWhitelist", function()
+	local ply = LocalPlayer()
+	if ply:IsSuperAdmin() then return end
+	if ply:IsAdmin() then return end
+	return false
+end )

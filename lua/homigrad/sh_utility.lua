@@ -532,6 +532,11 @@ end
 
 		--hg.addbonecallback(ply)
 
+		ply.bull = {
+			IsValid = function() return true end,
+			Remove = function() return end
+		}
+
 		if IsValid(ply) and ply:Alive() and not IsValid(ply.bull) and SERVER then
 			timer.Simple(1, function()
 				if not IsValid(ply) or not ply:Alive() then return end
@@ -827,7 +832,7 @@ local IsValid = IsValid
 		eyeang2.r = isangle(aimvec) and aimvec.r or ply:EyeAngles().r
 
 		//local pos = startpos or headm:GetTranslation() + (fakeCam and (headm:GetAngles():Forward() * 5 + headm:GetAngles():Up() * 0 + headm:GetAngles():Right() * 6) or (eyeAng:Up() * 1 + eyeang2:Forward() * 4))
-		local pos = startpos or headm:GetTranslation() + (fakeCam and (headm:GetAngles():Forward() * 2 + headm:GetAngles():Up() * -2 + headm:GetAngles():Right() * 3) or (eyeAng:Up() * 2 + headm:GetAngles():Right() * 4 + headm:GetAngles():Up() * 0  + headm:GetAngles():Forward() * (4 + (ply.PlayerClassName == "Combine" and 4 or 0))))
+		local pos = startpos or headm:GetTranslation() + (fakeCam and (headm:GetAngles():Forward() * 2 + headm:GetAngles():Up() * -2 + headm:GetAngles():Right() * 3) or (eyeAng:Up() * 2 + headm:GetAngles():Right() * 4 + headm:GetAngles():Up() * 0  + headm:GetAngles():Forward() * (4 + (ply.PlayerClassName == "combine" and 4 or 0))))
 
 		local trace = hg.hullCheck(ply:EyePos() - vector_up * 10, pos, ply)
 

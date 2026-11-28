@@ -139,7 +139,7 @@ end
 function MODULE:Register(instance)
     local moduleID = instance.uniqueID
 
-    if self.registry[moduleID] then 
+    if self.registry[moduleID] and not hg.loaded then 
         error(string.format(
             "Module with ID %s is already registered.", 
             moduleID))

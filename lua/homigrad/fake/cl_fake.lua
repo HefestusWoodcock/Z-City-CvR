@@ -668,11 +668,12 @@ hook.Add("Player_Death", "Fake", function(ply)
 end)
 
 ---This function is used to return either the Player entity, or their ragdoll.
----@return Entity ply
+---@return Entity chr
 function hg.GetCurrentCharacter(ply)
 	if not IsValid(ply) then return end
 
-	return (IsValid(ply.FakeRagdoll) and ply.FakeRagdoll) or ply
+	local chr = ply:Alive() and ply:GetNWEntity("FakeRagdoll") or ply:GetNWEntity("RagdollDeath")
+	return (IsValid(chr) and chr) or ply
 end
 
 hook.Add("Player Spawn", "fuckingremoveragdoll", function(ply)

@@ -1082,6 +1082,7 @@ if util.IsBinaryModuleInstalled("eightbit") then
 	end
 
 	require("eightbit")
+	_G.eightbit = eightbit
 
 	if eightbit.SetDamp1 then
 		eightbit.SetDamp1(0.85)
