@@ -100,7 +100,7 @@ if SERVER then
 		end
 	end
 
-	hook.Add("CanListenOthers", "radio", function(output, input, isChat, teamonly, text)
+	hook.Add("CanListenOverride", "radio", function(output, input, isChat, teamonly, text)
 		local wep = output:GetWeapon("weapon_walkie_talkie")
 
 		if not IsValid(wep) then
@@ -118,13 +118,15 @@ if SERVER then
 
 				wep:BippSound(input, 100)
 
-				if input:GetPos():DistToSqr(output:GetPos()) < 600000 and not output.organism.otrub and not input.organism.otrub then
-					return true
-				else
-					input:ChatPrint(output:GetNWString("PlayerName") .. ": " .. text)
+				input:zChatPrint(
+					Color(0, 140, 0),
+					"[RADIO-" .. wep.Frequency .. "] ",
+					output:GetNWString("PlayerName"),
+					": ",
+					text
+				)
 
-					return false
-				end
+				return false
 			else
 				return true, false
 			end

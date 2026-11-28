@@ -67,7 +67,7 @@ function zb:RoundThink()
 	end
 end
 
-hook.Add("CanListenOthers","RoundStartChat",function(output, input, isChat, teamonly, text)
+hook.Add("CanListenOverride","RoundStartChat",function(output, input, isChat, teamonly, text)
 	if zb.ROUND_STATE == 0 or zb.ROUND_STATE == 3 then return true, false end
 end)
 
