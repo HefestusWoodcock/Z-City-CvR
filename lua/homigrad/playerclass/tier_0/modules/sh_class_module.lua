@@ -29,6 +29,8 @@ function CLASS_MODULE:ValidatePlayer(player)
     return false
 end
 
+---@param classInstance PLAYER_CLASS
+---@param uniqueID string
 function CLASS_MODULE:Attach(classInstance, uniqueID)
     if not classInstance:IsInstanceOf(PLAYER_CLASS) then
         error(string.format(
@@ -54,9 +56,23 @@ function CLASS_MODULE:Off(player)
     return
 end
 
----Player class event that runs when the player has died.
+---Player class event that runs when the player has spawned.
+---@param player? Player Player on which the module method is called on.
+function CLASS_MODULE:PlayerSpawn(player)
+    return
+end
+
+---Player class event that runs when the player has spawned.
 ---@param player? Player Player on which the module method is called on.
 function CLASS_MODULE:PlayerDeath(player)
+    return
+end
+
+---Player class event that runs every think tick.
+---@param player Player
+---@param time number
+---@param dTime number
+function CLASS_MODULE:Think(player, time, dTime)
     return
 end
 

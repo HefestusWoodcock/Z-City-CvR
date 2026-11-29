@@ -379,6 +379,15 @@ module[2] = function(owner, org, timeValue)
 		org.needotrub = true
 	end
 
+	local death_from_shock = false
+	if org.alive
+		and (org.heart >= 1 or (org.lungsL[1] == 1 and org.lungsR[1] == 1))
+		and org.shock >= 70 then 
+
+		death_from_shock = true
+		org.alive = false
+	end
+
 	local death_from_braindamage = false
 	if org.brain >= 0.7 and org.alive then
 		death_from_braindamage = true

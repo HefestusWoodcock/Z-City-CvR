@@ -1,5 +1,7 @@
 ---@class PLAYER_CLASS
 local PLAYER_CLASS = hg.player_class
+---@type CLASS_MODULE
+local CLASS_MODULE = hg.module:GetType("class_module")
 
 ---@class DEFAULT : PLAYER_CLASS
 local DEFAULT = PLAYER_CLASS:New(
@@ -10,6 +12,10 @@ local DEFAULT = PLAYER_CLASS:New(
 DEFAULT.CanUseDefaultPhrase = true
 DEFAULT.CanEmitRNDSound = true
 DEFAULT.CanUseGestures = true
+
+CLASS_MODULE:GetRegistered("class_spawn")
+            :Attach(DEFAULT)
+
 
 if CLIENT then 
 

@@ -21,13 +21,12 @@ end
 function COMBINE_TAGLINES:On(player, data)
     local class = player.PlayerClassName
     local subClass = player.subClass
-    local isLead = player:IsLeader() or false
 
     ---@diagnostic disable-next-line:undefined-field
     local config = self:GetAttached(class).configs.tags[subClass]
 
-    local prefix = isLead and config.leaderPrefix or config.prefix
-    local tags = isLead and config.leaderTags or config.tags
+    local prefix = config.prefix
+    local tags = config.tags
 
     local tag = data.tagLine or self:GetRandomTag(tags)
     local tagLine = string.format(

@@ -41,9 +41,8 @@ hook.Add("PlayerInitializeSpawn", "PlayerClass", function(plySend)
 end)
 
 hook.Add("PostPlayerSpawn", "PlayerClass", function(ply)
-	hook.Run("PlayerClassSpawn")
+	hook.Run("PlayerClassSpawn", ply)
 	ply:PlayerClassEvent("PlayerSpawn")
-	ply:SetPlayerClass(ply.PlayerClassName)
 end)
 
 hook.Add("PostPostPlayerDeath", "PlayerClass", function(ply, ragdoll)
@@ -57,19 +56,133 @@ end)
 
 COMMANDS.assignclass = {
 	function(ply, args)
-		local className = string.lower(args[1]) or nil
-		if not className then return end
+		local classID = string.lower(args[1] or "")
+		if classID == "" then 
+			ply:zChatPrint(
+				Color(255, 150, 0), "[WARNING] ", 
+				color_white, "No <classID : string> argument given.")
+			return
+		end
 
-		if not ply:IsAdmin() then return end
-		
-		if #args > 2 then 
-			for i, ply2 in pairs(player.GetListByName(args[2])) do
-				ply2:SetPlayerClass(className)
-			end
-		else 
-			ply:SetPlayerClass(className)
+		local ok, class = pcall(PLAYER_CLASS.GetClass, PLAYER_CLASS, classID)
+		if not ok and not class then 
+			ply:zChatPrint(
+				Color(255, 0, 0), "[ERROR] ", 
+				color_white, "Class `" .. classID .. "` does not exist.")
+			return 
 		end
 		
+		local plyApply
+		if #args > 1 then
+			local plyTbl = player.GetListByName(args[2])
+			if #plyTbl == 0 then 
+				ply:zChatPrint(
+					Color(255, 150, 0), "[WARNING] ", 
+					color_white, "No player with this nickname were found.")
+				return
+			elseif #plyTbl > 1 then 
+				ply:zChatPrint(
+					Color(255, 150, 0), "[WARNING] ", 
+					color_white, "Too many players were found with a similar name.")
+				return
+			end
+
+			for _, ply2 in ipairs(plyTbl) do
+				ply2:SetPlayerClass(classID)
+				plyApply = ply2
+			end
+		else 
+			ply:SetPlayerClass(classID)
+			plyApply = ply
+		end
+
+		ply:zChatPrint(
+			Color(0, 200, 0), "[SUCCESS] ", 
+			color_white, "The class for player `" .. plyApply:Nick() .. "` has been set to `" .. class.className .. "`.")
 	end,
-	0
+	1
+}
+
+COMMANDS.removeclass = {
+	function(ply, args)		
+		local plyApply
+		if #args > 0 then
+			local plyTbl = player.GetListByName(args[2])
+			if #plyTbl == 0 then 
+				ply:zChatPrint(
+					Color(255, 150, 0), "[WARNING] ", 
+					color_white, "No player with this nickname were found.")
+				return
+			elseif #plyTbl > 1 then 
+				ply:zChatPrint(
+					Color(255, 150, 0), "[WARNING] ", 
+					color_white, "Too many players were found with a similar name.")
+				return
+			end
+
+			for _, ply2 in ipairs(plyTbl) do
+				ply2:SetPlayerClass("default")
+				plyApply = ply2
+			end
+		else 
+			ply:SetPlayerClass("default")
+			plyApply = ply
+		end
+
+		ply:zChatPrint(
+			Color(0, 200, 0), "[SUCCESS] ", 
+			color_white, "The class for player `" .. plyApply:Nick() .. "` has been reset.")
+	end,
+	1
+}
+
+local function CreateClassGiver(classID, pos, ang, respawnPlayer)
+	---@type ent_class_giver
+	local ent = ents.Create("ent_class_giver")
+	print(ent, IsValid(ent), scripted_ents.Get("ent_class_giver"))
+	ent:SetClassID(classID)
+	ent:SetRespawnPlayer(respawnPlayer)
+	ent:SetPos(pos)
+	ent:SetAngles(ang or angle_zero)
+	ent:Spawn()
+	return ent
+end
+
+COMMANDS.setclassgiver = {
+	function(ply, args) 
+        local classID = string.lower(args[1] or "")
+		if classID == "" then 
+			ply:zChatPrint(
+				Color(255, 150, 0), "[WARNING] ", 
+				color_white, "No <classID : string> argument given.")
+			return
+		end
+
+		local ok, class = pcall(PLAYER_CLASS.GetClass, PLAYER_CLASS, classID)
+		if not ok and not class then 
+			ply:zChatPrint(
+				Color(255, 0, 0), "[ERROR] ", 
+				color_white, "Class `" .. classID .. "` does not exist.")
+			return 
+		end
+		local respawnPlayer = tobool(args[2] or false)
+
+        local tr = ply:GetEyeTrace()
+        local ent 
+			= CreateClassGiver(
+				class.uniqueID,
+				tr.HitPos + tr.HitNormal * 10,
+				nil,
+				respawnPlayer)
+        undo.Create("Class Giver")
+            undo.AddEntity(ent)
+            undo.SetPlayer(ply)
+        undo.Finish()
+
+		ply:zChatPrint(
+			Color(0, 200, 0), "[SUCCESS] ", 
+			color_white, "The class giver entity for class `" .. class.className .. "` has been placed.",
+			color_white, "\n The respawn feature for the entity is " .. (respawnPlayer and "enabled" or "disabled") .. ".")
+	end,
+	1
 }

@@ -1,13 +1,28 @@
----@type PLAYER_CLASS
-local PLAYER_CLASS = hg.player_class
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
 ---@type CLASS_LOADOUTS
-local CLASS_LOADOUTS = CLASS_MODULE:GetRegistered("class_loadouts")
+local CLASS_LOADOUTS = hg.module:GetType("class_module"):GetRegistered("class_loadouts")
 local DERMA = hg.derma
 
-local sizeX, sizeY = ScrW() * 0.75, ScrH() * 0.75
-local gap = 8
+-- Layout metrics. These used to be fixed when the file loaded, so a different
+-- resolution (or a changed one) left them stale. They are now recomputed every
+-- time the menu opens (RefreshMetrics) and when the screen size changes.
+local sizeX, sizeY, gap
+local menuFrame
+
+---Scales a pixel value designed for 1080p to the current screen height.
+---Height-based on purpose: width-based scaling (ScreenScale) blows up on ultrawide screens.
+---@param n number
+---@return number
+local function S(n)
+    return math.max(math.Round(n * ScrH() / 1080), 1)
+end
+
+local function RefreshMetrics()
+    sizeY = ScrH() * 0.75
+    -- Cap the width at 16:9 so ultrawide monitors don't get a stretched menu
+    sizeX = math.min(ScrW() * 0.75, sizeY * 16 / 9)
+    gap = S(8)
+end
+RefreshMetrics()
 
 local colors = {}
 colors.mainBG = Color(25,25,30,220)
@@ -27,9 +42,123 @@ colors.previewBorder = Color(255,200,50,255)
 
 local elements = {  }
 
+local ALERT = {
+    bg     = Color(20, 8, 10, 245),
+    dim    = Color(90, 0, 0),
+    bright = Color(255, 40, 40),
+    text   = Color(235, 235, 235),
+}
+local ALERT_FLASH_TIME = 3   -- seconds of flashing, then it stays solid
+local ALERT_LIFETIME   = 10  -- auto-close after this many seconds
+local alertFrame
+
+---Shows a flashing error pop-up in the centre of the screen.
+---Only one is shown at a time; a new call replaces the old one.
+---@param message string
+---@param title? string Defaults to "LOADOUT ERROR".
+local function ShowLoadoutAlert(message, title)
+    if IsValid(alertFrame) then alertFrame:Remove() end
+    title = title or "LOADOUT ERROR"
+    surface.PlaySound("buttons/button10.wav")
+
+    local w = math.max(sizeX * 0.35, S(420))
+    local h = math.max(sizeY * 0.24, S(200))
+    local headerH = S(40)
+
+    local frame = vgui.Create("DFrame")
+    alertFrame = frame
+    frame:SetSize(w, h)
+    frame:Center()
+    frame:SetTitle("")
+    frame:ShowCloseButton(false)
+    frame:SetDraggable(false)
+    frame:MakePopup()
+    frame:SetAlpha(0)
+    frame:AlphaTo(255, 0.15, 0)
+
+    local born = CurTime()
+    local baseX, baseY = frame:GetPos()
+    local flashCol = Color(255, 40, 40)
+
+    -- 0..1, pulsing while flashing, solid afterwards
+    local function Flash()
+        local age = CurTime() - born
+        if age >= ALERT_FLASH_TIME then return 1 end
+        return math.abs(math.sin(age * 9))
+    end
+
+    -- Child panel used only for its per-frame Think (shake + auto-close),
+    -- so DFrame's own Think is left alone.
+    local anim = vgui.Create("Panel", frame)
+    anim:SetSize(0, 0)
+    anim.Think = function()
+        local age = CurTime() - born
+        if age < 0.35 then
+            frame:SetPos(baseX + math.sin(age * 70) * 8 * (1 - age / 0.35), baseY)
+        elseif age < 0.4 then
+            frame:SetPos(baseX, baseY)
+        end
+        if age > ALERT_LIFETIME then frame:Remove() end
+    end
+
+    frame.Paint = function(self, pw, ph)
+        local f = Flash()
+        flashCol.r = Lerp(f, ALERT.dim.r, ALERT.bright.r)
+        flashCol.g = Lerp(f, ALERT.dim.g, ALERT.bright.g)
+        flashCol.b = Lerp(f, ALERT.dim.b, ALERT.bright.b)
+
+        surface.SetDrawColor(ALERT.bg)
+        surface.DrawRect(0, 0, pw, ph)
+
+        -- header strip
+        surface.SetDrawColor(flashCol)
+        surface.DrawRect(0, 0, pw, headerH)
+        draw.SimpleText("! " .. title, "HomigradFontLarge", S(14), headerH / 2,
+            ALERT.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+
+        -- flashing border
+        surface.SetDrawColor(flashCol)
+        surface.DrawOutlinedRect(0, 0, pw, ph, 2)
+    end
+
+    local button = vgui.Create("DButton", frame)
+    button:SetText("OK")
+    button:SetFont("HomigradFontMedium")
+    button:SetTextColor(ALERT.text)
+    button:Dock(BOTTOM)
+    button:DockMargin(S(12), 0, S(12), S(12))
+    button:SetTall(S(34))
+    button.Paint = function(self, bw, bh)
+        surface.SetDrawColor(self:IsHovered() and ALERT.bright or ALERT.dim)
+        surface.DrawRect(0, 0, bw, bh)
+    end
+    button.DoClick = function() frame:Remove() end
+
+    local label = vgui.Create("DLabel", frame)
+    label:SetFont("HomigradFontMedium")
+    label:SetTextColor(ALERT.text)
+    label:SetText(message)
+    label:SetWrap(true)
+    label:SetContentAlignment(7)
+    label:Dock(FILL)
+    label:DockMargin(S(14), headerH + S(12), S(14), S(8))
+
+    frame.OnKeyCodePressed = function(self, key)
+        if key == KEY_ESCAPE or key == KEY_ENTER then self:Remove() end
+    end
+
+    return frame
+end
+
 ---@param data table
 local function ApplyPresetData(data) 
     if not data then return end
+
+    local tagLine = data.tagLine
+    local tagLines = elements.tagline
+    if tagLine and tagLines then 
+        DERMA.SelectComboByData(tagLines, tagLine)
+    end
 
     local appearance = data.appearance
     local appearances = elements.appearance
@@ -71,7 +200,7 @@ local function ApplyPresetData(data)
             group = elements[title]
             if saved.ammoType and group.ammoType then 
                 DERMA.SelectComboByData(group.ammoType, saved.ammoType)
-            end 
+            end
             if saved.ammo and group.ammo then 
                 group.ammo:SetValue(saved.ammo)
             end
@@ -111,12 +240,6 @@ local function ParseInput()
         data.tagLine = tag or nil
     end
 
-    if elements.squad then 
-        local squadCBox = elements.squad
-        local name, callSign = squadCBox:GetSelected()
-        data.squad = callSign or nil
-    end
-
     local appearance = {}
     local viewer = elements.viewer
     local ent = viewer:GetEntity()
@@ -132,7 +255,7 @@ local function ParseInput()
     appearance.mats = viewer.mats
     ---@type { r: number, g: number, b: number }
     local color = viewer.playerColor
-    color = Vector(color.r * (1 / 255), color.g * (1 / 255), color.b * (1 / 255))
+    color = Color(color.r, color.g, color.b):ToVector()
     appearance.color = color
     data.appearance = appearance
 
@@ -176,7 +299,7 @@ local function ParseInput()
             local attachments = {}
             if elements.primary.attachments then 
                 for placement, attachmentCBox in pairs(elements.primary.attachments) do 
-                    if not attachmentCBox then continue end
+                    if not (attachmentCBox and attachmentCBox.GetSelected) then continue end
                     local name, class = attachmentCBox:GetSelected()
                     if not class then continue end
                     attachments[placement] = class
@@ -303,71 +426,33 @@ local function DrawTaglineCBox(parent)
         highlightText = colors.highlightText,
         border = colors.border }
 
-    local classCBox = elements.class
     local subClassCBox = elements.subClass
     DERMA.HookPanelMethod(subClassCBox, "OnSelect", function(self, index, value, data)
         local class = lply:GetPlayerClass()
         local subClass = data
 
         elements.tagline = nil
-        elements.squad = nil
         parent:Clear()
         
         ---@type CLASS_TAGLINES
         local tagLines = class:GetModule("class_taglines")
-        local tags
         if tagLines then 
             local tagLineCBox = DERMA.CreateStyledCBox(
                 parent, 
                 "Select your Tagline", 
                 "HomigradFontMedium", 
                 colors)
-
             
-            tags = class:GetSubConfig("tags", subClass)
+            local tags = class:GetSubConfig("tags", subClass)
             for _, tag in ipairs(tags.tags) do 
                 tagLineCBox:AddChoice(string.NiceName(tag), tag)
             end
 
             elements.tagline = tagLineCBox
         end
-
-        ---@type CLASS_SQUADS
-        local squads = class:GetModule("class_squads")
-        if squads then 
-            local squadCBox = DERMA.CreateStyledCBox(
-                parent, 
-                "Select your Squad", 
-                "HomigradFontMedium", 
-                colors)
-            
-            squadCBox.OnSelect = function(self, index, value, data)
-                if not elements.tagline then return end
-                local tagLineCBox = elements.tagline
-
-                tagLineCBox:Clear()
-                tagLineCBox:SetValue("Select Your Tagline")
-                if data == "new" then 
-                    local tags = tags.leaderTags or tags.tags
-                    for _, tag in ipairs(tags) do 
-                        tagLineCBox:AddChoice(string.NiceName(tag), tag)
-                    end
-                else 
-                    for _, tag in ipairs(tags.tags) do 
-                        tagLineCBox:AddChoice(string.NiceName(tag), tag)
-                    end
-                end
-            end
-
-            local callSigns = squads:GetAllCallSigns()
-            DERMA.PopulateComboBox(squadCBox, callSigns)
-            squadCBox:AddChoice("Make New Squad", "new", table.Count(callSigns) <= 0)
-
-            elements.squad = squadCBox
-        end
-
-        DERMA.ChildrenFitWidth(parent, gap / 2)
     end)
+
+    DERMA.ChildrenFitWidth(parent, gap / 2)
 end
 
 ---@param parent Panel
@@ -517,8 +602,8 @@ local function DrawAppearancePanel(parent)
         local subClass = data
         
         appearancePanel:Clear()
+        ---@type CLASS_APPEARANCE
         local appearances = class:GetModule("class_appearance")
-        local squad = elements.squad
         if appearances then
             appearances = appearances:GetClassAppearances(class, subClass)
             viewer:SetModel("")
@@ -535,19 +620,6 @@ local function DrawAppearancePanel(parent)
             local models = appearances.models
             for modelPath, modelData in pairs(models) do 
                 modelCombo:AddChoice(modelData.name, modelPath)
-            end
-
-            if squad then
-                DERMA.HookPanelMethod(squad, "OnSelect", function(self, index, value, data)
-                    modelCombo:Clear()
-
-                    modelCombo:SetValue("Select your Model")
-                    models = data == "new" and appearances.leaderModels or appearances.models
-                    for modelPath, modelData in pairs(models) do 
-                        modelCombo:AddChoice(modelData.name, modelPath)
-                    end
-                end)
-                squad:OnSelect(nil, squad:GetSelected())
             end
 
             modelCombo.OnSelect = function(self, index, value, data)
@@ -691,11 +763,11 @@ local function DrawWeaponComboBox(panel, cBox, config, title)
 
     cBox.OnSelect = function(self, index, value, data)
         DERMA.ClearExceptIndex({ [1] = true }, panel)
-        if value == "None" or data == "None" then 
-            elements[title].ammoType = nil
-            elements[title].ammo = nil
-            elements[title].attachments = nil
+        elements[title].ammoType = nil
+        elements[title].ammo = nil
+        elements[title].attachments = nil
 
+        if value == "None" or data == "None" then 
             limit:RecalculatePoints()
             panel:InvalidateLayout(true)
             panel:SizeToChildren(false, true)
@@ -744,7 +816,7 @@ local function DrawWeaponComboBox(panel, cBox, config, title)
 
             local cBox = elements[title].weapon
             local name, class = cBox:GetSelected()
-            if class then 
+            if class and config[class] then 
                 data = config[class]
                 totalCost = totalCost + data.points or 0
             else return totalCost end
@@ -753,7 +825,7 @@ local function DrawWeaponComboBox(panel, cBox, config, title)
             if ammoTypesCBox then 
                 local name, id = ammoTypesCBox:GetSelected()
                 local ammoNum =  elements[title].ammo
-                local ammo = ammoNum and ammoNum:GetValue()
+                local ammo = ammoNum and ammoNum:GetValue() or 0
                 if wep and id then 
                     local ammoData = data.ammoTypes[id]
                     totalCost = totalCost + ammo * ammoData.points
@@ -774,7 +846,6 @@ local function DrawWeaponComboBox(panel, cBox, config, title)
 
             return totalCost
         end
-        
 
         limit:RecalculatePoints()
 
@@ -1085,10 +1156,9 @@ local function CreateRightContainer(parent)
         function saveContainer:Paint(w, h) return end
 
         local presetEntry = vgui.Create("DTextEntry",saveContainer)
-        presetEntry:SetSize(ScreenScale(164),ScreenScale(15))
         presetEntry:SetFont("HomigradFont")
         presetEntry:Dock(FILL)
-        presetEntry:DockMargin(4, 0, 0, 0)
+        presetEntry:DockMargin(S(4), 0, 0, 0)
         presetEntry:SetContentAlignment(5)
         presetEntry.Paint = function(self, w, h)
             draw.RoundedBox(0, 0, 0, w, h, colors.bg)
@@ -1136,7 +1206,11 @@ local function CreateRightContainer(parent)
 end
 
 local function DrawMenu()
+    if IsValid(menuFrame) then menuFrame:Remove() end
+    RefreshMetrics()
+
     local frame = vgui.Create("ZFrame")
+    menuFrame = frame
     frame:SetSize(sizeX, sizeY)
     frame:Center()
     frame:SetTitle("Class Selector")
@@ -1170,15 +1244,31 @@ local function DrawMenu()
         local limit = elements.limit
             
         local class = lply:GetPlayerClass()
-        if not class then return end
-        local subClassName, subClass = subClassCBox:GetSelected()
-        if not class.subClasses[subClass] then return end
+        if not class then 
+            frame:Close()
+            lply:ChatPrint("You do not have a class set.")
+            return 
+        end
+        local subClass = select(2, subClassCBox:GetSelected())
+        if not class.subClasses[subClass] then 
+            ShowLoadoutAlert("You have not selected a subclass.", "Loadout Selection Error")
+            return 
+        end
 
-        if limit:IsOverLimit() then return end
-        if not viewer:GetEntity() then return end
+        if limit:IsOverLimit() then 
+            ShowLoadoutAlert("You have gone over the point limit.", "Loadout Selection Error")
+            return 
+        end
+        if not viewer:GetEntity() then 
+            ShowLoadoutAlert("You have not selected a model.", "Loadout Selection Error")
+            return 
+        end
         
         local data = ParseInput()
-        if not data then return end
+        if not data then 
+            ShowLoadoutAlert("Loadout data couldn't be parsed.", "Loadout Selection Error")
+            return 
+        end
         CLASS_LOADOUTS.SetLastPreset(class.uniqueID, subClass, data)
 
         netstream.Start(
@@ -1189,5 +1279,13 @@ local function DrawMenu()
         frame:Close()
     end
 end
+
+-- The menu is laid out once from the current resolution, so close it if the
+-- screen size changes while it is open. Reopening rebuilds it at the new size.
+hook.Add("OnScreenSizeChanged", "LoadoutMenuResize", function()
+    RefreshMetrics()
+    if IsValid(menuFrame) then menuFrame:Remove() end
+    if IsValid(alertFrame) then alertFrame:Remove() end
+end)
 
 CLASS_LOADOUTS.DrawMenu = DrawMenu

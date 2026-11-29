@@ -38,51 +38,37 @@ local SQUAD_DOWN = {
     }
 }
 
+if CLIENT then 
+    function COMBINE_SQUADS:ValidatePlayer(player)
+        if player.PlayerClassName == "overwatch" then return true end
+
+        self:Super("ValidatePlayer", player)
+    end
+end
+
 function COMBINE_SQUADS:On(player, data)
     self:Super("On", player, data)
 
     if SERVER then 
         local callSign = data["squad"] or nil
-        local isLead = false
-        local squad
+        if not callSign or callSign == "none" then return end
 
+        local squad
         if callSign == "new" then
             callSign, squad = self:CreateNewSquad(player)
             isLead = true
         else 
-            callSign, squad = self:GetOpenSquad(player)
-            if not callSign then 
-                callSign, squad = self:CreateNewSquad(player)
-                isLead = true
-            end
+            squad = self:GetSquad(callSign)
+            if not squad then return end
         end
 
-        self:AddPlayerToSquad(player, callSign)
+        self:AssignPlayerToSquad(player, callSign)
         if isLead then
-            -- We call the super of `MakeSquadLead` here as to not
-            -- trigger the sound effect, as that only works when
-            -- the Combine taglines are set.
+            -- Call the super method to not trigger sound-effect.
             self:Super("MakeSquadLead", player)
         end
 
     end
-end
-
-function COMBINE_SQUADS:Off(player)
-    if SERVER then
-        local callSign, squad = self:GetPlayerSquad(player)
-        local isLead = player:IsLeader()
-
-        self:DeassignPlayerFromSquad(player)
-
-        if #squad.members <= 0 then 
-            self:DeleteSquad(callSign)
-        elseif isLead then
-            self:MakeSquadLead(squad.members[math.random(#squad.members)])
-        end
-    end
-
-    self:Super("Off", player)
 end
 
 local function RadioNotify(sounds, player)
@@ -151,6 +137,17 @@ if SERVER then
             table.Add(sounds, SQUAD_DOWN[2])
 
             RadioNotify(sounds, player)
+        end
+    end
+
+    function COMBINE_SQUADS:DeassignPlayerFromSquad(player)
+        local isLead = self:IsPlayerSquadLead(player)
+        ---@type string, Squad
+        local callSign, squad = self:Super("DeassignPlayerFromSquad", player)
+        if not callSign then return end
+
+        if #squad.members > 0 and isLead then
+            self:MakeSquadLead(squad.members[math.random(#squad.members)])
         end
     end
 

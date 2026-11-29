@@ -56,6 +56,7 @@ function COMBINE_SOUNDS:Init()
             end
         end)]]
 
+        --[[
         self:AddSoundHookToClass(self.HOOK_TYPE.RELOAD, function(weapon)
             local player = weapon:GetOwner()
             if not IsValid(player) then return end
@@ -74,7 +75,7 @@ function COMBINE_SOUNDS:Init()
 
                 end
             end
-        end)
+        end)]]
 
         --[[
         self:AddSoundHookToClass(self.HOOK_TYPE.DEATH, function(player)

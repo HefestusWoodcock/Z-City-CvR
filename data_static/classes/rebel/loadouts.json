@@ -443,7 +443,7 @@
                 "weapon_walkie_talkie"
             ],
             "primary": {
-                "weapon_ifaklgustaf": {
+                "weapon_carlgustaf": {
                     "name": "Carl-Gustaf M3",
                     "points": 4,
                     "ammoTypes": {
