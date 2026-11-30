@@ -17,13 +17,15 @@ CIVIL_PROTECTION.subClasses = {
     i1 = true,
     rl = true
 }
+
 CIVIL_PROTECTION.moduleLoadOrder = {
     "class_sounds",
     "class_squads",
     "class_loadouts",
     "class_appearance",
     "class_taglines",
-    "class_hud"
+    "class_hud",
+    "class_spawn"
 }
 
 CLASS_MODULE:GetRegistered("class_squads")
@@ -41,6 +43,8 @@ CLASS_MODULE:GetRegistered("class_sounds")
             :Attach(CIVIL_PROTECTION)
 CLASS_MODULE:GetRegistered("class_hud")
             :GetRegistered("combine_hud")
+            :Attach(CIVIL_PROTECTION)
+CLASS_MODULE:GetRegistered("class_spawn")
             :Attach(CIVIL_PROTECTION)
 
 CIVIL_PROTECTION.NoFreeze = true
@@ -65,6 +69,32 @@ function CIVIL_PROTECTION:Off(player)
     end
 
     self:Super("Off", player)
+end
+
+if CLIENT then 
+
+    concommand.Add("hg_test", function(ply, cmd, args, argStr)
+        if CLIENT then 
+            for k, v in pairs(CIVIL_PROTECTION.configs) do 
+                print(tostring(k) .. " | " .. tostring(v))
+            end
+
+            local tags = CIVIL_PROTECTION.configs.tags
+            for k, v in pairs(tags) do 
+                print(tostring(k) .. " | " .. tostring(v))
+            end
+        end
+
+        for k, v in pairs(CIVIL_PROTECTION.configs) do 
+            print(tostring(k) .. " | " .. tostring(v))
+        end
+
+        local tags = CIVIL_PROTECTION.configs.tags
+        for k, v in pairs(tags) do 
+            print(tostring(k) .. " | " .. tostring(v))
+        end
+    end)
+
 end
 
 ---@warning This is a leaf class, and as such, no new object can be instantiated.

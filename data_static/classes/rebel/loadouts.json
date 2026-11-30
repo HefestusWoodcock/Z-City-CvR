@@ -45,14 +45,14 @@
             "primary": {
                 "weapon_fnfalpara": {
                     "name": "FN FAL Para",
-                    "points": 5,
+                    "points": 4,
                     "ammoTypes": {
                         "1": {
                             "name": "7.62x51mm",
                             "points": 1
                         },
                         "2": {
-                            "name": "7.62x51 M993",
+                            "name": "7.62x51mm M993",
                             "points": 3
                         }
                     },
@@ -62,6 +62,20 @@
                                 "name": "Walther MRS Red-Dot",
                                 "points": 2
                             }
+                        }
+                    }
+                },
+                "weapon_fnfal": {
+                    "name": "FN FAL",
+                    "points": 4,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "7.62x51mm",
+                            "points": 1
+                        },
+                        "2": {
+                            "name": "7.62x51mm M993",
+                            "points": 2
                         }
                     }
                 },
@@ -91,12 +105,22 @@
                         }
                     }
                 },
+                "weapon_vz58": {
+                    "name": "SA vz. 58",
+                    "points": 4,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "7.62x39mm BP gzh",
+                            "points": 1
+                        }
+                    }
+                },
                 "weapon_mp7": {
                     "name": "H&K MP7",
                     "points": 4,
                     "ammoTypes": {
-                        "1": {
-                            "name": "4.6x30mm",
+                        "2": {
+                            "name": "4.6x30mm AP-SX",
                             "points": 1
                         }
                     },
@@ -112,6 +136,20 @@
                                 "name": "SilencerCO Saker ACR",
                                 "points": 2
                             }
+                        }
+                    }
+                },
+                "weapon_mp40": {
+                    "name": "MP40",
+                    "points": 3,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "9x19mm Parabellum",
+                            "points": 1
+                        },
+                        "4": {
+                            "name": "9x19mm PBP",
+                            "points": 2
                         }
                     }
                 }
@@ -167,8 +205,8 @@
                     "name": "Morphine",
                     "points": 1
                 },
-                "weapon_car": {
-                    "name": "Car First Aid Kit",
+                "weapon_ifak": {
+                    "name": "IFAK Individual First Aid Kit",
                     "points": 1
                 },
                 "weapon_cms": {
@@ -234,8 +272,8 @@
                     "name": "H&K MP7",
                     "points": 4,
                     "ammoTypes": {
-                        "1": {
-                            "name": "4.6x30mm",
+                        "2": {
+                            "name": "4.6x30mm AP-SX",
                             "points": 1
                         }
                     },
@@ -265,6 +303,24 @@
                 "weapon_maverickshot": {
                     "name": "Mossberg Maverick 88",
                     "points": 3,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "12/70 Gauge",
+                            "points": 1
+                        },
+                        "3": {
+                            "name": "12/70 Slug",
+                            "points": 1
+                        },
+                        "4": {
+                            "name": "12/70 RIP",
+                            "points": 1
+                        }
+                    }
+                },
+                "weapon_spas12": {
+                    "name": "Franchi SPAS-12",
+                    "points": 4,
                     "ammoTypes": {
                         "1": {
                             "name": "12/70 Gauge",
@@ -342,8 +398,8 @@
                     "name": "Morphine",
                     "points": 1
                 },
-                "weapon_car": {
-                    "name": "Car First Aid Kit",
+                "weapon_ifak": {
+                    "name": "IFAK Individual First Aid Kit",
                     "points": 1
                 },
                 "weapon_cms": {
@@ -466,8 +522,8 @@
                     "name": "Morphine",
                     "points": 1
                 },
-                "weapon_car": {
-                    "name": "Car First Aid Kit",
+                "weapon_ifak": {
+                    "name": "IFAK Individual First Aid Kit",
                     "points": 1
                 },
                 "weapon_cms": {
@@ -512,13 +568,13 @@
                     "points": 5,
                     "ammoTypes": {
                         "1": {
-                            "name": "5.56x45MM",
+                            "name": "5.56x45mm",
                             "points": 4
                         }
                     }
                 },
                 "weapon_fnmodeld": {
-                    "name": "FN Model D",
+                    "name": "FN Model D [B.A.R. Derivative]",
                     "points": 5,
                     "ammoTypes": {
                         "1": {
@@ -528,16 +584,12 @@
                     }
                 },
                 "weapon_stoner63": {
-                    "name": "Stoner 63",
+                    "name": "Stoner 63 [MAG-FED]",
                     "points": 4,
                     "ammoTypes": {
-                        "1": {
-                            "name": "5.56x45mm",
-                            "points": 1
-                        },
                         "3": {
                             "name": "5.56x45mm M855A1",
-                            "points": 2
+                            "points": 1
                         }
                     }
                 }
@@ -580,8 +632,8 @@
                     "name": "Morphine",
                     "points": 1
                 },
-                "weapon_car": {
-                    "name": "Car First Aid Kit",
+                "weapon_ifak": {
+                    "name": "IFAK Individual First Aid Kit",
                     "points": 1
                 },
                 "weapon_cms": {
@@ -693,8 +745,8 @@
                     "name": "Morphine",
                     "points": 1
                 },
-                "weapon_car": {
-                    "name": "Car First Aid Kit",
+                "weapon_ifak": {
+                    "name": "IFAK Individual First Aid Kit",
                     "points": 1
                 },
                 "weapon_cms": {
@@ -742,15 +794,62 @@
                 "weapon_melee",
                 "hg_flashlight",
                 "weapon_walkie_talkie",
-                "weapon_medical_pda"
+                "weapon_medical_pda",
+                "weapon_ifak"
             ],
             "primary": {
-                "weapon_miniuzi": {
-                    "name": "Mini-Uzi",
-                    "points": 2,
+                "weapon_m1garand": {
+                    "name": "M1 Garand",
+                    "points": 4,
+                    "ammoTypes": {
+                        "2": {
+                            "name": "7.62x51mm M993",
+                            "points": 2
+                        }
+                    }
+                },
+                "weapon_mp7": {
+                    "name": "H&K MP7",
+                    "points": 4,
+                    "ammoTypes": {
+                        "2": {
+                            "name": "4.6x30mm AP-SX",
+                            "points": 1
+                        }
+                    },
+                    "attachments": {
+                        "sight": {
+                            "holo1": {
+                                "name": "EOTech 552",
+                                "points": 1
+                            }
+                        }
+                    }
+                },
+                "weapon_ithaca37": {
+                    "name": "Ithaca Model 37",
+                    "points": 3,
                     "ammoTypes": {
                         "1": {
-                            "name": "9x19mm Parabellum",
+                            "name": "12/70 Gauge",
+                            "points": 1
+                        },
+                        "3": {
+                            "name": "12/70 Slug",
+                            "points": 1
+                        },
+                        "4": {
+                            "name": "12/70 RIP",
+                            "points": 1
+                        }
+                    }
+                },
+                "weapon_devochkaump": {
+                    "name": "H&K UMP-45",
+                    "points": 3,
+                    "ammoTypes": {
+                        "3": {
+                            "name": ".45 ACP +P",
                             "points": 1
                         }
                     }
@@ -806,10 +905,6 @@
                 "weapon_fentanyl": {
                     "name": "Fentanyl",
                     "points": 2
-                },
-                "weapon_grizzly": {
-                    "name": "Grizzly Medical Kit.",
-                    "points": 4
                 }
             }
         }

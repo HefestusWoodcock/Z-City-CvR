@@ -2,7 +2,6 @@
 hg.organism.module = hg.organism.module or {}
 local module = hg.organism.module
 hg.organism.lastindex = hg.organism.lastindex or 1000000
-
 hook.Add("Org Clear", "Main", function(org)
 	org.alive = true
 	org.otrub = false
@@ -129,6 +128,10 @@ local function send_organism(org, ply)
 	sendtable.rarm = org.rarm
 	sendtable.larm = org.larm
 	sendtable.pelvis = org.pelvis
+	sendtable.skull = org.skull
+	sendtable.chest = org.chest
+	sendtable.internalBleed = org.internalBleed
+	sendtable.internalBleedHeal = org.internalBleedHeal
 	sendtable.disorientation = org.disorientation
 	sendtable.brain = org.brain
 	sendtable.o2 = org.o2
@@ -809,7 +812,7 @@ end
 concommand.Add("hg_fixdislocation", function(ply, cmd, args)
 	local fixer = ply
 
-	if math.Round(tonumber(args[2])) == 1 then
+	if args and args[2] and math.Round(tonumber(args[2])) == 1 then
 		ply = hg.eyeTrace(fixer).Entity
 	end
 

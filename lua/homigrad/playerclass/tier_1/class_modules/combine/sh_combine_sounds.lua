@@ -9,81 +9,89 @@ local COMBINE_SOUNDS
         "This module is used to generate sounds and phrases for Combine and Civil Protection units.")
 
 function COMBINE_SOUNDS:Init()
-    self:AddSoundHookToClass(self.HOOK_TYPE.FOOTSTEPS, function(player)
-        local chr = hg.GetCurrentCharacter(player)
-        if not self:ValidatePlayer(player) then return end
 
-        if player:Alive() then
-            local sounds = self:GetSounds(player, "footsteps")
-            if not sounds then return end
+    if SERVER then 
 
-            player.CombineLerpedFootstep 
-                = LerpFT(0.5,
-                    player.CombineLerpedFootStep or 60, 
-                    (not player:IsSprinting() and (player:KeyDown(IN_DUCK) or player:KeyDown(IN_WALK))) and 20 or 60)
-            if IsValid(player.FakeRagdoll) and player:GetNetVar("lastFake") == 0 then return end
+        self:AddSoundHookToClass(self.HOOK_TYPE.FOOTSTEPS, function(player)
+            local chr = hg.GetCurrentCharacter(player)
+            if not self:ValidatePlayer(player) then return end
 
-            chr:EmitSound(
-                sounds[math.random(#sounds)], 
-                player.CombineLerpedFootstep)
-        end
-    end)
+            if player:Alive() then
+                local sounds = self:GetSounds(player, "footsteps")
+                if not sounds then return end
 
-    --[[
-    local hitgroups_sounds = {
-        [HITGROUP_STOMACH] = true,
-        [HITGROUP_CHEST]   = true,
-        [HITGROUP_LEFTARM] = false,
-        [HITGROUP_RIGHTARM] = false,
-        [HITGROUP_RIGHTLEG] = false,
-        [HITGROUP_LEFTLEG]  = false
-    }
-    self:AddSoundHookToClass(self.HOOK_TYPE.PAIN, function(player, dmgInfo, hitgroup, ent)
-        if self:ValidatePlayer(player) then
-            local sounds = self:GetSounds(player, "pain")
+                player.CombineLerpedFootstep 
+                    = LerpFT(0.5,
+                        player.CombineLerpedFootStep or 60, 
+                        (not player:IsSprinting() and (player:KeyDown(IN_DUCK) or player:KeyDown(IN_WALK))) and 20 or 60)
+                if IsValid(player.FakeRagdoll) and player:GetNetVar("lastFake") == 0 then return end
 
-            player.painCD = player.painCD or 0
-            if hitgroups_sounds[hitgroup] and player.painCD < CurTime() and player.organism and not player.organism.otrub and player:Alive() then
-                local snd = sounds[math.random(#sounds)]
-                player:EmitSound(snd,80,player.VoicePitch)
-                player.painCD = CurTime() + SoundDuration(snd)
-                player.lastPhr = snd
+                ---@diagnostic disable-next-line:undefined-field
+                chr:EmitSound(
+                    sounds[math.random(#sounds)], 
+                    player.CombineLerpedFootstep)
             end
-        end
-    end)]]
+        end)
 
-    self:AddSoundHookToClass(self.HOOK_TYPE.RELOAD, function(weapon)
-        local player = weapon:GetOwner()
-        if not IsValid(player) then return end
+        --[[
+        local hitgroups_sounds = {
+            [HITGROUP_STOMACH] = true,
+            [HITGROUP_CHEST]   = true,
+            [HITGROUP_LEFTARM] = false,
+            [HITGROUP_RIGHTARM] = false,
+            [HITGROUP_RIGHTLEG] = false,
+            [HITGROUP_LEFTLEG]  = false
+        }
+        self:AddSoundHookToClass(self.HOOK_TYPE.PAIN, function(player, dmgInfo, hitgroup, ent)
+            if self:ValidatePlayer(player) then
+                local sounds = self:GetSounds(player, "pain")
 
-        local nearPlayers = ents.FindInSphere(player:GetPos(),300)
-        for _, mate in ipairs(nearPlayers) do
-            if (mate:IsPlayer() and mate ~= player and mate:Alive() and self:ValidatePlayer(mate))
-                and (player:Alive() and not player.organism.otrub and self:ValidatePlayer(player) and wep.ShellEject ~= "ShotgunShellEject") then
-                local sounds = self:GetSounds(player, "reload")
-
-                local phrase = sounds[math.random(#sounds)]
-                player:EmitSound(phrase,75,player.VoicePitch)
-                player.phrCld = CurTime() + (SoundDuration(phrase) or 0)
-                player.lastPhr = phrase
-                return
-
+                player.painCD = player.painCD or 0
+                if hitgroups_sounds[hitgroup] and player.painCD < CurTime() and player.organism and not player.organism.otrub and player:Alive() then
+                    local snd = sounds[math.random(#sounds)]
+                    player:EmitSound(snd,80,player.VoicePitch)
+                    player.painCD = CurTime() + SoundDuration(snd)
+                    player.lastPhr = snd
+                end
             end
-        end
-    end)
+        end)]]
 
-    --[[
-    self:AddSoundHookToClass(self.HOOK_TYPE.DEATH, function(player)
-        local chr = hg.GetCurrentCharacter(player)
-        if self:ValidatePlayer(player) then
-            local sounds = self:GetSounds(player, "death")
+        --[[
+        self:AddSoundHookToClass(self.HOOK_TYPE.RELOAD, function(weapon)
+            local player = weapon:GetOwner()
+            if not IsValid(player) then return end
 
-            EmitSound(sounds[math.random(#sounds)],
-                chr:GetPos(),
-                chr
-            )
-        end
-    end)]]
+            local nearPlayers = ents.FindInSphere(player:GetPos(),300)
+            for _, mate in ipairs(nearPlayers) do
+                if (mate:IsPlayer() and mate ~= player and mate:Alive() and self:ValidatePlayer(mate))
+                    and (player:Alive() and not player.organism.otrub and self:ValidatePlayer(player) and wep.ShellEject ~= "ShotgunShellEject") then
+                    local sounds = self:GetSounds(player, "reload")
+
+                    local phrase = sounds[math.random(#sounds)]
+                    player:EmitSound(phrase,75,player.VoicePitch)
+                    player.phrCld = CurTime() + (SoundDuration(phrase) or 0)
+                    player.lastPhr = phrase
+                    return
+
+                end
+            end
+        end)]]
+
+        --[[
+        self:AddSoundHookToClass(self.HOOK_TYPE.DEATH, function(player)
+            local chr = hg.GetCurrentCharacter(player)
+            if self:ValidatePlayer(player) then
+                local sounds = self:GetSounds(player, "death")
+
+                EmitSound(sounds[math.random(#sounds)],
+                    chr:GetPos(),
+                    chr
+                )
+            end
+        end)]]
+
+    end
+
 end
 
 --[[ 

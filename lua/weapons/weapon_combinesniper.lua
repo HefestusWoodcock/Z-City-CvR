@@ -36,7 +36,7 @@ SWEP.Ergonomics = 0.7
 SWEP.WorldPos = Vector(19,-1.1,-5)
 SWEP.WorldAng = Angle(0, 0, 0)
 
-SWEP.attPos = Vector(0,0,2)
+SWEP.attPos = Vector(-32.2,-1.3,0.1)
 SWEP.attAng = Angle(-90,0,0)
 
 SWEP.DistSound = "weapons/tfa_ins2/m40a1/m40a1_fire.wav"
@@ -90,6 +90,23 @@ if CLIENT then
 	end
 end
 
+function SWEP:PrimaryShootPost()
+	if CLIENT then return end
+	if self:IsResting() then return end
+
+	local owner = self:GetOwner()
+	if owner.PlayerClassName == "combine" then return end
+	local char = hg.GetCurrentCharacter(owner)
+	if not char:IsRagdoll() then
+		hg.AddForceRag(owner, 2, owner:EyeAngles():Forward() * -10000, 0.5)
+		hg.AddForceRag(owner, 0, owner:EyeAngles():Forward() * -10000, 0.5)
+
+		hg.LightStunPlayer(owner,1)
+	end
+	
+	char:GetPhysicsObjectNum(0):SetVelocity(char:GetVelocity() + owner:EyeAngles():Forward() * -2000)
+end
+
 SWEP.LocalMuzzlePos = Vector(31,0,1.2)
 SWEP.LocalMuzzleAng = Angle(0,0,0)
 SWEP.WeaponEyeAngles = Angle(0,0,0)
@@ -107,7 +124,7 @@ SWEP.LHAng = Angle(-90,-90,-90)
 
 local finger1 = Angle(-15,0,5)
 local finger2 = Angle(-15,45,-5)
-SWEP.Primary.Wait = 0.1
+SWEP.Primary.Wait = 1.5
 SWEP.ReloadTime = 4
 SWEP.ReloadSoundes = {
 	"none",

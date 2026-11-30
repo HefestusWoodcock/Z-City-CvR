@@ -20,19 +20,13 @@ local registry = {}
 ---This function recursively reads through all the files inside a directory.
 ---@param dir string A string directory path.
 local function ReadDir(dir, configTable)
-    dir = dir .. "/"
+    local dir = dir .. "/"
 	local files, directories = file.Find(dir .. "*", "GAME")
 	if files then
 		for k, v in ipairs(files) do
             local fileJSON = file.Read(dir .. v, "GAME")
 			local fileName = string.Split(v, ".")
             configTable[fileName[1]] = util.JSONToTable(fileJSON)
-            if fileName[1] == "tags" then 
-                for k, v in pairs(configTable[fileName[1]]) do 
-                    print(k .. " | " .. v)
-                end
-            end
-            
 		end
 	end
 
@@ -57,11 +51,21 @@ function PLAYER_CLASS:Init()
             module = self:GetModule(module)
             if not module then continue end
 
-            module:Init()
+            local ok, err = pcall(module.Init, module)
+            if not ok then
+                ErrorNoHalt(string.format(
+                    "[%s] Module failed to initialize: %s\n",
+                    self.uniqueID, err))
+            end
         end
     else 
         for _, module in pairs(self.modules) do 
-            module:Init()
+            local ok, err = pcall(module.Init, module)
+            if not ok then
+                ErrorNoHalt(string.format(
+                    "[%s] Module failed to initialize: %s\n",
+                    self.uniqueID, err))
+            end
         end
     end
 end
@@ -69,15 +73,15 @@ end
 ---Sets class-specific NPC dispositions for the player.
 ---@param player Player
 ---@param dispositions table A table of NPC classes to set dispositions to.
-local function SetDisposition(player, dispositions)
+function PLAYER_CLASS:SetDisposition(player, dispositions)
     if not dispositions then return end
-    for k, v in ipairs(ents.FindByClass("npc_*")) do
-        if table.HasValue(dispositions["allies"],v:GetClass()) then
-            v:AddEntityRelationship( player, D_LI, 0 )
-            v:ClearEnemyMemory()
-        elseif table.HasValue(dispositions["enemies"],v:GetClass()) then
-            v:AddEntityRelationship( player, D_HT, 99 )
-            v:ClearEnemyMemory()
+    for _, npc in ipairs(ents.FindByClass("npc_*")) do
+        if table.HasValue(dispositions["allies"], npc:GetClass()) then
+            npc:AddEntityRelationship(player, D_LI, 0)
+            npc:ClearEnemyMemory()
+        elseif table.HasValue(dispositions["enemies"], npc:GetClass()) then
+            npc:AddEntityRelationship(player, D_HT, 99)
+            npc:ClearEnemyMemory()
         end
     end
 
@@ -87,13 +91,12 @@ local function SetDisposition(player, dispositions)
             hook.Remove("OnEntityCreated", "relation_shipdo" .. index) 
             return 
         end
-        if ( ent:IsNPC() ) then
+        if (ent:IsNPC()) and not ent.IsRelationProbe then
             if table.HasValue(dispositions["allies"],ent:GetClass()) then
-                ent:AddEntityRelationship( player, D_LI, 0 )
+                ent:AddEntityRelationship(player, D_LI, 0)
             end
-
             if table.HasValue(dispositions["enemies"],ent:GetClass()) then
-                ent:AddEntityRelationship( player, D_HT, 99 )
+                ent:AddEntityRelationship(player, D_HT, 99)
             end
         end
     end )
@@ -101,13 +104,15 @@ end
 
 ---Resets class-specific positions set for a player.
 ---@param player Player
-local function ResetDisposition(player, dispositions) 
+function PLAYER_CLASS:ResetDisposition(player, dispositions) 
     if not dispositions then return end 
-    for k,v in ipairs(ents.FindByClass("npc_*")) do
-        if table.HasValue(dispositions["allies"],v:GetClass()) then
-            v:AddEntityRelationship( player, D_HT, 99 )
-        elseif table.HasValue(dispositions["enemies"],v:GetClass()) then
-            v:AddEntityRelationship( player, D_LI, 0 )
+    for _, npc in ipairs(ents.FindByClass("npc_*")) do
+        if table.HasValue(dispositions["allies"], npc:GetClass()) then
+            npc:AddEntityRelationship(player, D_HT, 99)
+            npc:ClearEnemyMemory()
+        elseif table.HasValue(dispositions["enemies"], npc:GetClass()) then
+            npc:AddEntityRelationship(player, D_LI, 0)
+            npc:ClearEnemyMemory()
         end
     end
 
@@ -124,7 +129,7 @@ function PLAYER_CLASS:On(player, data)
     
     if SERVER then
         local dispositions = self.configs.dispositions or nil
-        SetDisposition(player, dispositions)
+        self:SetDisposition(player, dispositions)
     end
 
     --- Class Modules
@@ -153,10 +158,10 @@ end
 function PLAYER_CLASS:Off(player)
     if SERVER then
         local dispositions = self.configs.dispositions or {}
-        ResetDisposition(player, dispositions)
+        self:ResetDisposition(player, dispositions)
     end
 
-     --Load Order that has no type checking, 
+    --Load Order that has no type checking, 
     --so it's up to you to make sure you didn't mess up.
     local loadOrder = self.moduleLoadOrder
     if loadOrder then 
@@ -184,8 +189,41 @@ function PLAYER_CLASS:Guilt(player, victim)
 end
 
 ---Player class event that runs when the player has died.
+---@param player Player
+function PLAYER_CLASS:PlayerSpawn(player)
+    local loadOrder = self.moduleLoadOrder
+
+    if loadOrder then 
+        for _, module in ipairs(loadOrder) do
+            module = self:GetModule(module)
+            if not module then continue end
+
+            module:PlayerSpawn(player)
+        end
+    else 
+        for _, module in pairs(self.modules) do 
+            module:PlayerSpawn(player)
+        end
+    end
+end
+
+---Player class event that runs when the player has died.
+---@param player Player
 function PLAYER_CLASS:PlayerDeath(player)
-    ResetDisposition(player, self.configs.dispositions)
+    local loadOrder = self.moduleLoadOrder
+
+    if loadOrder then 
+        for _, module in ipairs(loadOrder) do
+            module = self:GetModule(module)
+            if not module then continue end
+
+            module:PlayerDeath(player)
+        end
+    else 
+        for _, module in pairs(self.modules) do 
+            module:PlayerDeath(player)
+        end
+    end
 end
 
 ---Player class event that runs every think tick.
@@ -193,7 +231,20 @@ end
 ---@param time number
 ---@param dTime number
 function PLAYER_CLASS:Think(player, time, dTime)
-    return
+    local loadOrder = self.moduleLoadOrder
+
+    if loadOrder then 
+        for _, module in ipairs(loadOrder) do
+            module = self:GetModule(module)
+            if not module then continue end
+
+            module:Think(player, time, dTime)
+        end
+    else 
+        for _, module in pairs(self.modules) do 
+            module:Think(player, time, dTime)
+        end
+    end
 end
 
 ---This function is used to tranform strings into the classes' unique IDs.
@@ -229,7 +280,7 @@ end
 function PLAYER_CLASS:Register(instance)
     local classID = instance.uniqueID
 
-    if registry[classID] then 
+    if registry[classID] and not hg.loaded then 
         error(string.format(
                 "Class with ID %s is already registered.", 
                 classID))
@@ -255,7 +306,8 @@ end
 ---@return table config
 function PLAYER_CLASS:GetSubConfig(configType, subClass)
     local config = self.configs[configType]
-    if not IsValid(configType) then 
+
+    if not config then 
         error("Config of type " 
                 .. configType 
                 .. " could not be found") 
@@ -283,7 +335,7 @@ function PLAYER_CLASS:New(className, uniqueID, description)
     self:Register(new)
 
     local hookID = string.format(
-        "%s_%s_Init", 
+        "%s%sInit", 
         new.name, 
         new.className)
     hook.Add("Initialize", hookID, function()

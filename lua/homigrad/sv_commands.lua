@@ -76,7 +76,8 @@ function COMMAND_Input(ply,args)
 end
 -- Мдаааа А ПЛЕЙРСЕЙ ДЛЯ КОГО НУЖЕН????
 hook.Add("HG_PlayerSay","commands-chat",function(ply, txtTbl, text)
-	COMMAND_Input(ply, COMMAND_GETARGS(string.Split(string.sub(text, 2, #text), " ")))
+	local bool = COMMAND_Input(ply, COMMAND_GETARGS(string.Split(string.sub(text, 2, #text), " ")))
+	return bool
 end)
 
 COMMANDS.help = {function(ply,args)
@@ -224,6 +225,7 @@ if SERVER then
 				Appearance.AColthes = ""
 				ply2:SetNetVar("Accessories", "")
 				ply2:SetModel(mdl)
+				ply2:SetBodyGroups("00000000")
 				ply2:SetSubMaterial()
 				ply2:SetPlayerColor(ply2:GetNWVector("PlayerColor", vector_origin))
 

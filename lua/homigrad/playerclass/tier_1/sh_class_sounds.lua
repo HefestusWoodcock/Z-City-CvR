@@ -167,9 +167,9 @@ if CLIENT then
 
 else 
 
-    ---This method allows us to add sound hooks to play during
-    ---an event. By wrapping it in a method function, we can
-    ---access other methods within the module, like `PlaySequentialSounds`
+    ---This method allows us to add sound hooks to play during an event. 
+    ---By wrapping it in a method function, we can access other methods 
+    ---within the module, like `PlaySequentialSounds`
     ---
     ---@warning Make sure to call this method inside `Init` to use `self`.
     ---@warning The callbacks of some hooks have different parameters
@@ -225,6 +225,7 @@ function CLASS_SOUNDS:New(moduleName, uniqueID, description)
     new.moduleName = moduleName
     new.uniqueID = uniqueID
     new.description = description
+    new.attachedTo = {}
 
     self:Register(new)
 

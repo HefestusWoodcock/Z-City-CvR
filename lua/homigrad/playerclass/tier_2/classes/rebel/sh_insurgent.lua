@@ -20,12 +20,15 @@ INSURGENT.subClasses = {
 INSURGENT.moduleLoadOrder = {
     "class_loadouts",
     "class_appearance",
+    "class_spawn"
 }
 
 CLASS_MODULE:GetRegistered("class_appearance")
             :GetRegistered("rebel_appearance")
             :Attach(INSURGENT)
 CLASS_MODULE:GetRegistered("class_loadouts")
+            :Attach(INSURGENT)
+CLASS_MODULE:GetRegistered("class_spawn")
             :Attach(INSURGENT)
 
 INSURGENT.CanUseDefaultPhrase = true

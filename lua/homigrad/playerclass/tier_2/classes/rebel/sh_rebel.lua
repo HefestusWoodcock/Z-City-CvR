@@ -20,6 +20,7 @@ REBEL.subClasses = {
 REBEL.moduleLoadOrder = {
     "class_loadouts",
     "class_appearance",
+    "class_spawn"
 }
 
 CLASS_MODULE:GetRegistered("class_appearance")
@@ -27,27 +28,12 @@ CLASS_MODULE:GetRegistered("class_appearance")
             :Attach(REBEL)
 CLASS_MODULE:GetRegistered("class_loadouts")
             :Attach(REBEL)
+CLASS_MODULE:GetRegistered("class_spawn")
+            :Attach(REBEL)
 
 REBEL.CanUseDefaultPhrase = true
 REBEL.CanEmitRNDSound = true
 REBEL.CanUseGestures = true
-
-function REBEL:On(player, data)
-    if SERVER then 
-        player:SetNetVar("PlayerHideVest", true)
-    end
-
-    self:Super("On", player, data)
-end
-
-function REBEL:PlayerDeath(player) 
-    self:Super("PlayerDeath", player)
-
-    player.oldHideVest = player:GetNetVar("PlayerHideVest", false)
-    if SERVER then 
-        player:SetNetVar("PlayerHideVest", false)
-    end
-end
 
 ---@warning This is a leaf class, and as such, no new object can be instantiated.
 REBEL.new = function()

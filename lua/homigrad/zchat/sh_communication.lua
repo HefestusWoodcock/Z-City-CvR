@@ -1,163 +1,167 @@
-local maxVDistNormal = CreateConVar("hg_voice_proximity_dist_normal", 1500, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "Maximum distance for listener to still be able to hear the speaker.")
-local maxVDistWhisper = CreateConVar("hg_voice_proximity_dist_whisper", 200, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "Maximum distance for listener to still be able to hear the speaker whispering.")
-local maxCDistNormal = CreateConVar("hg_chat_dist_normal", 3000, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "Maximum distance for listener to still be able to hear the speaker.")
-local maxCDistWhisper = CreateConVar("hg_chat_dist_whisper", 200, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "Maximum distance for listener to still be able to hear the speaker whispering.")
-
 local COMMUNICATION = {}
+hg.communication = COMMUNICATION or {}
 
---[[
-local function CheckOverwatchProximity(speaker, listener, result)
-	if (listener.PlayerClassName == "Combine" or listener.PlayerClassName == "CivPro")
-		and (speaker.PlayerClassName ~= "Combine" or speaker.PlayerClassName ~= "CivPro")
-		and result then
-			return resultt
-	end
-	return false
+local MODES = {
+	["YELL"] = "hg_dist_yell",
+	["NORMAL"] = "hg_dist_normal",
+	["WHISPER"] = "hg_dist_whisper"
+}
+
+---Returns the thickness of the walls (brush-only) between two points, or nil if there is no wall.
+---@param from Vector
+---@param to Vector
+---@param filter? Entity|Entity[]
+---@return number? thickness
+---@warning This does not measure the thickness of multiple walls, and instead
+---returns the distance between the first wall encountered and the last.
+function COMMUNICATION.GetWallThickness(from, to, filter) 
+	local mask = MASK_SOLID_BRUSHONLY
+
+	local enter = util.TraceLine( {
+		start = from,
+		endpos = to,
+		filter = filter,
+		mask = mask,
+	} )
+	if not enter.Hit then return nil end
+
+	local exit = util.TraceLine({
+		start = to,
+		endpos = from,
+		filter = filter,
+		mask = mask,
+	})
+	if not exit.hit then return nil end
+
+	return enter.HitPos:Distance(exit.HitPos)
 end
-]]
 
--- Function that modifies text based on physiological conditions (e.g.: braind damage).
-function COMMUNICATION.PhysMod(ply, txt)
-	if not SERVER then return end
+if SERVER then 
+	util.AddNetworkString("DisableVolumeProximity")
 
-	if !ply:Alive() or !ply.organism then return end
-	local _starttxt = txt
+	function COMMUNICATION.PhysicalModifier(ply, txt)
+		if not ply:Alive() or not ply.organism then return end
 
-	if ply.organism.pain > 80 then
-		txt = table.Random(hg.sharp_pain)
-	end
+		if ply.organism.pain > 80 then
+			txt = table.Random(hg.sharp_pain)
+		end
 
-	local bJawBroken = ply.organism.jaw == 1 or ply.organism.jawdislocation
-	local bUnintelligeble = ply.organism.brain > 0.05
-	local bHasMassiveBrainDamage = ply.organism.brain > 0.14
+		local bJawBroken = ply.organism.jaw == 1 or ply.organism.jawdislocation
+		local bUnintelligeble = ply.organism.brain > 0.05
+		local bHasMassiveBrainDamage = ply.organism.brain > 0.14
 
-	txt = utf8.force(txt)
+		txt = utf8.force(txt)
 
-	if bJawBroken then
-		local iter = utf8.codes(txt)
-		local len = 0
-		local chars = {}
-		local minus = utf8.codepoint("-", 1, 1)
-		for i, code in iter do
-			if math.random(3) == 1 then -- max dist 640
-				code = minus
+		if bJawBroken then
+			local iter = utf8.codes(txt)
+			local len = 0
+			local chars = {}
+			local minus = utf8.codepoint("-", 1, 1)
+			for i, code in iter do
+				if math.random(3) == 1 then -- max dist 640
+					code = minus
+				end
+
+				len = len + 1
+				chars[len] = utf8.char(code)
+			end
+			txt = table.concat(chars)
+		end
+
+		if bUnintelligeble then
+			local iter = utf8.codes(txt)
+			local len = 0
+			local chars = {}
+
+			for _, code in iter do
+				len = len + 1
+				chars[len] = utf8.char(code)
 			end
 
-			len = len + 1
-			chars[len] = utf8.char(code)
-		end
-		txt = table.concat(chars)
-	end
+			for i, _ in ipairs(chars) do
+				if i > 1 and math.random(bHasMassiveBrainDamage and 2 or 3) == 1 then
+					local old = chars[i]
+					chars[i] = chars[i - 1]
+					chars[i - 1] = old
+				end
 
-	if bUnintelligeble then
-		local iter = utf8.codes(txt)
-		local len = 0
-		local chars = {}
-
-		for i, code in iter do
-			len = len + 1
-			chars[len] = utf8.char(code)
-		end
-
-		for i, code in ipairs(chars) do
-			if i > 1 and math.random(bHasMassiveBrainDamage and 2 or 3) == 1 then
-				local old = chars[i]
-				chars[i] = chars[i - 1]
-				chars[i - 1] = old
+				if bHasMassiveBrainDamage and math.random(3) == 1 then
+					chars[i] = math.random(1, 2) == 1 and "m" or "b"
+				end
 			end
 
-			if bHasMassiveBrainDamage and math.random(3) == 1 then
-				chars[i] = math.random(1, 2) == 1 and "m" or "b"
+			txt = table.concat(chars)
+
+			if bHasMassiveBrainDamage and math.random(2) == 1 then txt = hg.utf8_reverse(utf8.codes(txt), utf8.len(txt)) end
+		end
+
+		--if ply.organism.o2[1] < 15 or (ply.organism.brain > 0.15 and math.random(4) == 1) then return "..." end
+
+		return txt
+	end
+
+	---The VoIP logic used to determine if a player can be heard.
+	---@param speaker Player
+	---@param listener Player
+	---@param mode string
+	---@param isChat boolean
+	---@param teamOnly boolean
+	---@param text string?
+	---@return boolean canListen
+	---@return boolean? is3D
+	function COMMUNICATION.CanListen(speaker, listener, mode, isChat, teamOnly, text)
+		if not IsValid(speaker) and not IsValid(listener) then return end
+
+		local result, is3D 
+			= hook.Run("CanListenOverride", speaker, listener, isChat, teamOnly, text)
+
+		if result ~= nil then 
+			local speak = speaker:IsSpeaking()
+			speaker.IsSpeak = speak
+
+			if speaker.IsOldSpeak ~= speaker.IsSpeak then
+				speaker.IsOldSpeak = speak
+				if speak then 
+					hook.Run( "StartVoice", speaker, listener ) 
+				else 
+					hook.Run( "EndVoice", speaker, listener )
+				end
 			end
+
+			return result, is3D
 		end
 
-		txt = table.concat(chars)
+		local append = (isChat and "_chat") or "_voice"
+		local conVar = GetConVar(MODES[mode] .. append)
+		local maxDist = conVar:GetInt()
+		local dist = listener:GetPos():Distance(speaker:GetPos())
 
-		if bHasMassiveBrainDamage and math.random(2) == 1 then txt = hg.utf8_reverse(utf8.codes(txt), utf8.len(txt)) end
-	end
+		local bothAlive = ( speaker:Alive() and listener:Alive() )
+		local bothDead = ( not speaker:Alive() and not listener:Alive() )
+		local bothConscious = ( not speaker.organism.otrub and not listener.organism.otrub )
+		local speakerBreathing = ( speaker.organism.o2[1] >= 15 and not speaker.organism.holdingbreath )
 
-	if ply.organism.o2[1] < 15 or (ply.organism.brain > 0.15 and math.random(4) == 1) then return "..." end
-
-	return txt
-end
-
-local function BlockOverwatch(talker, listener)
-	if talker == listener then return end
-
-	local listenerClass = listener.PlayerClassName
-	if (listenerClass ~= "Combine" and listenerClass ~= "CivPro") 
-		and talker:GetNWString("PlayerRole") == "overwatch" then
-			return true
-	end
-
-	return
-end
-
-util.AddNetworkString("DisableVolumeProximity")
-local function NoVolumeChange(talker, listener, result)
-	local result = result and true or false
-	net.Start("DisableVolumeProximity")
-		net.WritePlayer(talker)
-		net.WriteBool(result)
-	net.Send(listener)
-end
-
--- Check function that allows listening to speaker based on conditions.
-function COMMUNICATION.Logic(output, input, isChat, teamonly, text)
-	if not SERVER then return end
-
-	if not IsValid(output) then return true, true end
-	if not IsValid(input) then return false end
-
-	if BlockOverwatch(output, input) then
-		return false, false
-	end
-
-	local result, is3D = hook.Run("CanListenOthers", output, input, isChat, teamonly, text)
-	-- output.isProxOverwatch = CheckOverwatchProximity(output, input, result)
-	NoVolumeChange(output, input, result)
-	if result ~= nil then 
-		local speak = output:IsSpeaking()
-		output.IsSpeak = speak
-
-		if output.IsOldSpeak ~= output.IsSpeak then
-			output.IsOldSpeak = speak
-			if speak then hook.Run( "StartVoice", output, input ) else hook.Run( "EndVoice", output, input )  end
-		end
-
-		return result, is3D 
-	end
-
-	local maxDist = output.VoiceWhisper and maxVDistWhisper:GetInt() or maxVDistNormal:GetInt()
-	if isChat then
-		maxDist = output.ChatWhisper and maxCDistWhisper:GetInt() or maxCDistNormal:GetInt()
-	end
-
-
-	if output:Alive() and input:Alive() and not output.organism.otrub and not input.organism.otrub and output.organism.o2[1] >= 15 and not output.organism.holdingbreath and input:TestPVS( output ) then
-		if input:GetPos():Distance(output:GetPos()) < maxDist and not teamonly then
+		if bothAlive and bothConscious and speakerBreathing and dist < maxDist and not teamOnly then
 			return true, true
+		elseif bothDead then
+			return true, false
 		else
 			return false
 		end
-	elseif not output:Alive() and not input:Alive() then
-		return true
-	else
-		if not input:Alive() and output:Alive() then 
-			if input:GetPos():Distance(output:GetPos()) < maxDist and input:TestPVS( output ) and not teamonly then
-				return true, true
-			else
-				return false
-			end
-		end
-		if not output:Alive() and input:Team() == 1002 and input:Alive() then return true end
 
-		return false
 	end
 
+	COMMANDS.globalvoice = {
+		function(ply, args) 
+			local bool = ply:GetNWBool("GlobalVoice", false)
+			ply:SetNWBool("GlobalVoice", not bool)
+
+			local prefix = ply:GetNWBool("GlobalVoice") and "enabled" or "disabled"
+            ply:zChatPrint(
+                Color(0, 200, 0), "[SUCCESS] ", 
+                color_white, "Global speaking is now " .. prefix ..  " for you.")
+		end,
+		1
+	}
+
 end
-
-hg = hg or {}
-hg.Communication = COMMUNICATION or {}
-
-return COMMUNICATION

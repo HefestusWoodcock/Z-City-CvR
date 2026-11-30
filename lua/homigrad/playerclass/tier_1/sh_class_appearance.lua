@@ -75,6 +75,7 @@ if SERVER then
 
         if config.bodygroups then 
             for id, value in ipairs(config.bodygroups) do
+                if not value then continue end
                 player:SetBodygroup(id, value)
             end
         end
@@ -118,6 +119,7 @@ function CLASS_APPEARANCE:New(moduleName, uniqueID, description)
     new.moduleName = moduleName
     new.uniqueID = uniqueID
     new.description = description
+    new.attachedTo = {}
 
     self:Register(new)
 

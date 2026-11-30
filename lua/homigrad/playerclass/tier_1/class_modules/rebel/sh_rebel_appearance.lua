@@ -58,7 +58,6 @@ function REBEL_APPEARANCE:GetClassAppearances(class, subClass)
     end
 
     newAppearances.color = appearances.color
-    print(appearances.color)
 
     return newAppearances
 end

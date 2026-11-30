@@ -838,8 +838,8 @@
                 "weapon_melee"
             ],
             "primary": {
-                "weapon_hla_wallhshot": {
-                    "name": "Wallhammer Pulse Shotgun",
+                "weapon_pulseshotgun": {
+                    "name": "O.S.I.P.B.S.",
                     "points": 6,
                     "ammoTypes": {
                         "1": {
@@ -905,7 +905,7 @@
             }
         }
     },
-    "suppresssor": {
+    "suppressor": {
         "armor": {
             "head": {
                 "cmb_helmet": {
@@ -929,13 +929,13 @@
                 "weapon_melee"
             ],
             "primary": {
-                "weapon_hla_suppmg": {
+                "weapons_pulselmg": {
                     "name": "Pulse LMG",
                     "points": 6,
                     "ammoTypes": {
                         "1": {
                             "name": "Pulse",
-                            "points": 4
+                            "points": 5
                         }
                     }
                 }

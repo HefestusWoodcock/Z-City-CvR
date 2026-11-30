@@ -59,6 +59,7 @@ function CLASS_TAGLINES:New(moduleName, uniqueID, description)
     new.moduleName = moduleName
     new.uniqueID = uniqueID
     new.description = description
+    new.attachedTo = {}
 
     self:Register(new)
 

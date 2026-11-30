@@ -1,22 +1,90 @@
-local maxLength = CreateConVar("zchat_maxmessagelength", "256", {FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED}, "Maximum message length allowed")
+local COMMUNICATION = hg.communication or {}
+local PLAYER = FindMetaTable("Player")
 
-if CLIENT then
-	local fontSize = CreateClientConVar("zchat_fontsize", 7, true, false, "Self explanatory", 3, 10)
-	local fontName = CreateClientConVar("zchat_font", "Bahnschrift", true, false, "Self explanatory, should be available to GMod")
-	local fontAA = CreateClientConVar("zchat_fontaa", 1, true, false, "Font anti-aliasing", 0, 1)
-	local fontWeight = CreateClientConVar("zchat_fontweight", 1000, true, false, "Font weight", 0, 1000)
+CreateConVar("hg_dist_yell_chat", 4000, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "Maximum distance for listener to still be able to hear the speaker speaking.")
+CreateConVar("hg_dist_normal_chat", 1500, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "Maximum distance for listener to still be able to hear the speaker speaking.")
+CreateConVar("hg_dist_whisper_chat", 200, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "Maximum distance for listener to still be able to hear the speaker whispering.")
 
-	local function CreateChat()
-		if (IsValid(hg.chat)) then
-			hg.chat:Remove()
+local maxLength = CreateConVar("zchat_maxmessagelength", "512", {FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED}, "Maximum message length allowed")
+
+local MODES = {
+	["YELL"] = "hg_dist_yell",
+	["NORMAL"] = "hg_dist_normal",
+	["WHISPER"] = "hg_dist_whisper"
+}
+
+---Returns true if the player is currently typing.
+---@return boolean isTyping
+function PLAYER:IsTyping()
+	return self:GetNetVar("bIsTyping")
+end
+
+---@param speaker Player
+---@param txtWrapper string[]
+---@param mode string
+local function UpdateText(speaker, txtWrapper, mode) 
+	local txt = txtWrapper[1]
+	
+	local mode = speaker:GetNWString("CommunicationMode", "NORMAL")
+	local conVar = GetConVar(MODES[mode] .. "_voice")
+	local checkdist = conVar:GetInt()
+	local dist = speaker:GetPos():Distance(lply:GetPos())
+
+	if dist > checkdist then
+		local cutdist = math.Clamp((dist - checkdist) / (checkdist), 0, 1)
+		local cutamt = math.Round(cutdist * #txt)
+		
+		local iter = utf8.codes(txt)
+		local len = 0
+		local chars = {}
+		local minus = utf8.codepoint("-", 1, 1)
+
+		for i, code in iter do
+			len = len + 1
+			chars[len] = code--utf8.char(code)
 		end
 
-		hg.chat = vgui.Create("zChatbox")
+		for i, code in RandomPairs(chars) do
+			if cutamt > 0 then
+				cutamt = cutamt - 1
+
+				code = minus
+			end
+
+			chars[i] = utf8.char(code)
+		end
+
+		txt = table.concat(chars)
 	end
 
-	hook.Add("InitPostEntity", "ZChat", function()
-		CreateChat()
-	end)
+	txtWrapper[1] = txt
+end
+
+if CLIENT then
+
+	hook.Add( "OnPlayerChat", "HGPlayerChat", function(speaker, text, mode, teamOnly, isDead) 
+		if speaker:IsPlayer() and speaker:Alive() then
+			local txtWrapper = { text }
+			
+			if hook.Run("HG_OnPlayerCommand", speaker, txtWrapper, text) then
+				return true
+			end
+
+			UpdateText(speaker, txtWrapper, mode)
+
+			if txtWrapper[2] then 
+				text = string.format(" %s", txtWrapper[1])
+			else 
+				text = string.format(" says, \"%s\"", txtWrapper[1])
+			end
+
+
+			chat.AddText(speaker:GetPlayerColor():ToColor(), speaker:GetPlayerName(), txtWrapper[2] or color_white, text)
+			
+			return true ---Supresses normal chat.
+		end
+	end )
+	
 
 	local adminShow = ConVarExists("zb_admin_show_voicechat") and GetConVar("zb_admin_show_voicechat") or CreateClientConVar("zb_admin_show_voicechat","0",false,false,"Show voicechat panels for admins",0,1)
 	hook.Add("PlayerStartVoice","RemoveVoicePanles",function(ply)
@@ -57,13 +125,11 @@ if CLIENT then
 	net.Receive("zChatMessage", function(len)
 		local speaker = net.ReadEntity()
 		local text = net.ReadString()
-		local bWhisper = net.ReadBool()
-
-		speaker.ChatWhisper = bWhisper
+		local mode = net.ReadString()
 
 		CHAT_SPEAKER = speaker
 
-		local supressed = hook.Run("OnPlayerChat", speaker, text, false, speaker:Alive(), bWhisper)
+		local supressed = hook.Run("OnPlayerChat", speaker, text, mode, false, speaker:Alive())
 		if !supressed then
 			chat.AddText(speaker, ": ", text)
 		end
@@ -89,88 +155,21 @@ if CLIENT then
 		end
 
 		-- log chat message to console
-		local text = {}
-
+		local textConsole = {}
 		for _, v in ipairs({...}) do
 			if (istable(v) or isstring(v)) then
-				text[#text + 1] = v
+				textConsole[#textConsole + 1] = v
 			elseif (isentity(v) and v:IsPlayer()) then
-				text[#text + 1] = team.GetColor(v:Team())
-				text[#text + 1] = v:Name()
+				textConsole[#textConsole + 1] = team.GetColor(v:Team())
+				textConsole[#textConsole + 1] = v:Name()
 			elseif (type(v) != "IMaterial") then
-				text[#text + 1] = tostring(v)
+				textConsole[#textConsole + 1] = tostring(v)
 			end
 		end
+		textConsole[#textConsole + 1] = "\n"
 
-		text[#text + 1] = "\n"
-		MsgC(unpack(text))
+		MsgC(unpack(textConsole))
 	end
-
-	local function LoadFonts()
-		local size = fontSize:GetFloat()
-		local font = fontName:GetString()
-		local fontAntiAliasing = fontAA:GetBool()
-		local fontW = fontWeight:GetFloat()
-
-		surface.CreateFont("zChatFont", {
-			font = font,
-			size = ScreenScale(size),
-			extended = true,
-			weight = fontW,
-			antialias = fontAntiAliasing
-		})
-
-		surface.CreateFont("zChatFontSmall", {
-			font = font,
-			size = ScreenScale(4),
-			extended = true,
-			weight = fontW,
-			antialias = fontAntiAliasing
-		})
-
-		surface.CreateFont("ZB_ProotOSChat", {
-			font = "Ari-W9500",
-			size = ScreenScale(size),
-			extended = true,
-			weight = fontW,
-			antialias = fontAntiAliasing
-		})
-
-		surface.CreateFont("BerserkChatFont", {
-			font = "Who asks Satan",
-			size = ScreenScale(size + 3),
-			extended = true,
-			weight = 0,
-			antialias = fontAntiAliasing
-		})
-	end
-
-	cvars.AddChangeCallback("zchat_fontsize", function()
-		LoadFonts()
-		CreateChat()
-	end)
-
-	cvars.AddChangeCallback("zchat_font", function()
-		LoadFonts()
-		CreateChat()
-	end)
-
-	cvars.AddChangeCallback("zchat_fontaa", function()
-		LoadFonts()
-		CreateChat()
-	end)
-
-	cvars.AddChangeCallback("zchat_fontweight", function()
-		LoadFonts()
-		CreateChat()
-	end)
-
-	concommand.Add("zchat_reload", function()
-		LoadFonts()
-		CreateChat()
-	end)
-
-	LoadFonts()
 
 	hook.Add("ModifyMessageBuffer", "ChatFont", function(buffer, speaker)
 		if !IsValid(speaker) or !speaker:IsPlayer() then return end
@@ -194,12 +193,6 @@ if CLIENT then
 		net.SendToServer()
 	end)
 
-	local META = FindMetaTable("Player")
-
-	function META:IsTyping()
-		return self:GetNetVar("bIsTyping")
-	end
-
 	local ghost = Color(118, 159, 255)
 	local dead = Color(255, 0, 0)
 	hook.Add("OnPlayerChat", "ZChatDead", function(ply, text, bTeam, bDead, bWhisper)
@@ -208,6 +201,17 @@ if CLIENT then
 			return true
 		end
 	end)
+
+	ZChatOpen = ZChatOpen or false
+
+	hook.Add("StartChat", "ChatWhisper", function()		
+		ZChatOpen = true
+	end)
+	
+	hook.Add("FinishChat", "ChatWhisper", function()		
+		ZChatOpen = false
+	end)
+
 else
 	util.AddNetworkString("zChatMessage")
 	util.AddNetworkString("zChatGlobalMessage")
@@ -219,75 +223,95 @@ else
 		local maxLen = maxLength:GetInt()
 
 		if (text:utf8len() > maxLen) then
-			text = text:utf8sub(0, maxLen)
+			ply:zChatPrint("The text has gone over the limit.") --- Test this
+			return
 		end
 
 		hook.Run("PlayerSay", ply, text)
-	end)
-
-	hook.Add("PlayerSay", "ZChat", function(ply, text)
-		local txtTbl = {text}
-		hook.Run("HG_PlayerSay", ply, txtTbl, text) // our shit gets called later
-		text = isstring(txtTbl[1]) and txtTbl[1] or text // checks to see if shit hits the ceiling
-		if text == "" then return end
-
-		if ply:Alive() and ply.organism and ply.organism.otrub then return end
-
-		ply.ChatWhisper = ply:Alive() and ply.ChatWhisper or false
-
-		local rf = RecipientFilter()
-		-- local checkdist = ply.ChatWhisper and 128 * 128 or 1024 * 1024
-		for i, plya in player.Iterator() do
-			if plya:Alive() and plya.organism and plya.organism.otrub then continue end
-			if plya:Alive() and !ply:Alive() then continue end
-
-			if (hook.Run("PlayerCanSeePlayersChat", text, false, plya, ply)) then
-				rf:AddPlayer(plya)
-			end
-		end
-
-		net.Start("zChatMessage")
-			net.WriteEntity(ply)
-			net.WriteString(text)
-			net.WriteBool(ply.ChatWhisper)
-		net.Send(rf)
-
-		-- log chat message to console
-		local textConsole = {}
-
-		textConsole[#textConsole + 1] = ply:GetPlayerColor():ToColor()
-		textConsole[#textConsole + 1] = ply:GetNWString("PlayerName", ply:Nick())
-		textConsole[#textConsole + 1] = color_white
-		textConsole[#textConsole + 1] = ": " .. text
-
-		textConsole[#textConsole + 1] = "\n"
-
-		MsgC(unpack(textConsole))
-
-		---@diagnostic disable-next-line: undefined-global-assignment
-		hook.Run("PostPlayerSay", client, chatType, text)
-		return ""
 	end)
 
 	net.Receive("zChatTyping", function(len, ply)
 		ply:SetNetVar("bIsTyping", net.ReadBool())
 	end)
 
-	local META = FindMetaTable("Player")
+	hook.Add("PlayerCanSeePlayersChat", "ProximityChat", function(text, teamOnly, listener, speaker)
+		if not IsValid(speaker) then speaker = Entity(0) end
 
-	function META:IsTyping()
-		return self:GetNetVar("bIsTyping")
-	end
+		local mode = speaker.chatMode or "NORMAL"
+		local result 
+			= COMMUNICATION.CanListen(speaker, listener, mode, true, teamOnly, text)
 
-	function META:zChatPrint(...)
+		return result
+	end)
+
+	hook.Add("HG_PlayerSay", "ChatModifier", function(ply, txtWrapper)
+		local text = txtWrapper[1]
+
+		txtWrapper[1] = COMMUNICATION.PhysicalModifier(ply, text)
+	end)
+
+	hook.Add("PlayerSay", "ZChat", function(speaker, text, teamOnly)
+		local txtTbl = { text } ---Wrap the text in a table to pass it over for modifying.
+
+		if hook.Run("HG_PlayerCommand", speaker, txtTbl, text) then 
+			return ""
+		end
+		if hook.Run("HG_PlayerSay", speaker, txtTbl, text) then 
+			return ""
+		end
+
+		text = isstring(txtTbl[1]) and txtTbl[1] or text
+		if text == "" then return end
+		
+		
+		if speaker:Alive() and speaker.organism and speaker.organism.otrub then return end
+
+		local rf = RecipientFilter()
+		for _, listener in player.Iterator() do
+			if (hook.Run("PlayerCanSeePlayersChat", text, false, listener, speaker)) then
+				rf:AddPlayer(listener)
+			end
+		end
+
+		local mode = speaker.chatMode or "NORMAL"
+		---Broadcasts the message to the player's on the Recipient Filter.
+		net.Start("zChatMessage")
+			net.WriteEntity(speaker)
+			net.WriteString(text)
+			net.WriteString(mode)
+		net.Send(rf)
+
+		---Logs chat message to console.
+		local textConsole = {}
+		textConsole[#textConsole + 1] = speaker:GetPlayerColor():ToColor()
+		textConsole[#textConsole + 1] = speaker:GetNWString("PlayerName", speaker:Nick())
+		textConsole[#textConsole + 1] = color_white
+		textConsole[#textConsole + 1] = ": " .. text
+		textConsole[#textConsole + 1] = "\n"
+		MsgC(unpack(textConsole))
+
+		---@diagnostic disable-next-line: undefined-global-assignment
+		hook.Run("PostPlayerSay", client, chatType, text)
+
+		speaker.chatMode = "NORMAL"
+
+		return ""
+	end)
+
+	---Networks the buffer text to the player's client and prints it on their chat.
+	---@param ... ... # Uses the `chat.AddText(...)` format.
+	function PLAYER:zChatPrint(...)
 		net.Start("zChatGlobalMessage")
 			net.WriteTable({...})
 		net.Send(self)
 	end
 
+	---Networks the buffer text to all connected clients and prints it on their chat.
+	---@param ... string[] Uses the `chat.AddText(...)` format.
 	function zChatPrint(...)
 		net.Start("zChatGlobalMessage")
 			net.WriteTable({...})
 		net.Broadcast()
 	end
+
 end

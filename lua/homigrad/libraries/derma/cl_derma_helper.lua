@@ -201,6 +201,22 @@ function DERMA.PopulateComboBox(combo, tbl, selectIndex)
     return combo
 end
 
+---Selects an option of a Combo Box if it matches the given target value.
+---@param combo DComboBox
+---@param targetVal any Must match the option's data value.
+---@return boolean 
+function DERMA.SelectComboByData(combo, targetVal) 
+    if not combo or targetVal == nil then return false end
+
+    for i = 1, #combo.Choices do 
+        if combo:GetOptionData(i) == targetVal then 
+            combo:ChooseOptionID(i)
+            return true
+        end
+    end
+    return false
+end
+
 ---Boiler-plate local function to style a DPanel object.
 ---@param colors { textColor: Color, highlightText: Color, bg: Color, highlightBg: Color, border: Color }
 ---@return fun(self: DPanel, w: number, h: number) func
@@ -238,7 +254,7 @@ end
 
 ---@param parent? Panel
 ---@param font string
----@param colors { textColor: Color, bg: Color, highlightBg: Color, border: Color}
+---@param colors { textColor: Color, bg: Color, highlightBg: Color, highlightText: Color, border: Color}
 function DERMA.CreateStyledPanel(parent, font, colors, gap)
     local panel = vgui.Create("DPanel", parent)
     panel.Paint = function(self, w, h) return end

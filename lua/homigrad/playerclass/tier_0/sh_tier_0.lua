@@ -5,7 +5,9 @@ local PlayerMeta = FindMetaTable("Player")
 ---@return PLAYER_CLASS
 function PlayerMeta:GetPlayerClass()
 	local classID = self.PlayerClassName
-	if not classID then return end
+	if not classID then 
+		return PLAYER_CLASS:GetClass("default")
+	end
 
 	return PLAYER_CLASS:GetClass(classID)
 end
@@ -18,15 +20,6 @@ function PlayerMeta:PlayerClassEvent(methodName, ...) --haha
 	--if name == "Think" then return end
 	local class = self:GetPlayerClass()
 	local func = class and class[methodName]
-	--[[
-	if not func then 
-		for _, module in pairs(class.modules) do
-			func = module[methodName]
-			if func then 
-				class = module
-			end
-		end
-	end]]
 
 	if func then
 		return func(class, self, ...)
@@ -78,6 +71,3 @@ if CLIENT then
 		ply:PlayerClassEvent("Think", time, dtime)
 	end)
 end
-
---hook.Add("HGReloading", "PlayerClass", function(wep) wep:GetOwner():PlayerClassEvent("HGReloading", wep) end)
---hook.Add("PlayerFootstep", "PlayerClass", function(ply, pos, foot, sound, volume, rf) ply:PlayerClassEvent("PlayerFootstep", ply, pos, foot, sound, volume, rf) end)

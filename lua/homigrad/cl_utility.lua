@@ -456,6 +456,14 @@ players : 1 humans, 0 bots (20 max)
 		end
 	end)
 --//
+--\\ Flinching net (WHY THE HELL WE FORGOT TO ADD THIS :skull:)
+	net.Receive("DoPlayerFlinch", function(len)
+		local gest = net.ReadInt(32)
+		local ply = net.ReadEntity()
+		if !IsValid( ply ) or not gest then return end
+		ply:AnimRestartGesture( GESTURE_SLOT_FLINCH, gest, true )
+	end)
+--//
 --\\ Custom emitsound
 	local vectorZero = Vector(0,0,0)
 	oldEmitSound = oldEmitSound or EmitSound
@@ -1045,6 +1053,17 @@ players : 1 humans, 0 bots (20 max)
 			surface.DrawTexturedRect(flash.x - size / 2 + huy, flash.y - size / 2 + huy, size, size)
 			surface.SetMaterial(mat2)
 			surface.DrawTexturedRect(flash.x - size / 2 + huy, flash.y - size / 2 + huy, size, size)
+		end
+	end)
+--//
+
+--\\ Jump Gun viewpunch
+	hg_jump_gun_viewpunch = CreateConVar("hg_jump_gun_viewpunch", "1", {FCVAR_ARCHIVE, FCVAR_REPLICATED, FCVAR_NOTIFY}, "Jump viewpunch var", 0, 1)
+
+	hook.Add("OnPlayerJump", "hg.JumpGunViewpunch", function(ply)
+		if hg.IsLocal(ply) and hg_jump_gun_viewpunch:GetBool() and IsFirstTimePredicted() then
+			ViewPunch(Angle(-1,0,0))
+			ViewPunch2(Angle(math.random(3,5),math.Rand(-2,0.5),0))
 		end
 	end)
 --//

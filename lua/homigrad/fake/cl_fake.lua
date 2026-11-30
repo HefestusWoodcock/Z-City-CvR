@@ -212,6 +212,7 @@ local angleZero = Angle(0,0,0)
 local deathlerp = 0
 local tblfollow = {}
 local lerpasad = 0
+local hg_allow_gopro = GetConVar("hg_allow_gopro_pos")
 CalcView = function(ply, origin, angles, fov, znear, zfar)
 	if GetViewEntity() ~= (ply or LocalPlayer()) then return end
 	local oldorigin = -(-origin)
@@ -400,8 +401,8 @@ CalcView = function(ply, origin, angles, fov, znear, zfar)
 	
 	if ply.organism and ply.organism.otrub then view.angles = att_Ang end
 
-	if hg_gopro:GetBool() then
-		return SpecCam(follow, origin, angles, fov, znear, zfar)
+	if hg_gopro:GetBool() and hg_allow_gopro:GetBool() then
+		return GoProCam(follow, origin, angles, fov, znear, zfar)
 	end
 
 	hook.Run("PostHGCalcView", ply, view)
@@ -464,6 +465,7 @@ hook.Add("NetworkEntityCreated", "HG_GiveRenderOverride", function(ragdoll)
 				ragdoll.PredictedAccessories = v:GetNetVar("Accessories","none")
 				ragdoll.PredictedArmor = v:GetNetVar("Armor",{})
 				ragdoll.PredictedHideArmorRender = v:GetNetVar("HideArmorRender", false)
+				ragdoll.PredictedHideVest = v:GetNetVar("PlayerHideVest", false)
 
 				hook.Run("RagdollPerdiction",ragdoll,v)
 				break
@@ -666,11 +668,12 @@ hook.Add("Player_Death", "Fake", function(ply)
 end)
 
 ---This function is used to return either the Player entity, or their ragdoll.
----@return Entity ply
+---@return Entity chr
 function hg.GetCurrentCharacter(ply)
 	if not IsValid(ply) then return end
 
-	return (IsValid(ply.FakeRagdoll) and ply.FakeRagdoll) or ply
+	local chr = ply:Alive() and ply:GetNWEntity("FakeRagdoll") or ply:GetNWEntity("RagdollDeath")
+	return (IsValid(chr) and chr) or ply
 end
 
 hook.Add("Player Spawn", "fuckingremoveragdoll", function(ply)

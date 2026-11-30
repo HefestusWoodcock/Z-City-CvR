@@ -20,7 +20,7 @@ end
 ---@param player Player
 ---@return true | false
 function CLASS_MODULE:ValidatePlayer(player)
-    if not IsValid(player) then return end    
+    if not IsValid(player) then return end
     local pClass = player.PlayerClassName
     local isOfClass = self.attachedTo[pClass]
     if isOfClass then 
@@ -29,6 +29,8 @@ function CLASS_MODULE:ValidatePlayer(player)
     return false
 end
 
+---@param classInstance PLAYER_CLASS
+---@param uniqueID string
 function CLASS_MODULE:Attach(classInstance, uniqueID)
     if not classInstance:IsInstanceOf(PLAYER_CLASS) then
         error(string.format(
@@ -42,15 +44,35 @@ function CLASS_MODULE:Attach(classInstance, uniqueID)
 end
 
 ---Player class module method called when the class is assigned.
----@param player? Player Player on which the module is called on. 
+---@param player? Player Player on which the module method is called on. 
 ---@param data? any A table of module-specific data to be processed.
 function CLASS_MODULE:On(player, data)
     return
 end
 
 ---Player class module method called when the class is removed.
----@param player? Player Player on which the module is called on. 
+---@param player? Player Player on which the module method is called on. 
 function CLASS_MODULE:Off(player)
+    return
+end
+
+---Player class event that runs when the player has spawned.
+---@param player? Player Player on which the module method is called on.
+function CLASS_MODULE:PlayerSpawn(player)
+    return
+end
+
+---Player class event that runs when the player has spawned.
+---@param player? Player Player on which the module method is called on.
+function CLASS_MODULE:PlayerDeath(player)
+    return
+end
+
+---Player class event that runs every think tick.
+---@param player Player
+---@param time number
+---@param dTime number
+function CLASS_MODULE:Think(player, time, dTime)
     return
 end
 
@@ -70,6 +92,7 @@ function CLASS_MODULE:New(name, uniqueID, description)
     new.description = description
     new.type = self.type
     new.registry = {}
+    new.attachedTo = {}
     
     self:Register(new)
 

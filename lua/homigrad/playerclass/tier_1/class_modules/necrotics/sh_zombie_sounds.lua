@@ -9,7 +9,6 @@ local ZOMBIE_SOUNDS
         "This module is used to generate sounds and phrases for zombie players.")
 
 function ZOMBIE_SOUNDS:Init()
-    return
     self:AddSoundHookToClass(self.HOOK_TYPE.FOOTSTEPS, function(player)
         local chr = hg.GetCurrentCharacter(player)
         if not self:ValidatePlayer(player) then return end

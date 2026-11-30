@@ -7,8 +7,7 @@ local CLASS_TYPE = hg.class
 ---@field description string
 ---@field type string
 ---@field registry table<string, MODULE> Registry of instances created under this module base.
----@generic T : CLASS_TYPE
----@field attachedTo table<string, T> Registry of classes this module is attached to.
+---@field attachedTo table<string, CLASS_TYPE> Registry of classes this module is attached to.
 local MODULE = CLASS_TYPE:CreateClass("module", CLASS_TYPE)
 
 MODULE.moduleName = "Module"
@@ -140,7 +139,7 @@ end
 function MODULE:Register(instance)
     local moduleID = instance.uniqueID
 
-    if self.registry[moduleID] then 
+    if self.registry[moduleID] and not hg.loaded then 
         error(string.format(
             "Module with ID %s is already registered.", 
             moduleID))

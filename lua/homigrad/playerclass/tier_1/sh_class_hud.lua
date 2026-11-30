@@ -18,17 +18,20 @@ CLASS_HUD.frt = FrameTime() * 5
 CLASS_HUD.EFFECT_TYPE = {
     SCREENSPACE = "screenspace",
     HALO = "halo",
-    HUD_ELEMENT = "element"
+    HUD_ELEMENT = "element",
+    TRANSLUCENT = "translucent"
 }
 local ADD_FUNCS = {
     [CLASS_HUD.EFFECT_TYPE.SCREENSPACE] = "AddScreenspaceEffect",
     [CLASS_HUD.EFFECT_TYPE.HALO] = "AddHalo",
-    [CLASS_HUD.EFFECT_TYPE.HUD_ELEMENT] = "AddHUDElement"
+    [CLASS_HUD.EFFECT_TYPE.HUD_ELEMENT] = "AddHUDElement",
+    [CLASS_HUD.EFFECT_TYPE.TRANSLUCENT] = "AddTransluscentRenderables"
 }
 local REMOVE_FUNCS = {
     [CLASS_HUD.EFFECT_TYPE.SCREENSPACE] = "RemoveScreenspaceEffect",
     [CLASS_HUD.EFFECT_TYPE.HALO] = "RemoveHalo",
-    [CLASS_HUD.EFFECT_TYPE.HUD_ELEMENT] = "RemoveHUDElement"
+    [CLASS_HUD.EFFECT_TYPE.HUD_ELEMENT] = "RemoveHUDElement",
+    [CLASS_HUD.EFFECT_TYPE.TRANSLUCENT] = "RemoveTransluscentRenderables"
 }
 
 CLASS_HUD.colors = {}
@@ -36,6 +39,7 @@ CLASS_HUD.colors = {}
 CLASS_HUD.screenspace = {}
 CLASS_HUD.halos = {}
 CLASS_HUD.elements = {}
+CLASS_HUD.translucent = {}
 
 CLASS_HUD.toggles = {}
 
@@ -45,6 +49,20 @@ function CLASS_HUD:Attach(classInstance)
 end
 
 if CLIENT then
+
+    ---Takes a given client-side render function, and wraps
+    ---a player class validation to it.
+    ---@param func function
+    ---@return function wrappedFunc
+    function CLASS_HUD:ValidateHUD(func, ...)
+        return function(...)
+            local bVal = self:ValidatePlayer(LocalPlayer())
+
+            if bVal == true then 
+                func(...)
+            end
+        end
+    end
 
     ---Adds a new screen effect that can be toggable via a client-side convar.
     ---@param identifier string Name of the toggle.
@@ -60,7 +78,6 @@ if CLIENT then
                     e.flag))
             end
         end
-
 
         local applied = false
         local function ApplyState(enabled)
@@ -102,7 +119,7 @@ if CLIENT then
                 self.moduleName))
         end
 
-        self.screenspace[identifier] = func
+        self.screenspace[identifier] = self:ValidateHUD(func)
     end
 
     ---Removes a screenspace effect from the render pool.
@@ -129,7 +146,7 @@ if CLIENT then
                 self.moduleName))
         end
 
-        self.halos[identifier] = func
+        self.halos[identifier] = self:ValidateHUD(func)
     end
 
     ---Removes a screenspace effect from the render pool.
@@ -156,7 +173,7 @@ if CLIENT then
                 self.moduleName))
         end
 
-        self.elements[identifier] = func
+        self.elements[identifier] = self:ValidateHUD(func)
     end
 
     ---Removes a hud element from the HUD render pool.
@@ -172,12 +189,35 @@ if CLIENT then
         self.elements[identifier] = nil
     end
 
+    function CLASS_HUD:AddTransluscentRenderables(identifier, func)
+        if self.elements[identifier] then 
+            error(string.format(
+                "Screenspace effect with name %s already exist for %s.", 
+                identifier, 
+                self.moduleName))
+        end
+
+        self.translucent[identifier] = self:ValidateHUD(func)
+    end
+
+    function CLASS_HUD:RemoveTransluscentRenderables(identifier)
+        if not self.elements[identifier] then 
+            error(string.format(
+                "Screenspace effect with name %s could not be found for %s.", 
+                identifier, 
+                self.moduleName))
+        end
+
+        self.translucent[identifier] = nil
+    end
+
     function CLASS_HUD:On(player)
         local client = LocalPlayer()
         
         local idScreenspace = string.format("%s Screenspace", self.moduleName)
         local idHalo = string.format("%s Halos", self.moduleName)
         local idHUD = string.format("%s HUD", self.moduleName)
+        local idTransluscent = string.format("%s Translucent", self.moduleName)
 
         hook.Add("RenderScreenspaceEffects", idScreenspace, function()
             if not client:Alive() then return end
@@ -205,12 +245,20 @@ if CLIENT then
             render.PopFilterMag()
             render.PopFilterMin()
         end)
+
+        hook.Add("PostDrawTranslucentRenderables", idTransluscent, function( bDepth, bSkybox, isDraw3DSkybox)
+            for _, renderFunc in pairs(self.translucent) do 
+                if not isfunction(renderFunc) then continue end
+                renderFunc(bDepth, bSkybox, isDraw3DSkybox)
+            end
+        end)
     end
 
     function CLASS_HUD:Off(player)
         local idScreenspace = string.format("%s Screenspace", self.moduleName)
         local idHalo = string.format("%s Halos", self.moduleName)
         local idHUD = string.format("%s HUD", self.moduleName)
+        local idTransluscent = string.format("%s Translucent", self.moduleName)
 
         for _, toggle in pairs(self.toggles) do 
             toggle.apply(false)
@@ -219,6 +267,7 @@ if CLIENT then
         hook.Remove("RenderScreenspaceEffects", idScreenspace)
         hook.Remove("PreDrawHalos", idHalo)
         hook.Remove("HUDPaint", idHUD)
+        hook.Remove("PostDrawTranslucentRenderables", idTransluscent)
     end
 
 end
@@ -229,11 +278,14 @@ function CLASS_HUD:New(moduleName, uniqueID, description)
     new.moduleName = moduleName
     new.uniqueID = uniqueID
     new.description = description
+    new.attachedTo = {}
+
     new.colors = {}
 
     new.screenspace = {}
     new.halos = {}
     new.elements = {}
+    new.translucent = {}
 
     new.toggles = {}
 

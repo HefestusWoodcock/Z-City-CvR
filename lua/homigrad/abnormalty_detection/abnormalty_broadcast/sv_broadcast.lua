@@ -80,7 +80,7 @@ hook.Add("Abnormalties_HotZoneAbnormaltyAdded", "Abnormalties_Broadcast", functi
 end)
 --//
 
-hook.Add("CanListenOthers", "Abnormalties_Broadcast", function(output, input, is_chat, teamonly, text)
+hook.Add("CanListenOverride", "Abnormalties_Broadcast", function(output, input, is_chat, teamonly, text)
 	if(output.Abnormalties_BroadcastNextFadeTime)then
 		if(output.Abnormalties_BroadcastNextFadeTime > CurTime())then
 			return true, false
