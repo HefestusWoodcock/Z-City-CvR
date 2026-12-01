@@ -1,12 +1,12 @@
----@type CLASS_TYPE
-local CLASS_TYPE = hg.class
+---@type CLASS_BASE
+local CLASS_BASE = hg.class
 
----@class PLAYER_CLASS : CLASS_TYPE
+---@class PLAYER_CLASS : CLASS_BASE
 ---@field subClasses table<string, true> A table to check what subclasses a class object contains.
 ---@field configs table Configurations and data of the class instance.
 ---@field modules table<string, CLASS_MODULE> Attached class module instances to this class.
 ---@field moduleLoadOrder string[] An ordered array of module IDs, in-case their load ordering matters.
-local PLAYER_CLASS = CLASS_TYPE:CreateClass("player_class", CLASS_TYPE)
+local PLAYER_CLASS = CLASS_BASE:CreateClass("player_class", CLASS_BASE)
 PLAYER_CLASS.className = "Player Class"
 PLAYER_CLASS.uniqueID = "player_class"
 PLAYER_CLASS.description = "A playerclass object used to assign classes to players."

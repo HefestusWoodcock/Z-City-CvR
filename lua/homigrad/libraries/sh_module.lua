@@ -1,14 +1,13 @@
----@type CLASS_TYPE
-local CLASS_TYPE = hg.class
+local CLASS_BASE = hg.class
 
----@class MODULE : CLASS_TYPE
+---@class MODULE : CLASS_BASE
 ---@field moduleName string
 ---@field uniqueID string
 ---@field description string
 ---@field type string
 ---@field registry table<string, MODULE> Registry of instances created under this module base.
----@field attachedTo table<string, CLASS_TYPE> Registry of classes this module is attached to.
-local MODULE = CLASS_TYPE:CreateClass("module", CLASS_TYPE)
+---@field attachedTo table<string, CLASS_BASE> Registry of classes this module is attached to.
+local MODULE = CLASS_BASE:CreateClass("module", CLASS_BASE)
 
 MODULE.moduleName = "Module"
 MODULE.uniqueID = "module"
@@ -27,11 +26,11 @@ local function FormatString(str)
 end
 
 ---This method attaches a module instance to a class object.
----@param classInstance CLASS_TYPE A class instance for the module to attach to.
+---@param classInstance CLASS_BASE A class instance for the module to attach to.
 ---@param uniqueID? string Use this to assign an unique ID to the module being attached.
 ---@return true bool Returns true if it encounter no errors.
 function MODULE:Attach(classInstance, uniqueID)
-    if not classInstance:IsInstanceOf(CLASS_TYPE) then 
+    if not classInstance:IsInstanceOf(CLASS_BASE) then 
         error(string.format(
             "Module %s is attaching to a non-Class object.", 
             self.moduleName))
@@ -71,7 +70,7 @@ end
 ---using its unique ID.
 ---@warning Will throw an error if no such class is found to be attached to.
 ---@param classID string
----@return CLASS_TYPE class
+---@return CLASS_BASE class
 function MODULE:GetAttached(classID)
     local class = self.attachedTo[classID]
 
