@@ -113,9 +113,9 @@
                 "name": "Combine Soldier Marksman",
                 "bodygroups": [0, false, false, false, false, false, false, 3],
                 "mats": {
-                    "skipp/models/sniper/bishop_cape_greenscreen": "models/props_combine/com_shield001a",
-                    "skipp/models/sniper/poncho_greenscreen": "models/props_combine/com_shield001a",
-                    "skipp/models/sniper/hood_greenscreen": "models/props_combine/com_shield001a"
+                    "skipp/models/sniper/bishop_cape_greenscreen": "models/shadertest/predator",
+                    "skipp/models/sniper/poncho_greenscreen": "models/shadertest/predator",
+                    "skipp/models/sniper/hood_greenscreen": "models/shadertest/predator"
                 }
             }
         },

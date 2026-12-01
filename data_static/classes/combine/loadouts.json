@@ -118,6 +118,24 @@
                             }
                         }
                     }
+                },
+                "weapon_devochkaump": {
+                    "name": "H&K UMP-45",
+                    "points": 3,
+                    "ammoTypes": {
+                        "3": {
+                            "name": ".45 ACP +P",
+                            "points": 1
+                        }
+                    },
+                    "attachments": {
+                        "sight": {
+                            "holo1": {
+                                "name": "EOTech 552",
+                                "points": 1
+                            }
+                        }
+                    }
                 }
             },
             "secondary": {
@@ -224,7 +242,7 @@
                         },
                         "3": {
                             "name": "12/70 Slug",
-                            "points": 1
+                            "points": 2
                         },
                         "4": {
                             "name": "12/70 RIP",
@@ -242,7 +260,7 @@
                         },
                         "3": {
                             "name": "12/70 Slug",
-                            "points": 1
+                            "points": 2
                         },
                         "4": {
                             "name": "12/70 RIP",
@@ -252,7 +270,7 @@
                 },
                 "weapon_ks23": {
                     "name": "KS-23",
-                    "points": 6,
+                    "points": 5,
                     "ammoTypes": {
                         "1": {
                             "name": "23/75 SH10",
@@ -260,11 +278,11 @@
                         },
                         "2": {
                             "name": "23/75 SH25",
-                            "points": 4
+                            "points": 3
                         },
                         "3": {
                             "name": "23/75 Barricade",
-                            "points": 4
+                            "points": 2
                         }
                     }
                 }
@@ -318,6 +336,11 @@
                     "name": "Breaching Charge",
                     "max": 1,
                     "points": 2
+                },
+                "weapon_hg_slam": {
+                    "name": "SLAM",
+                    "max": 1,
+                    "points": 3
                 }
             },
             "items": {
@@ -370,7 +393,7 @@
             "primary": {
                 "weapon_osipr": {
                     "name": "O.S.I.P.R.",
-                    "points": 6,
+                    "points": 5,
                     "ammoTypes": {
                         "1": {
                             "name": "Pulse",
@@ -380,7 +403,7 @@
                 },
                 "weapon_hla_ordrifle": {
                     "name": "O.C.I.P.R.",
-                    "points": 6,
+                    "points": 5,
                     "ammoTypes": {
                         "1": {
                             "name": "Pulse",
@@ -489,7 +512,7 @@
                     "ammoTypes": {
                         "1": {
                             "name": "Pulse",
-                            "points": 3
+                            "points": 2
                         }
                     }
                 },
@@ -595,11 +618,11 @@
             "primary": {
                 "weapon_hla_ordrifle": {
                     "name": "O.C.I.P.R.",
-                    "points": 6,
+                    "points": 5,
                     "ammoTypes": {
                         "1": {
                             "name": "Pulse",
-                            "points": 2
+                            "points": 1
                         }
                     }
                 },
@@ -609,6 +632,24 @@
                     "ammoTypes": {
                         "1": {
                             "name": "4.6x30mm",
+                            "points": 1
+                        }
+                    },
+                    "attachments": {
+                        "sight": {
+                            "holo1": {
+                                "name": "EOTech 552",
+                                "points": 1
+                            }
+                        }
+                    }
+                },
+                "weapon_devochkaump": {
+                    "name": "H&K UMP-45",
+                    "points": 3,
+                    "ammoTypes": {
+                        "3": {
+                            "name": ".45 ACP +P",
                             "points": 1
                         }
                     },
@@ -718,11 +759,11 @@
             "primary": {
                 "weapon_hla_gruntsmg": {
                     "name": "Grunt SMG",
-                    "points": 6,
+                    "points": 5,
                     "ammoTypes": {
                         "1": {
                             "name": "Pulse",
-                            "points": 2
+                            "points": 1
                         }
                     }
                 },
@@ -757,6 +798,24 @@
                         "sight": {
                             "holo15": {
                                 "name": "SIG Sauer ROMEO4",
+                                "points": 1
+                            }
+                        }
+                    }
+                },
+                "weapon_devochkaump": {
+                    "name": "H&K UMP-45",
+                    "points": 3,
+                    "ammoTypes": {
+                        "3": {
+                            "name": ".45 ACP +P",
+                            "points": 1
+                        }
+                    },
+                    "attachments": {
+                        "sight": {
+                            "holo1": {
+                                "name": "EOTech 552",
                                 "points": 1
                             }
                         }
@@ -817,14 +876,14 @@
     "wallhammer": {
         "armor": {
             "head": {
-                "cmb_helmet": {
-                    "name": "Combine Helmet",
+                "wallhammer_helmet": {
+                    "name": "Wallhammer Helmet",
                     "points": 0
                 }
             },
             "torso": {
-                "cmb_armor": {
-                    "name": "Combine Armor",
+                "wallhammer_armor": {
+                    "name": "Wallhammer Armor",
                     "points": 0
                 }
             }
@@ -844,7 +903,7 @@
                     "ammoTypes": {
                         "1": {
                             "name": "Pulse Shells",
-                            "points": 3
+                            "points": 2
                         }
                     }
                 }
@@ -864,7 +923,7 @@
                         },
                         "4": {
                             "name": "9x19mm PBP",
-                            "points": 3
+                            "points": 2
                         }
                     }
                 }
@@ -929,13 +988,13 @@
                 "weapon_melee"
             ],
             "primary": {
-                "weapons_pulselmg": {
+                "weapon_pulselmg": {
                     "name": "Pulse LMG",
                     "points": 6,
                     "ammoTypes": {
                         "1": {
                             "name": "Pulse",
-                            "points": 5
+                            "points": 4
                         }
                     }
                 }

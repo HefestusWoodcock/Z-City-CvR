@@ -381,7 +381,7 @@
             ],
             "primary": {
                 "weapon_coltlec": {
-                    "name": "HK53",
+                    "name": "Colt AR-15 [SEMI-AUTO]",
                     "points": 5,
                     "ammoTypes": {
                         "1": {
