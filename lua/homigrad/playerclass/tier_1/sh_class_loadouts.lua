@@ -579,9 +579,9 @@ else
             
             ---@type boolean, PLAYER_CLASS
             local ok, class = pcall(PLAYER_CLASS.GetClass, PLAYER_CLASS, classID) 
-            if (ok and class) and subClass ~= "" then
+            if (ok and class) then
                 local subClasses = class.subClasses
-                if subClass then 
+                if subClass and subClass ~= "" then 
                     if not subClasses[subClass] then 
                         ply:zChatPrint(
                             Color(255, 0, 0), "[ERROR] ", 
@@ -607,10 +607,9 @@ else
                         color_white, "Class `" .. classID .. "` could not be found.")
                     return
                 end
-                local prefix = classID == "" and "class" or "sub-class"
                 ply:zChatPrint(
                     Color(255, 150, 0), "[WARNING] ", 
-                    color_white, "The " .. prefix .. " argument hasn't been provided.")
+                    color_white, "The `class` argument hasn't been provided.")
             end
         end,
         0

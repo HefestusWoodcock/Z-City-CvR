@@ -190,8 +190,6 @@ else
 end
 
 local function SetTranshumanOrganism(org)
-    if not IsValid(org) then return end
-
     org.CantCheckPulse = true
     org.bleedingmul = 0.75
     org.recoilmul = 0.6
@@ -206,13 +204,11 @@ local function SetTranshumanOrganism(org)
     org.immobilizationMax = 10
 
     org.adrenalineStorage = 8
-
-    org.CantCheckPulse = nil
 end
 
 function COMBINE:On(player, data) 
     if SERVER then
-        if IsValid(player.organism) then 
+        if player.organism then 
             SetTranshumanOrganism(player.organism)
         end
 

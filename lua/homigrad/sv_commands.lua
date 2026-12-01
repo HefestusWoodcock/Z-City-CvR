@@ -259,4 +259,23 @@ if SERVER then
 	COMMANDS.size = COMMANDS.setscale
 	COMMANDS.setmodelscale = COMMANDS.setscale
 	COMMANDS.modelscale = COMMANDS.setscale
+
+	COMMANDS.whois = {
+		function(ply, args) 
+			local tr = util.TraceLine({
+				start = ply.EyePos(),
+				endpos = ply.EyePos() + ply:GetAimVector() * 512,
+				filter = { ply },
+				mask = MASK_SHOT
+			})
+
+			local ent = tr.Entity
+			if IsValid(ent) and ent:IsPlayer() then
+				ply:zChatPrint(
+                Color(0, 200, 0), "[SUCCESS] ", 
+                color_white, "This player's nick is: ", ply:Nick())
+			end
+		end,
+		0
+	}
 end
