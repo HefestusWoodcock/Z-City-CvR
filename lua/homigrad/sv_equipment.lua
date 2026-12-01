@@ -489,6 +489,46 @@ hg.organism.input_list.cmb_leg_armor_right = function(org, bone, dmg, dmgInfo, .
 	local protect = protec(org, bone, dmg, dmgInfo, "leg", "cmb_leg_armor_right", 0.9, 0.7, false, ...)
 	return protect
 end
+
+-- Wallhammer Armor
+hg.organism.input_list.wallhammer_helmet = function(org, bone, dmg, dmgInfo, ...)
+	force = true
+	local protect = protec(org, bone, dmg, dmgInfo, "head", "wallhammer_helmet", 0.8, 0.7, true, ...)
+	return protect
+end
+
+hg.organism.input_list.wallhammer_armor = function(org, bone, dmg, dmgInfo, ...)
+	force = false
+	local protect = protec(org, bone, dmg, dmgInfo, "torso", "wallhammer_armor", 0.9, 0.7, false, ...)
+	return protect
+end
+
+hg.organism.input_list.wallhammer_arm_armor_left = function(org, bone, dmg, dmgInfo, ...)
+	force = false
+	local protect = protec(org, bone, dmg, dmgInfo, "arm", "wallhammer_arm_armor_left", 0.9, 0.7, false, ...)
+	return protect
+end
+
+
+hg.organism.input_list.wallhammer_arm_armor_right = function(org, bone, dmg, dmgInfo, ...)
+	force = false
+	local protect = protec(org, bone, dmg, dmgInfo, "arm", "wallhammer_arm_armor_right", 0.9, 0.7, false, ...)
+	return protect
+end
+
+
+hg.organism.input_list.wallhammer_leg_armor_left = function(org, bone, dmg, dmgInfo, ...)
+	force = false
+	local protect = protec(org, bone, dmg, dmgInfo, "leg", "wallhammer_leg_armor_left", 0.9, 0.7, false, ...)
+	return protect
+end
+
+hg.organism.input_list.wallhammer_leg_armor_right = function(org, bone, dmg, dmgInfo, ...)
+	force = false
+	local protect = protec(org, bone, dmg, dmgInfo, "leg", "wallhammer_leg_armor_right", 0.9, 0.7, false, ...)
+	return protect
+end
+
 -- metrocop armor
 hg.organism.input_list.metrocop_helmet = function(org, bone, dmg, dmgInfo, ...)
 	force = true
