@@ -354,6 +354,7 @@ hook.Add("PostDrawTranslucentRenderables","stencil-test-holo2",function()
 
 	local models = self.holomodels
 	if not models and not self.internalholo then return end
+	local useTrace = self.internalholoTrace and not models
 	local tr, pos, ang = self:GetTrace()
 	local view = render.GetViewSetup()
 	local eyePos = view.origin
@@ -457,6 +458,15 @@ hook.Add("PostDrawTranslucentRenderables","stencil-test-holo2",function()
 			--	surface.SetMaterial(customMaterial)
 			--	surface.DrawTexturedRectRotatedPoint(x,y,size * 2 * self.holo_size,size * 2 * self.holo_size,-anghuy[2],-0,0)
 			--render.OverrideBlend( false )
+
+			local x, y
+			if useTrace and tr and tr.HitPos then 
+				local s = tr.HitPos:ToScreen()
+				x, y = s.x, s.y
+			else 
+				local s = hitPos:ToScreen()
+				x, y = s.x, s.y
+			end
 
 			surface.SetDrawColor(self.colorholo or color_white)
 			surface.SetMaterial(self.holo)

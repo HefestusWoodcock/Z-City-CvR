@@ -76,10 +76,11 @@ SWEP.CustomShell = "556x45"
 SWEP.CustomSecShell = "m249len"
 --SWEP.EjectPos = Vector(0,-20,5)
 --SWEP.EjectAng = Angle(0,90,0)
-SWEP.internalholo = Vector(10, 0, 0)
+SWEP.internalholo = Vector(5, 0, 0)
+SWEP.internalholoTrace = true
 SWEP.holo = Material("effects/sun_textures/birthshock")
 SWEP.colorholo = Color(255, 75, 0)
-SWEP.internalholosize = 0.8
+SWEP.internalholosize = 1.5
 SWEP.holo_size = 1
 
 SWEP.CanSuicide = false
@@ -165,11 +166,11 @@ SWEP.availableAttachments = {
 local vector_one = Vector(1,1,1)
 local vector_zero = Vector(0,0,0)
 
-SWEP.punchmul = 15
-SWEP.punchspeed = 0.11
-SWEP.podkid = 0.1
+SWEP.punchmul = 5
+SWEP.punchspeed = 0.1
+SWEP.podkid = 0.05
 
-SWEP.RecoilMul = 0.2
+SWEP.RecoilMul = 0.1
 
 SWEP.bipodAvailable = false
 SWEP.ShellEject = false

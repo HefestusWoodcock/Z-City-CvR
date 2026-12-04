@@ -82,7 +82,7 @@ SWEP.OpenBolt = true
 SWEP.Primary.Ammo = "Pulse Buckshot"
 SWEP.Primary.Cone = 0
 SWEP.Primary.Damage = 64
-SWEP.Primary.Spread = Vector(0.02, 0.02, 0.02)
+SWEP.Primary.Spread = Vector(0.0125, 0.0125, 0.0125)
 SWEP.Primary.Force = 25
 local math_random = math.random
 SWEP.Primary.Sound = {"pshotgun/shotgun_fire"..math_random(1,4)..".wav", 85, 90, 100}
@@ -123,11 +123,13 @@ SWEP.attAng = Angle(0.05, -0.6, 0)
 SWEP.ShellEject = false
 SWEP.lengthSub = 20
 SWEP.DistSound = "toz_shotgun/toz_dist.wav"
-SWEP.internalholo = Vector(10, 0, 0)
+SWEP.internalholo = Vector(5, 0, 0)
+SWEP.internalholoTrace = true
+SWEP.holoSmooth = 0
 SWEP.holo = Material("effects/sun_textures/birthshock2")
 SWEP.colorholo = Color(79, 255, 255)
 SWEP.NoWINCHESTERFIRE = true
-SWEP.internalholosize = 1
+SWEP.internalholosize = 1.5
 SWEP.holo_size = 1
 
 SWEP.holsteredBone = "ValveBiped.Bip01_Spine2"
@@ -140,6 +142,23 @@ SWEP.WeaponEyeAngles = Angle(-0.147,-0.055,-0.187)
 
 SWEP.punchmul = 4
 SWEP.punchspeed = 0.5
+
+function SWEP:PrimaryShootPost()
+	if CLIENT then return end
+
+	local owner = self:GetOwner()
+	if owner.PlayerClassName == "combine" then return end
+	local char = hg.GetCurrentCharacter(owner)
+	if not char:IsRagdoll() then
+		hg.AddForceRag(owner, 2, owner:EyeAngles():Forward() * -10000, 0.5)
+		hg.AddForceRag(owner, 0, owner:EyeAngles():Forward() * -10000, 0.5)
+
+		hg.LightStunPlayer(owner,1)
+		RunConsoleCommand("drop")
+	end
+	
+	char:GetPhysicsObjectNum(0):SetVelocity(char:GetVelocity() + owner:EyeAngles():Forward() * -2000)
+end
 
 SWEP.availableAttachments = {
 }
