@@ -98,25 +98,3 @@ hook.Add("Fake", "organism", function(ply, ragdoll)
 	ragdoll.organism = ply.organism
 	--zb.net.list[ragdoll] = zb.net.list[ply]
 end)
-
-COMMANDS.clearragdolls = {
-	function(ply, args) 
-		if not ply:IsAdmin() then return end
-
-		for ent, org in pairs(hg.organism.list) do 
-			if ent:IsPlayer() then continue end
-
-			if ent:GetClass() == "prop_ragdoll" 
-				and org.owner == ent
-				and org.alive == false then 
-
-				ent:Remove()
-			end
-		end
-
-		ply:zChatPrint(
-			Color(0, 200, 0), "[SUCCESS] ", 
-			color_white, "All dead ragdolls have been cleared.")
-	end,
-	2
-}
