@@ -38,12 +38,6 @@ function COMBINE_TAGLINES:On(player, data)
     self:Super("On", player, { tagLine = tagLine })
 end
 
-function COMBINE_TAGLINES:Off(player)
-    local name = player.oldName
-    player.oldName = nil
-    player:SetNWString("PlayerName", name)
-end
-
 function COMBINE_TAGLINES:New()
     error(string.format("The module %s is a leaf class.", self.moduleName))
 end

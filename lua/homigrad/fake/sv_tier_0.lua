@@ -861,7 +861,9 @@ end
 
 function hg.GetCurrentCharacter(ply)
 	if not IsValid(ply) then return false end
-	local rag = IsValid(ply.FakeRagdoll) and ply.FakeRagdoll or IsValid(ply:GetNWEntity("FakeRagdoll",NULL)) and ply:GetNWEntity("FakeRagdoll",NULL)
+
+	local rag = ply.FakeRagdoll or ply:GetNWEntity("FakeRagdoll") or ply:GetNWEntity("RagdollDeath")
+
 	return (IsValid(rag) and rag) or ply
 end
 

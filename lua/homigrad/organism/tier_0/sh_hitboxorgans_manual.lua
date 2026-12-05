@@ -444,13 +444,13 @@ table.insert(male["ValveBiped.Bip01_L_Thigh"], 1, {"cmb_armor", 1, Vector(4, 0, 
 table.insert(male["ValveBiped.Bip01_R_Thigh"], 1, {"cmb_armor", 1, Vector(4, 0, 0), Angle(0, 0, 90), Vector(8, 6, 5), Color(255, 242, 0), true, hg.armor.torso["cmb_armor"].protection / 3})
 
 table.insert(male["ValveBiped.Bip01_Head1"],1,{"wallhammer_helmet", 1, Vector(3, 1, 0), Angle(0, 0, 0), Vector(6, 7, 5), Color(250, 255, 0), true, hg.armor.head["wallhammer_helmet"].protection})
-table.insert(male["ValveBiped.Bip01_Spine2"],1,{"wallhammer_armor", 1, Vector(3.6, 7.2,0), Angle(0, 12, 90), Vector(16, 12, 4), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection})
+table.insert(male["ValveBiped.Bip01_Spine2"],1,{"wallhammer_armor", 1, Vector(3.6, 7.2,0), Angle(0, 12, 90), Vector(16, 12, 5), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection})
 
 table.insert(male["ValveBiped.Bip01_L_UpperArm"], 1, {"wallhammer_armor", 1, Vector(3, -1, 5), Angle(-12, 18, 56), Vector(8, 8, 8), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection * 0.6})
 table.insert(male["ValveBiped.Bip01_R_UpperArm"], 1, {"wallhammer_armor", 1, Vector(1, -1, -5), Angle(12, 18, 80), Vector(8, 8, 8), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection * 0.6})
 
-table.insert(male["ValveBiped.Bip01_L_Forearm"], 1, {"wallhammer_armor", 1, Vector(5.5, 0.5, 0), Angle(0, 0, 90), Vector(8, 6.25, 6.25), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection * 0.4})
-table.insert(male["ValveBiped.Bip01_R_Forearm"], 1, {"wallhammer_armor", 1, Vector(5.5, 0.5, 0), Angle(0, 0, 90), Vector(8, 6.25, 6.25), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection * 0.4})
+table.insert(male["ValveBiped.Bip01_L_Forearm"], 1, {"wallhammer_armor", 1, Vector(5.5, 0.5, 0), Angle(0, 0, 90), Vector(8, 6.25, 6.25), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection * 0.5})
+table.insert(male["ValveBiped.Bip01_R_Forearm"], 1, {"wallhammer_armor", 1, Vector(5.5, 0.5, 0), Angle(0, 0, 90), Vector(8, 6.25, 6.25), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection * 0.5})
 
 table.insert(male["ValveBiped.Bip01_L_Thigh"], 1, {"wallhammer_armor", 1, Vector(4, 0, 0), Angle(0, 0, 90), Vector(8, 8, 8), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection * 0.4})
 table.insert(male["ValveBiped.Bip01_R_Thigh"], 1, {"wallhammer_armor", 1, Vector(4, 0, 0), Angle(0, 0, 90), Vector(8, 8, 8), Color(255, 242, 0), true, hg.armor.torso["wallhammer_armor"].protection * 0.4})

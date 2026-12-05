@@ -39,7 +39,7 @@ if SERVER then
     function CLASS_TAGLINES:Off(player) 
         local name = player.oldName
         player.oldName = nil
-        player:SetNWString("PlayerName", name or player:GetNWSring("PlayerName"))
+        player:SetNWString("PlayerName", name)
     end
 
 end

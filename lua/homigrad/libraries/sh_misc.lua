@@ -6,7 +6,7 @@ string.NicePrint = NicePrint
 
 local NPC = FindMetaTable("NPC")
 ---Returns the base disposition an NPC has toward an ent.
----@param ent ENT
+---@param ent Entity
 ---@return number D_ENUM
 ---@return number prio
 function NPC:GetBaseDisposition(ent)
