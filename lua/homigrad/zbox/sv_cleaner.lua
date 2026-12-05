@@ -2,15 +2,51 @@ ZBox = ZBox or {}
 ZBox.Plugins = ZBox.Plugins or {}
 ZBox.Plugins["cleaner"] = ZBox.Plugins["cleaner"] or {}
 
+---@type ZBOX_PLUGIN
 local PLUGIN = ZBox.Plugins["cleaner"]
 
 PLUGIN.Name = "Cleaner"
+
+---@type table<string, { value: number, helptext?: string, min?: number, max?: number }|ConVar>
+PLUGIN.ConVars = {
+    enabled = {
+        value = 1,
+        helptext = "Enables entity checks for clean-up.",
+        min = 0,
+        max = 1
+    },
+    entity_logging = {
+        value = 1,
+        helptext = "Enables entity spawn time logging (make sure this is enabled for the clean-up checks and commands to work).",
+        min = 0,
+        max = 1
+    },
+    cleanup_interval = {
+        value = 60,
+        helptext = "The time interval for when the plugin should clean-up entities.",
+        min = 0
+    },
+    entity_lifetime = {
+        value = 60,
+        helptext = "The lifetime of an entity until it should be removed.",
+        min = 0
+    },
+    check_radius = {
+        value = 1,
+        helptext = "Enables the check for whether an alive player is within a clean-up candidate's radius; skips clean-up if true.",
+        min = 0,
+        max = 1
+    },
+    radius = {
+        value = 128,
+        helptext = "The radius that a candidate will check for alive player near it.",
+        min = 0
+    }
+}
+local ConVars = PLUGIN.ConVars
+
 PLUGIN.Hooks = {}
 local Hook = PLUGIN.Hooks
-
-local CLEANUP_INTERVAL = 60
-local ENTITY_LIFETIME  = 60
-local RADIUS_CHECK     = 128
 
 ---Stores when an entity was spawned, to be compared later with the running
 ---timer to see if they have surpassed their lifetime (not exact, as the timer
@@ -41,6 +77,9 @@ end
 ---Adds the newly created entity to their respective `spawnTimes` table.
 ---@param ent Entity
 function Hook.OnEntityCreated(ent)
+    local entityLogging = ConVars.entity_logging:GetBool()
+    if not entityLogging then return end
+
     if ent:GetClass() == "prop_ragdoll" then
         AddEntitySpawnTime(ent, entitySpawnTimes.ragdoll)
     elseif ent:IsWeapon() then
@@ -51,6 +90,9 @@ end
 ---Removes the entity entry from their respective `spawnTimes` table.
 ---@param ent Entity
 function Hook.OnEntityRemoved(ent)
+    local entityLogging = ConVars.entity_logging:GetBool()
+    if not entityLogging then return end
+
     if ent:GetClass() == "prop_ragdoll" then
         RemoveEntitySpawnTime(ent, entitySpawnTimes.ragdoll)
     elseif ent:IsWeapon() then
@@ -82,7 +124,11 @@ end
 ---Internally, iterates over all players and compares the squared distance with the ent.
 ---@param ent Entity
 local function IsPlayerInRadius(ent)
-    local r2 = math.pow(RADIUS_CHECK, 2)
+    local radiusCheck = ConVars.check_radius:GetBool()
+    if not radiusCheck then return false end
+
+    local radius = ConVars.check_radius:GetInt()
+    local r2 = math.pow(radius, 2)
     local pos = ent:GetPos()
 
     for _, ply in ipairs(player:GetAll()) do 
@@ -102,6 +148,8 @@ end
 ---As of current, entities that cannot be safely removed and entities within an
 ---alive player's radius are skipped by it.
 local function CleanupEntities()
+    local entityLifetime = ConVars.entity_lifetime:GetInt()
+
     for type, spawnTimes in pairs(entitySpawnTimes) do 
         for ent, spawnTime in pairs(spawnTimes) do 
             if not IsValid(ent) then 
@@ -109,7 +157,7 @@ local function CleanupEntities()
                 continue
             end
 
-            if CurTime() - spawnTime >= ENTITY_LIFETIME then 
+            if CurTime() - spawnTime >= entityLifetime then 
                 if not CanRemoveSafely(ent) or IsPlayerInRadius(ent) then 
                     AddEntitySpawnTime(ent, spawnTimes)
                     continue
@@ -125,10 +173,21 @@ end
 local lastCleanupTick = 0
 ---Normal think hook that runs the `CleanupEntities()` function on an interval.
 function Hook.Think()
-    if CurTime() - lastCleanupTick < CLEANUP_INTERVAL then return end
+    local enabled = ConVars.enabled:GetBool()
+    if not enabled then return end
+
+    local cleanupInterval = ConVars.cleanup_interval:GetInt()
+    if CurTime() - lastCleanupTick < cleanupInterval then return end
     lastCleanupTick = CurTime()
 
     CleanupEntities()
+end
+
+function Hook.PostCleanupMap()
+    entitySpawnTimes = {
+        ragdoll = {},
+        weapon = {}
+    }
 end
 
 ---Force removes all entities within the given `spawnTimes` table.

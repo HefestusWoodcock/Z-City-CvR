@@ -1,18 +1,40 @@
 ZBox = ZBox or {}
+---@type table<string, ZBOX_PLUGIN>
 ZBox.Plugins = ZBox.Plugins or {}
 ZBox.Maps = {
     ["rp_truenorth_v1a"] = true,
 }
 
-local enableZBox = CreateConVar("zbox_enable", 1, FCVAR_ARCHIVE, "Enables the ZBox plugin loader", 0, 1)
+local enabled = CreateConVar("zbox_enabled", 1, FCVAR_ARCHIVE, "Enables the ZBox plugin loader", 0, 1)
 
 ---Iterates through all ZBox Plugins and adds their implemented hooks.
 ---
 ---Runs the `ZBoxStart` hook event.
 function ZBox.Enable()
-    for _id, plugin in pairs(ZBox.Plugins) do 
+    for id, plugin in pairs(ZBox.Plugins) do 
+        for name, params in pairs(plugin.ConVars) do
+            local conVarName = "zbox_" .. id .. "_" .. name
+
+            if ConVarExists(conVarName) then 
+                local conVar = GetConVar(conVarName)
+                plugin.ConVars[name] = conVar
+                continue 
+            end
+
+            local conVar 
+                = CreateConVar(
+                    conVarName, 
+                    params.value, 
+                    FCVAR_ARCHIVE, 
+                    params.helptext, 
+                    params.min, 
+                    params.max)
+
+            plugin.ConVars[name] = conVar
+        end
+
         for eventName, func in pairs(plugin.Hooks) do 
-            local identifier = eventName .. plugin.Name
+            local identifier = eventName .. string.gsub(plugin.Name, "%s+", "")
             hook.Add(eventName, identifier, func)
         end
     end
@@ -27,6 +49,17 @@ end
 ---Runs the `ZBoxEnd` hook event.
 function ZBox.Disable()
     for _id, plugin in pairs(ZBox.Plugins) do 
+        for name, conVar in pairs(plugin.ConVars) do
+            local params = {}
+
+            params.value = conVar:GetDefault()
+            params.helptext = conVar:GetHelpText()
+            params.min = conVar:GetMin()
+            params.max = conVar:GetMax()
+
+            plugin.ConVars[name] = params
+        end
+
         for eventName, _ in pairs(plugin.Hooks) do 
             local identifier = eventName .. plugin.Name
             hook.Remove(eventName, identifier)
@@ -39,13 +72,13 @@ function ZBox.Disable()
 end
 
 hook.Add("InitPostEntity", "InitZBox", function()
-    if engine.ActiveGamemode() == "sandbox" and enableZBox:GetBool() then
+    if engine.ActiveGamemode() == "sandbox" and enabled:GetBool() then
         ZBox.Enable()
     end
 end)
 
----Disables or enables the ZBox system on `zbox_enable` ConVar change.
-cvars.AddChangeCallback("zbox_enable", function(_, oldValue, newValue)
+---Disables or enables the ZBox system on `zbox_enabled` ConVar change.
+cvars.AddChangeCallback(enabled:GetName(), function(_, oldValue, newValue)
     if oldValue == newValue then return end
 
     if tobool(newValue) then 
@@ -54,3 +87,8 @@ cvars.AddChangeCallback("zbox_enable", function(_, oldValue, newValue)
         ZBox.Disable()
     end
 end)
+
+---@class ZBOX_PLUGIN
+---@field Name string
+---@field ConVars table<string, { value: number, helptext?: string, min?: number, max?: number }|ConVar>
+---@field Hooks table<string, function>
