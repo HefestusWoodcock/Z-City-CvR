@@ -14,7 +14,8 @@ REFUGEE.subClasses = {
 }
 REFUGEE.moduleLoadOrder = {
     "class_appearance",
-    "class_loadouts"
+    "class_loadouts",
+    "class_spawn"
 }
 
 CLASS_MODULE:GetRegistered("class_appearance")
@@ -22,9 +23,11 @@ CLASS_MODULE:GetRegistered("class_appearance")
             :Attach(REFUGEE)
 CLASS_MODULE:GetRegistered("class_loadouts")
             :Attach(REFUGEE)
+CLASS_MODULE:GetRegistered("class_spawn")
+            :Attach(REFUGEE)
 
 REFUGEE.CanUseDefaultPhrase = true
-REFUGEE.CanEmitRNDSound = true
+REFUGEE.CanEmitRNDSound = false
 REFUGEE.CanUseGestures = true
 
 ---@warning This is a leaf class, and as such, no new object can be instantiated.

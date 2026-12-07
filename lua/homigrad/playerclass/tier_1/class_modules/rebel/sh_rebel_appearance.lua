@@ -1,9 +1,9 @@
 ---@type CLASS_APPEARANCE
-local CLASS_HUD = hg.module:GetType("class_module"):GetRegistered("class_appearance")
+local CLASS_APPEARANCE = hg.module:GetType("class_module"):GetRegistered("class_appearance")
 
 ---@class REBEL_APPEARANCE : CLASS_APPEARANCE
 local REBEL_APPEARANCE 
-    = CLASS_HUD:New(
+    = CLASS_APPEARANCE:New(
         "Rebel Appearance", 
         "rebel_appearance", 
         "A module used to set appearances for specific classes.")

@@ -19,6 +19,7 @@ GAMEMASTER.CanUseGestures = false
 
 function GAMEMASTER:SetDisposition(player)
     for _, npc in ipairs(ents.FindByClass("npc_*")) do
+        if not npc:IsNPC() then continue end
         npc:AddEntityRelationship(player, D_LI, 0)
         npc:ClearEnemyMemory()
     end
@@ -38,6 +39,7 @@ end
 
 function GAMEMASTER:ResetDisposition(player)
     for _, npc in ipairs(ents.FindByClass("npc_*")) do
+        if not npc:IsNPC() then continue end
         local disp, prio = npc:GetBaseDisposition(player)
 
         npc:AddEntityRelationship(player, disp, prio)

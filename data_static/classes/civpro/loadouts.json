@@ -1,73 +1,53 @@
 {
     "default": {
-        "armor": {
-            "head": {
-                "metrocop_helmet": {
-                    "name": "Civil Protection Standard Helmet",
-                    "points": 0
-                }
-            },
-            "torso": {
-                "metrocop_armor": {
-                    "name": "Civil Protection Standard Soft-Armor",
-                    "points": 0
-                }
-            }
-        },
-        "armorOptions": {
-            "render": false,
-            "selectable": false
-        },
         "loadout": {
             "base": [
+                "hg_flashlight",
                 "weapon_hg_stunstick",
                 "weapon_handcuffs",
-                "weapon_handcuffs_key"
+                "weapon_handcuffs_key",
+                "ent_hg_medical_watch(small)"
             ],
             "items": {
-                "weapon_painkillers": {
-                    "name": "Painkillers",
-                    "points": 1
+                "weapon_morphine_injector": {
+                    "name": "Morphine Injector",
+                    "points": 2
                 },
                 "weapon_tourniquet": {
                     "name": "Tourniquet",
                     "points": 1
                 },
-                "weapon_bandage_sh": {
-                    "name": "Bandages",
+                "weapon_gauze_pack": {
+                    "name": "Gauze Pack",
                     "points": 1
                 },
-                "weapon_medkit_sh": {
-                    "name": "Medkit",
-                    "points": 2
+                "weapon_imsplint": {
+                    "name": "Splint",
+                    "points": 1
                 }
             }
         }
     },
-    "i4": {
+    "po": {
         "armor": {
-            "head": {
-                "metrocop_helmet": {
-                    "name": "Civil Protection Standard Helmet",
-                    "points": 0
-                }
-            },
             "torso": {
                 "metrocop_armor": {
                     "name": "Civil Protection Standard Soft-Armor",
-                    "points": 0
+                    "points": 2
                 }
             }
         },
         "armorOptions": {
             "render": false,
-            "selectable": false
+            "selectable": true
         },
         "loadout": {
             "base": [
+                "hg_flashlight",
                 "weapon_hg_stunstick",
                 "weapon_handcuffs",
-                "weapon_handcuffs_key"
+                "weapon_handcuffs_key",
+                "ent_hg_medical_watch(small)"
             ],
             "secondary": {
                 "weapon_glock26": {
@@ -86,60 +66,88 @@
                     "ammoTypes": {
                         "1": {
                             "name": ".38 Special",
+                            "points": 2
+                        }
+                    }
+                },
+                "weapon_minebeap220": {
+                    "name": "Minebea P9",
+                    "points": 3,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "9x19mm Parabellum",
                             "points": 3
                         }
                     }
                 }
             },
             "items": {
-                "weapon_painkillers": {
-                    "name": "Painkillers",
+                "weapon_morphine_injector": {
+                    "name": "Morphine Injector",
+                    "points": 2
+                },
+                "weapon_chestseal": {
+                    "name": "Chest Seal",
                     "points": 1
                 },
                 "weapon_tourniquet": {
                     "name": "Tourniquet",
                     "points": 1
                 },
-                "weapon_bandage_sh": {
-                    "name": "Bandages",
+                "weapon_gauze_pack": {
+                    "name": "Gauze Pack",
                     "points": 1
                 },
-                "weapon_medkit_sh": {
-                    "name": "Medkit",
+                "weapon_car": {
+                    "name": "CAR First Aid Kit",
                     "points": 2
                 }
             }
         }
     },
-    "i3": {
+    "ci": {
         "armor": {
             "head": {
                 "metrocop_helmet": {
                     "name": "Civil Protection Standard Helmet",
-                    "points": 0
+                    "points": 3
                 }
             },
             "torso": {
                 "metrocop_armor": {
                     "name": "Civil Protection Standard Soft-Armor",
-                    "points": 0
+                    "points": 2
                 }
             }
         },
         "armorOptions": {
             "render": false,
-            "selectable": false
+            "selectable": true
         },
         "loadout": {
             "base": [
+                "hg_flashlight",
                 "weapon_hg_stunstick",
                 "weapon_handcuffs",
-                "weapon_handcuffs_key"
+                "weapon_handcuffs_key",
+                "ent_hg_medical_watch(small)"
             ],
+            "primary": {
+                "weapon_ithaca37": {
+                    "name": "Ithaca Model 37",
+                    "points": 5,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "12/70 Gauge",
+                            "points": 2
+                        }
+                    }
+                }
+            },
             "secondary": {
                 "weapon_hk_usp": {
                     "name": "H&K USP",
-                    "points": 1,
+                    "points": 2,
                     "ammoTypes": {
                         "1": {
                             "name": "9x19mm Parabellum",
@@ -147,61 +155,257 @@
                         }
                     }
                 },
-                "weapon_mk23": {
-                    "name": "MK23",
+                "weapon_m9beretta": {
+                    "name": "Beretta M9",
                     "points": 2,
                     "ammoTypes": {
                         "1": {
-                            "name": ".45 ACP",
+                            "name": "9x19mm Parabellum",
+                            "points": 2
+                        }
+                    }
+                },
+                "weapon_glock22": {
+                    "name": "Glock 22",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": ".40 SW",
                             "points": 2
                         }
                     }
                 }
             },
             "items": {
-                "weapon_painkillers": {
-                    "name": "Painkillers",
+                "weapon_morphine_injector": {
+                    "name": "Morphine Injector",
+                    "points": 2
+                },
+                "weapon_chestseal": {
+                    "name": "Chest Seal",
                     "points": 1
                 },
                 "weapon_tourniquet": {
                     "name": "Tourniquet",
                     "points": 1
                 },
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandages",
+                "weapon_bandage_package": {
+                    "name": "Bandage Package",
                     "points": 1
                 },
-                "weapon_medkit_sh": {
-                    "name": "Medkit",
+                "weapon_car": {
+                    "name": "CAR First Aid Kit",
                     "points": 2
                 }
             }
         }
     },
-    "i2": {
+    "so": {
         "armor": {
             "head": {
                 "metrocop_helmet": {
                     "name": "Civil Protection Standard Helmet",
-                    "points": 0
+                    "points": 3
                 }
             },
             "torso": {
                 "metrocop_armor": {
                     "name": "Civil Protection Standard Soft-Armor",
-                    "points": 0
+                    "points": 2
                 }
             }
         },
         "armorOptions": {
             "render": false,
-            "selectable": false
+            "selectable": true
         },
         "loadout": {
             "base": [
+                "hg_flashlight",
                 "weapon_hg_stunstick",
                 "weapon_handcuffs",
-                "weapon_handcuffs_key"
+                "weapon_handcuffs_key",
+                "ent_hg_medical_watch(small)"
+            ],
+            "primary" : {
+                "weapon_uzicarbine": {
+                    "name": "UZI Carbine",
+                    "points": 5,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "9x19mm Parabellum",
+                            "points": 2
+                        }
+                    }
+                }
+            },
+            "secondary": {
+                "weapon_hk_usp": {
+                    "name": "H&K USP",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "9x19mm Parabellum",
+                            "points": 2
+                        }
+                    }
+                },
+                "weapon_m9beretta": {
+                    "name": "Beretta M9",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "9x19mm Parabellum",
+                            "points": 2
+                        }
+                    }
+                },
+                "weapon_glock22": {
+                    "name": "Glock 22",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": ".40 SW",
+                            "points": 2
+                        }
+                    }
+                }
+            },
+            "items": {
+                "weapon_morphine_injector": {
+                    "name": "Morphine Injector",
+                    "points": 2
+                },
+                "weapon_chestseal": {
+                    "name": "Chest Seal",
+                    "points": 1
+                },
+                "weapon_tourniquet": {
+                    "name": "Tourniquet",
+                    "points": 1
+                },
+                "weapon_gauze_pack": {
+                    "name": "Gauze Pack",
+                    "points": 1
+                },
+                "weapon_car": {
+                    "name": "CAR First Aid Kit",
+                    "points": 2
+                }
+            }
+        }
+    },
+    "pm": {
+        "armor": {
+            "head": {
+                "metrocop_helmet": {
+                    "name": "Civil Protection Standard Helmet",
+                    "points": 3
+                }
+            },
+            "torso": {
+                "metrocop_armor": {
+                    "name": "Civil Protection Standard Soft-Armor",
+                    "points": 2
+                }
+            }
+        },
+        "armorOptions": {
+            "render": false,
+            "selectable": true
+        },
+        "loadout": {
+            "base": [
+                "hg_flashlight",
+                "weapon_hg_stunstick",
+                "weapon_handcuffs",
+                "weapon_handcuffs_key",
+                "weapon_medical_pda",
+                "weapon_drag_hook",
+                "weapon_naloxone_syringe"
+            ],
+            "secondary": {
+                "weapon_glock26": {
+                    "name": "Glock 26",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "9x19mm Parabellum",
+                            "points": 2
+                        }
+                    }
+                },
+                "weapon_revolversw686": {
+                    "name": "S&W M686",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": ".38 Special",
+                            "points": 1
+                        }
+                    }
+                },
+                "weapon_minebeap220": {
+                    "name": "Minebea P9",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "9x19mm Parabellum",
+                            "points": 2
+                        }
+                    }
+                }
+            },
+            "items": {
+                "weapon_grizzly": {
+                    "name": "Grizzly Medical Pack",
+                    "points": 3
+                },
+                "weapon_surv12": {
+                    "name": "Surv12 Field Surgical Kit",
+                    "points": 2
+                },
+                "weapon_salinebag": {
+                    "name": "Saline Bag",
+                    "points": 1
+                },
+                "weapon_manual_defibrillator": {
+                    "name": "Field Defibtrillator",
+                    "points": 2
+                },
+                "weapon_resuscitator": {
+                    "name": "Resuscitator",
+                    "points": 2
+                }
+            }
+        }
+    },
+    "sgt": {
+        "armor": {
+            "head": {
+                "metrocop_helmet": {
+                    "name": "Civil Protection Standard Helmet",
+                    "points": 2
+                }
+            },
+            "torso": {
+                "metrocop_armor": {
+                    "name": "Civil Protection Standard Soft-Armor",
+                    "points": 2
+                }
+            }
+        },
+        "armorOptions": {
+            "render": false,
+            "selectable": true
+        },
+        "loadout": {
+            "base": [
+                "hg_flashlight",
+                "weapon_hg_stunstick",
+                "weapon_handcuffs",
+                "weapon_handcuffs_key",
+                "ent_hg_medical_watch(small)"
             ],
             "primary": {
                 "weapon_ithaca37": {
@@ -210,102 +414,41 @@
                     "ammoTypes": {
                         "1": {
                             "name": "12/70 Gauge",
-                            "points": 3
-                        }
-                    }
-                }
-            },
-            "secondary": {
-                "weapon_hk_usp": {
-                    "name": "H&K USP",
-                    "points": 2,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 2
+                            "points": 1
                         }
                     }
                 },
-                "weapon_mk23": {
-                    "name": "MK23",
-                    "points": 3,
+                "weapon_devochkaump": {
+                    "name": "H&K UMP .45",
+                    "points": 4,
                     "ammoTypes": {
                         "1": {
                             "name": ".45 ACP",
                             "points": 2
                         }
-                    }
-                }
-            },
-            "items": {
-                "weapon_morphine": {
-                    "name": "Tube of Morphine",
-                    "points": 1
-                },
-                "weapon_tourniquet": {
-                    "name": "Tourniquet",
-                    "points": 1
-                },
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandages",
-                    "points": 1
-                },
-                "weapon_medkit_sh": {
-                    "name": "Medkit",
-                    "points": 2
-                }
-            }
-        }
-    },
-    "i1": {
-        "armor": {
-            "head": {
-                "metrocop_helmet": {
-                    "name": "Civil Protection Standard Helmet",
-                    "points": 0
-                }
-            },
-            "torso": {
-                "metrocop_armor": {
-                    "name": "Civil Protection Standard Soft-Armor",
-                    "points": 0
-                }
-            }
-        },
-        "armorOptions": {
-            "render": false,
-            "selectable": false
-        },
-        "loadout": {
-            "base": [
-                "weapon_hg_stunstick",
-                "weapon_handcuffs",
-                "weapon_handcuffs_key"
-            ],
-            "primary": {
-                "weapon_maverickshot": {
-                    "name": "Mossberg Maverick 88",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "12/70 Gauge",
-                            "points": 3
+                    },
+                    "attachments": {
+                        "underbarrel": {
+                            "laser3": {
+                                "name": "Olight \"Baldr Pro\"",
+                                "points": 1
+                            }
                         }
                     }
                 },
-                "weapon_mp7": {
-                    "name": "H&K MP7",
+                "weapon_mp510mm": {
+                    "name": "H&K MP5/10",
                     "points": 4,
                     "ammoTypes": {
                         "1": {
-                            "name": "4.6x30mm",
-                            "points": 3
+                            "name": "10mm AUTO",
+                            "points": 2
                         }
                     },
                     "attachments": {
-                        "sight": {
-                            "holo1": {
-                                "name": "EOTech 552",
+                        "underbarrel": {
+                            "laser3": {
+                                "name": "Olight \"Baldr Pro\"",
                                 "points": 1
                             }
                         }
@@ -315,78 +458,98 @@
             "secondary": {
                 "weapon_hk_usp": {
                     "name": "H&K USP",
-                    "points": 1,
+                    "points": 2,
                     "ammoTypes": {
                         "1": {
                             "name": "9x19mm Parabellum",
-                            "points": 2
+                            "points": 1
                         }
                     }
                 },
-                "weapon_mk23": {
-                    "name": "MK23",
-                    "points": 1,
+                "weapon_m9beretta": {
+                    "name": "Beretta M9",
+                    "points": 2,
                     "ammoTypes": {
                         "1": {
-                            "name": ".45 ACP",
-                            "points": 2
+                            "name": "9x19mm Parabellum",
+                            "points": 1
+                        }
+                    }
+                },
+                "weapon_glock22": {
+                    "name": "Glock 22",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": ".40 SW",
+                            "points": 1
                         }
                     }
                 }
             },
             "items": {
-                "weapon_morphine": {
-                    "name": "Tube of Morphine",
+                "weapon_aptechka": {
+                    "name": "Surgical Kit",
+                    "points": 2
+                },
+                "weapon_morphine_injector": {
+                    "name": "Morphine Injector",
+                    "points": 1
+                },
+                "weapon_chestseal": {
+                    "name": "Chest Seal",
                     "points": 1
                 },
                 "weapon_tourniquet": {
                     "name": "Tourniquet",
                     "points": 1
                 },
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandages",
+                "weapon_bandage_package": {
+                    "name": "Bandage Package",
                     "points": 1
                 },
                 "weapon_salewa": {
-                    "name": "Salewa",
+                    "name": "Salewa First Aid",
                     "points": 2
                 }
             }
         }
     },
-    "rl": {
+    "lt": {
         "armor": {
             "head": {
                 "metrocop_helmet": {
                     "name": "Civil Protection Standard Helmet",
-                    "points": 0
+                    "points": 1
                 }
             },
             "torso": {
                 "metrocop_armor": {
                     "name": "Civil Protection Standard Soft-Armor",
-                    "points": 0
+                    "points": 1
                 }
             }
         },
         "armorOptions": {
             "render": false,
-            "selectable": false
+            "selectable": true
         },
         "loadout": {
             "base": [
+                "hg_flashlight",
                 "weapon_hg_stunstick",
                 "weapon_handcuffs",
-                "weapon_handcuffs_key"
+                "weapon_handcuffs_key",
+                "ent_hg_medical_watch(small)"
             ],
             "primary": {
                 "weapon_coltlec": {
-                    "name": "Colt AR-15 [SEMI-AUTO]",
+                    "name": "Colt Law Enforcement Carbine [AR-15]",
                     "points": 5,
                     "ammoTypes": {
                         "1": {
                             "name": "5.56x45mm",
-                            "points": 2
+                            "points": 3
                         }
                     },
                     "attachments": {
@@ -404,7 +567,7 @@
                     "ammoTypes": {
                         "1": {
                             "name": "12/70 Gauge",
-                            "points": 2
+                            "points": 1
                         }
                     }
                 },
@@ -423,6 +586,60 @@
                                 "name": "EOTech 552",
                                 "points": 1
                             }
+                        },
+                        "underbarrel": {
+                            "laser3": {
+                                "name": "Olight \"Baldr Pro\"",
+                                "points": 1
+                            }
+                        }
+                    }
+                },
+                "weapon_devochkaump": {
+                    "name": "H&K UMP .45",
+                    "points": 4,
+                    "ammoTypes": {
+                        "1": {
+                            "name": ".45 ACP",
+                            "points": 2
+                        }
+                    },
+                    "attachments": {
+                        "sight": {
+                            "holo1": {
+                                "name": "EOTech 552",
+                                "points": 1
+                            }
+                        },
+                        "underbarrel": {
+                            "laser3": {
+                                "name": "Olight \"Baldr Pro\"",
+                                "points": 1
+                            }
+                        }
+                    }
+                },
+                "weapon_mp510mm": {
+                    "name": "H&K MP5/10",
+                    "points": 4,
+                    "ammoTypes": {
+                        "1": {
+                            "name": "10mm AUTO",
+                            "points": 2
+                        }
+                    },
+                    "attachments": {
+                        "sight": {
+                            "holo1": {
+                                "name": "EOTech 552",
+                                "points": 1
+                            }
+                        },
+                        "underbarrel": {
+                            "laser3": {
+                                "name": "Olight \"Baldr Pro\"",
+                                "points": 1
+                            }
                         }
                     }
                 }
@@ -430,7 +647,7 @@
             "secondary": {
                 "weapon_hk_usp": {
                     "name": "H&K USP",
-                    "points": 1,
+                    "points": 2,
                     "ammoTypes": {
                         "1": {
                             "name": "9x19mm Parabellum",
@@ -438,32 +655,50 @@
                         }
                     }
                 },
-                "weapon_mk23": {
-                    "name": "MK23",
-                    "points": 1,
+                "weapon_m9beretta": {
+                    "name": "Beretta M9",
+                    "points": 2,
                     "ammoTypes": {
                         "1": {
-                            "name": ".45 ACP",
+                            "name": "9x19mm Parabellum",
+                            "points": 1
+                        }
+                    }
+                },
+                "weapon_glock22": {
+                    "name": "Glock 22",
+                    "points": 2,
+                    "ammoTypes": {
+                        "1": {
+                            "name": ".40 SW",
                             "points": 1
                         }
                     }
                 }
             },
             "items": {
-                "weapon_morphine": {
-                    "name": "Tube of Morphine",
+                "weapon_aptechka": {
+                    "name": "Surgical Kit",
+                    "points": 2
+                },
+                "weapon_morphine_injector": {
+                    "name": "Morphine Injector",
+                    "points": 1
+                },
+                "weapon_chestseal": {
+                    "name": "Chest Seal",
                     "points": 1
                 },
                 "weapon_tourniquet": {
                     "name": "Tourniquet",
                     "points": 1
                 },
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandages",
+                "weapon_bandage_package": {
+                    "name": "Bandage Package",
                     "points": 1
                 },
                 "weapon_salewa": {
-                    "name": "Salewa",
+                    "name": "Salewa First Aid",
                     "points": 2
                 }
             }

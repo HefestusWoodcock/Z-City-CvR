@@ -1,6 +1,6 @@
 {
     "default": {
-        "prefix": "C17:RCT",
+        "prefix": "RCT",
         "tags": [
             "Defender", 
             "Hero", 
@@ -18,8 +18,8 @@
             "Vice"
         ]
     },
-    "i4": {
-        "prefix": "C17:i4",
+    "po": {
+        "prefix": "P.O.",
         "tags": [
             "Defender", 
             "Hero", 
@@ -37,8 +37,8 @@
             "Vice"
         ]
     },
-    "i3": {
-        "prefix": "C17:i3",
+    "ci": {
+        "prefix": "C.I.",
         "tags": [
             "Defender", 
             "Hero", 
@@ -56,8 +56,8 @@
             "Vice"
         ]
     },
-    "i2": {
-        "prefix": "C17:i2",
+    "so": {
+        "prefix": "S.O.",
         "tags": [
             "Defender", 
             "Hero", 
@@ -75,8 +75,8 @@
             "Vice"
         ]
     },
-    "i1": {
-        "prefix": "C17:i1",
+    "pm": {
+        "prefix": "P.M.",
         "tags": [
             "Defender", 
             "Hero", 
@@ -94,8 +94,27 @@
             "Vice"
         ]
     },
-    "rl": {
-        "prefix": "C17:RL",
+    "sgt": {
+        "prefix": "SGT",
+        "tags": [
+            "Defender", 
+            "Hero", 
+            "Jury", 
+            "Line", 
+            "Patrol", 
+            "Quick",
+            "Roller", 
+            "Stick", 
+            "Tap", 
+            "Union", 
+            "Victor", 
+            "Xray",
+            "Yellow", 
+            "Vice"
+        ]
+    },
+    "lt": {
+        "prefix": "LT",
         "tags": [
             "Defender", 
             "Hero", 

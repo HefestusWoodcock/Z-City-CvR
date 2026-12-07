@@ -144,6 +144,7 @@ else
     end)
 
     local ALLOWED_CLASSES = {
+        civpro = true,
         combine = true,
         overwatch = true,
         gamemaster = true
@@ -192,13 +193,33 @@ else
             if isChat then
                 local txt = ParseText({ text } )[1]
                 if txt == nil or txt == "" then return end
-                listener:zChatPrint(
-                    Color(0, 200, 250),
-                    "[TAC-3 | OVERWATCH -> GROUND-UNITS]",
-                    " <:: ",
-                    txt,
-                    " ::>"
-                )
+
+                if listener.PlayerClassName == "combine" then 
+                    listener:zChatPrint(
+                        Color(0, 200, 250),
+                        "[TAC-3 | OVERWATCH -> GROUND-UNITS]",
+                        " <:: ",
+                        txt,
+                        " ::>"
+                    )
+                elseif listener.PlayerClassName == "civpro" then 
+                    listener:zChatPrint(
+                        Color(0, 200, 250),
+                        "[TAC-3 | DISPATCH -> PROTECTION-TEAMS]",
+                        " <:: ",
+                        txt,
+                        " ::>"
+                    )
+                else 
+                    listener:zChatPrint(
+                        Color(0, 200, 250),
+                        "[TAC-3 | OVERWATCH]",
+                        " <:: ",
+                        txt,
+                        " ::>"
+                    )
+                end
+                
                 return false
             else
                 return true, false
@@ -225,6 +246,7 @@ end
 
 function OVERWATCH:SetDisposition(player)
     for _, npc in ipairs(ents.FindByClass("npc_*")) do
+        if not npc:IsNPC() then continue end
         npc:AddEntityRelationship(player, D_LI, 0)
         npc:ClearEnemyMemory()
     end
@@ -244,6 +266,7 @@ end
 
 function OVERWATCH:ResetDisposition(player)
     for _, npc in ipairs(ents.FindByClass("npc_*")) do
+        if not npc:IsNPC() then continue end
         local disp, prio = npc:GetBaseDisposition(player)
 
         npc:AddEntityRelationship(player, disp, prio)
