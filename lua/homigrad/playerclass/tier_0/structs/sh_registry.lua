@@ -45,11 +45,11 @@ end
 
 ---Registers a `PLAYER_CLASS` object into the registry.
 ---@warning Will throw error if you try to add a non-`PLAYER_CLASS` object.
+---@see CLASS_BASE:IsInstanceOf For internal type checking.
 ---@param class PLAYER_CLASS
 ---@return true|false
 function REGISTRY:AddPlayerClass(class)
-    local type = class.type
-    if type ~= "player_class" then 
+    if not class:IsInstanceOf(hg.player_class) then 
         Error("Tried to add non-`player_class` object to the `class` category.")
     end
 
@@ -96,15 +96,15 @@ end
 
 ---Registers a new `PLAYER_CLASS_MODULE` for `PLAYER_CLASS` into the registry.
 ---@warning Will throw error if you try to add a non-`PLAYER_CLASS_MODULE` object.
+---@see CLASS_BASE:IsInstanceOf For internal type checking.
 ---@param module PLAYER_CLASS_MODULE
 ---@return true|false
 function REGISTRY:AddPlayerClassModule(module)
-    local type = module.name
-    if type ~= "player_class_module" then 
+    if not module:IsInstanceOf(hg.player_class_module) then 
         Error("Tried to add non-`player_class_module` object to the `module` category.")
     end
 
-    local key = "module/" .. module.uniqueID
+    local key = "module/" .. module.id
 
     return self:Register(key, module)
 end
