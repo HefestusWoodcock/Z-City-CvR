@@ -278,7 +278,9 @@ function PLAYER_CLASS:New(id, name, description)
         Error("Cannot instantiate a new player class object from a player class instance.")
     end
 
-    registry:AddPlayerClass(new)
+    if not registry:AddPlayerClass(new) then 
+        Error("A player class with id `", id, "` is already registered.")
+    end
 
     return new
 end
