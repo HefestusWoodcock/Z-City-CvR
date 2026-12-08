@@ -106,8 +106,8 @@ end
 ---the class and assigns them to the player class config table.
 ---@see RunModuleMethod Runs the `Init()` method of attached modules.
 function PLAYER_CLASS:Init()
-    local dir_path = "data_static/classes/" .. self.uniqueID
-    ReadDir(dir_path, self.configs)
+    local dirPath = "data_static/classes/" .. self.id
+    ReadDir(dirPath, self.configs)
 
     RunModuleMethod(self.modules, "Init")
 end
