@@ -256,8 +256,9 @@ function PLAYER_CLASS:New(id, name, description)
     new.id = id
     new.name = name
     new.description = description
-    new.modules = { }
+    new.subClasses = table.Copy(self.subClasses)
     new.configs = { }
+    new.modules = { }
 
     ---@type PLAYER_CLASS
     new = setmetatable(new, self)
