@@ -1,26 +1,35 @@
-local PLAYER_CLASS = hg.player_class
 local Player = FindMetaTable("Player")
 
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
+
 ---Player meta-method that sets a player class based on the given ID.
----@param classID? string The unique id string of a registered class.
----@param subClass? string A sub-class of the class.
----@param data? table Table of data to be passed over to the class set-up method.
-function Player:SetPlayerClass(classID, subClass, data)
-	classID = classID or "default"
+---@overload fun(self: Player): nil
+---@overload fun(self: Player, classId: string)
+---@overload fun(self: Player, classId: string, subClass: string)
+---@overload fun(self: Player, classId: string, subClass: string, data: table)
+---@param classId string The unique id string of a registered class.
+---@param subClass string A sub-class of the class.
+---@param data table Table of data to be passed over to the class set-up method.
+function Player:SetPlayerClass(classId, subClass, data)
+	classId = classId or "default"
+	subClass = subClass or "default"
 	data = data or {}
 
-	self:PlayerClassEvent("Off")
-	local class = PLAYER_CLASS:GetClass(classID)
-	subClass = class.subClasses[subClass] and subClass or "default"
-	if class then 
-		self.PlayerClassName = classID
-		self.subClass = subClass
-		self:PlayerClassEvent("On", data)
+	local class = registry:GetPlayerClass(classId)
+	if not class then 
+		Error("Tried to assign to player `", self:Nick(), "` non-existing class with ID: ", classId)
 	end
+
+	self:PlayerClassEvent("Off")
+
+	self.PlayerClassName = classId
+	self.subClass = class.subClasses[subClass] or "default"
+	self:PlayerClassEvent("On", data)
 
 	net.Start("SetupClass")
 		net.WritePlayer(self)
-		net.WriteString(classID)
+		net.WriteString(classId)
 		net.WriteString(subClass)
 		net.WriteTable(data)
 	net.Broadcast()
@@ -30,12 +39,16 @@ end
 util.AddNetworkString("SetupClass")
 ---Syncs player classes on new spawn.
 hook.Add("PlayerInitializeSpawn", "PlayerClass", function(plySend)
-	for i, ply in player.Iterator() do
+	for _, ply in player.Iterator() do
 		if not ply:GetPlayerClass() then continue end
-		print(ply:GetNWString("Class"))
+
+		local classId = ply.PlayerClassName
+		local subClass = ply.subClass
 		net.Start("SetupClass")
 			net.WritePlayer(ply)
-			net.WriteString(ply:GetNWString("Class"))
+			net.WriteString(classId)
+			net.WriteString(subClass)
+			net.WriteTable({ })
 		net.Send(plySend)
 	end
 end)
@@ -50,25 +63,21 @@ hook.Add("PostPostPlayerDeath", "PlayerClass", function(ply, ragdoll)
 	ply:PlayerClassEvent("PlayerDeath")
 end)
 
-hook.Add("Player Think", "ClassPlyThink", function(ply, time, dtime)
-	ply:PlayerClassEvent("Think", player, time, dtime)
-end)
-
 COMMANDS.assignclass = {
 	function(ply, args)
-		local classID = string.lower(args[1] or "")
-		if classID == "" then 
+		local classId = string.lower(args[1] or "")
+		if classId == "" then 
 			ply:zChatPrint(
 				Color(255, 150, 0), "[WARNING] ", 
-				color_white, "No <classID : string> argument given.")
+				color_white, "No <classId : string> argument given.")
 			return
 		end
 
-		local ok, class = pcall(PLAYER_CLASS.GetClass, PLAYER_CLASS, classID)
-		if not ok and not class then 
+		local class = registry:GetPlayerClass(classId)
+		if not class then 
 			ply:zChatPrint(
 				Color(255, 0, 0), "[ERROR] ", 
-				color_white, "Class `" .. classID .. "` does not exist.")
+				color_white, "Class `" .. classId .. "` does not exist.")
 			return 
 		end
 		
@@ -88,17 +97,17 @@ COMMANDS.assignclass = {
 			end
 
 			for _, ply2 in ipairs(plyTbl) do
-				ply2:SetPlayerClass(classID)
+				ply2:SetPlayerClass(classId)
 				plyApply = ply2
 			end
 		else 
-			ply:SetPlayerClass(classID)
+			ply:SetPlayerClass(classId)
 			plyApply = ply
 		end
 
 		ply:zChatPrint(
 			Color(0, 200, 0), "[SUCCESS] ", 
-			color_white, "The class for player `" .. plyApply:Nick() .. "` has been set to `" .. class.className .. "`.")
+			color_white, "The class for player `" .. plyApply:Nick() .. "` has been set to `" .. class.name .. "`.")
 	end,
 	1
 }
@@ -150,19 +159,19 @@ end
 
 COMMANDS.setclassgiver = {
 	function(ply, args) 
-        local classID = string.lower(args[1] or "")
-		if classID == "" then 
+        local classId = string.lower(args[1] or "")
+		if classId == "" then 
 			ply:zChatPrint(
 				Color(255, 150, 0), "[WARNING] ", 
 				color_white, "No <classID : string> argument given.")
 			return
 		end
 
-		local ok, class = pcall(PLAYER_CLASS.GetClass, PLAYER_CLASS, classID)
-		if not ok and not class then 
+		local class = registry:GetPlayerClass(classId)
+		if not class then 
 			ply:zChatPrint(
 				Color(255, 0, 0), "[ERROR] ", 
-				color_white, "Class `" .. classID .. "` does not exist.")
+				color_white, "Class `" .. classId .. "` does not exist.")
 			return 
 		end
 		local respawnPlayer = tobool(args[2] or false)
@@ -170,10 +179,11 @@ COMMANDS.setclassgiver = {
         local tr = ply:GetEyeTrace()
         local ent 
 			= CreateClassGiver(
-				class.uniqueID,
+				class.id,
 				tr.HitPos + tr.HitNormal * 10,
 				nil,
 				respawnPlayer)
+		
         undo.Create("Class Giver")
             undo.AddEntity(ent)
             undo.SetPlayer(ply)
@@ -181,7 +191,7 @@ COMMANDS.setclassgiver = {
 
 		ply:zChatPrint(
 			Color(0, 200, 0), "[SUCCESS] ", 
-			color_white, "The class giver entity for class `" .. class.className .. "` has been placed.",
+			color_white, "The class giver entity for class `" .. class.name .. "` has been placed.",
 			color_white, "\n The respawn feature for the entity is " .. (respawnPlayer and "enabled" or "disabled") .. ".")
 	end,
 	1
