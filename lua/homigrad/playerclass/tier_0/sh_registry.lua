@@ -105,8 +105,12 @@ function REGISTRY:AddPlayerClassModule(module)
     end
 
     local key = "module/" .. module.id
+    local ok = self:Register(key, module)
+    if not ok then 
+        Error("Module with id `", module.id, "` already registered.") 
+    end
 
-    return self:Register(key, module)
+    return ok
 end
 
 ---Deregisters a `PLAYER_CLASS_MODULE` entry from the registry.
