@@ -1,127 +1,113 @@
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
+---@class CLASS_APPEARANCE : PLAYER_CLASS_MODULE
+local MODULE = hg.player_class_module:New(
+    "Class Appearance", 
+    "class_appearance", 
+    "A module used to set custom player appearances, on class assign."
+)
 
----@class CLASS_APPEARANCE : CLASS_MODULE
-local CLASS_APPEARANCE 
-    = CLASS_MODULE:New(
-        "Class Appearance", 
-        "class_appearance", 
-        "A module used to set appearances for specific classes.")
-CLASS_APPEARANCE.__index = CLASS_APPEARANCE
+---@alias ModelPath string
+---@alias BodygroupConfig number|false
+---@alias MaterialPath string
+---@alias MatsConfig table<MaterialPath, MaterialPath>
 
-function CLASS_APPEARANCE:Attach(classInstance)
-    local uniqueID = CLASS_APPEARANCE.uniqueID
-    self:Super("Attach", classInstance, uniqueID)
-end
+---@alias ModelConfig { model: { name: string, skin?: number, bodygroups?: BodygroupConfig[], mats?: MatsConfig } }
+---@alias Appearances { models: table<ModelPath, ModelConfig>, color: { r: number, g: number, b: number } }
+---@alias Appearance { model: ModelPath, skin?: number, bodygroups?: BodygroupConfig[], mats?: MatsConfig, color: Color }
 
----@alias ModelConfig { model: { name: string, skin: number, bodygroups?: number[], mats?: table<string, string> } }
----@alias Appearances { models: ModelConfig[], leaderModels: ModelConfig[], color: { r: number, g: number, b: number } }
-
----Returns an appearance table from the given table.
----@param appearances Appearances
----@param isLead? boolean
----@return table config
-function CLASS_APPEARANCE:GetAppearance(appearances, isLead)
-    local config = {}
-
-    local color = appearances.color or nil
-    config.color = Vector(color.r, color.g, color.b)
-
-    if isLead and appearances.leaderModels then 
-        appearances, config.model = table.Random(appearances.leaderModels)
-    else
-        appearances, config.model = table.Random(appearances.models)
-    end
-
-    config.skin = appearances.skin or 0
-    config.bodygroups = appearances.bodygroups or {}
-    config.mats = appearances.mats or {}
-
-    return config
-end
-
----Returns a table of appearances for a class, and a given subclass or the default.
+---Calls and returns all loaded `appearances` data from the provided class.
+---@see PLAYER_CLASS:GetConfig Calls the config category from the class.
 ---@param class PLAYER_CLASS
 ---@param subClass string
 ---@return Appearances appearances
-function CLASS_APPEARANCE:GetClassAppearances(class, subClass) 
-    local appearances = class.configs.appearances
-    appearances = appearances[subClass] or appearances["default"]
+function MODULE:GetAppearances(class, subClass)
+    local appearances = class:GetConfig("appearance", subClass)
 
     return appearances
 end
 
+---Returns `Appearance` generated from a random selection of a `ModelConfig`.
+---@param appearances Appearances
+---@return Appearance appearance
+function MODULE:GetAppearance(appearances)
+    local appearance = {}
+    
+    local color = appearances.color
+    appearance.color = Color(color.r, color.g, color.b)
+
+    local modelConfig, modelPath = table.Random(appearances.models)
+
+    appearance.model = modelPath
+    appearance.skin = modelConfig.skin or 0
+    appearance.bodygroups = modelConfig.bodygroups or { }
+    appearance.mats = modelConfig.mats or { }
+
+    return appearance
+end
+
 if SERVER then 
 
-    ---Sets the appearance of the player based on the config below.
-    ---@param player Player
-    ---@param config { model: string, skin: number?, bodygroups: number[]?, mats: table<string, string>?, color: Vector }
-    local function SetAppearance(player, config)
-        ApplyAppearance(player,nil,nil,nil,true)
-        local Appearance = player.CurAppearance or hg.Appearance.GetRandomAppearance()
+    ---Reads the `Appearance` config and applies it to the provided player.
+    ---
+    ---Clears all Z-City Appearance attachments.
+    ---@param ply Player
+    ---@param appearance Appearance
+    function MODULE:SetAppearance(ply, appearance)
+        ApplyAppearance(ply,nil,nil,nil,true)
+        local Appearance = ply.CurAppearance or hg.Appearance.GetRandomAppearance()
         Appearance.AAttachments = nil
         Appearance.AColthes = ""
-        player:SetModel(Model(config.model))
-        player:SetSubMaterial()
-        player:SetNetVar("Accessories", "")
+        ply:SetNetVar("Accessories", "")
 
-        if config.color then 
-            player:SetPlayerColor(config.color)
-        end
-        
-        if config.skin then 
-            player:SetSkin(config.skin)
+        ply:SetModel(appearance.model)
+
+        if appearance.color then 
+            local color = appearance.color:ToVector()
+            ply:SetPlayerColor(color)
         end
 
-        if config.bodygroups then 
-            for id, value in ipairs(config.bodygroups) do
+        if appearance.skin then 
+            ply:SetSkin(appearance.skin)
+        end
+
+        if appearance.bodygroups then 
+            for id, value in ipairs(appearance.bodygroups) do 
                 if not value then continue end
-                player:SetBodygroup(id, value)
+
+                ply:SetBodygroup(id, value)
             end
         end
 
-        if config.mats then 
-            for id, material in pairs(config.mats) do
-                player:SetSubMaterial(player:GetSubMaterialIdByName(id), material)
+        ply:SetSubMaterial()
+        if appearance.mats then 
+            for strName, material in pairs(appearance.mats) do
+                ply:SetSubMaterial(ply:GetSubMaterialIdByName(strName), material)
             end
         end
-        
 
-        player.CurAppearance = Appearance
+        ply.CurAppearance = Appearance
     end
 
     ---Sets the appearance of the player when the class is assigned.
-    ---@param player Player
-    ---@param data table
-    function CLASS_APPEARANCE:On(player, data)
-        local class = player.PlayerClassName
-        if not self:ValidatePlayer(player) then return end
-        ---@type PLAYER_CLASS
-        class = self:GetAttached(class)
+    ---
+    ---Will generate a random appearance if no `Appearance` data provided.
+    ---@see ValidatePlayer For internal player validation.
+    ---@see GetAppearances For getting the appearances from a player's class.
+    ---@see GetAppearance For generating a random appearance from given appearances.
+    ---@see SetAppearance For setting a player's appearance.
+    ---@param ply Player
+    ---@param data { appearance?: Appearance }
+    function MODULE:On(ply, data)
+        if not self:ValidatePlayer(ply) then return end
 
-        local config = data["appearance"] or nil
-        if not config then 
-            local subClass = player.subClass
-            local isLead = player.IsLeader and player:IsLeader() or false
-
-            local appearances = self:GetClassAppearances(class, subClass)
-
-            config = self:GetAppearance(appearances, isLead)
+        local class = ply:GetPlayerClass()
+        local subClass = ply.subClass
+        local appearance = data.appearance
+        if not appearance then 
+            local appearances = self:GetAppearances(class, subClass)
+            appearance = self:GetAppearance(appearances)
         end
-        SetAppearance(player, config)
+
+        self:SetAppearance(ply, appearance)
     end
 
-end
-
-function CLASS_APPEARANCE:New(moduleName, uniqueID, description)
-    local new = setmetatable({}, self)
-
-    new.moduleName = moduleName
-    new.uniqueID = uniqueID
-    new.description = description
-    new.attachedTo = {}
-
-    self:Register(new)
-
-    return new
 end
