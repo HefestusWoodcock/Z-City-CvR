@@ -1,25 +1,14 @@
----@class PLAYER_CLASS
-local PLAYER_CLASS = hg.player_class
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-
 ---@class DEFAULT : PLAYER_CLASS
-local DEFAULT = PLAYER_CLASS:New(
-    "Default", 
+local DEFAULT = hg.player_class:New(
     "default", 
+    "Default", 
     "Default class of a player.")
 
 DEFAULT.CanUseDefaultPhrase = true
 DEFAULT.CanEmitRNDSound = true
 DEFAULT.CanUseGestures = true
 
-CLASS_MODULE:GetRegistered("class_spawn")
-            :Attach(DEFAULT)
-
-
-if CLIENT then 
-
-else 
+if SERVER then 
 
     function DEFAULT:Off(player, data)
         return true
@@ -35,8 +24,4 @@ else
         return
     end
 
-end
-
-DEFAULT.new = function()
-    error(string.format("The class object %s is a leaf class.", self.className))
 end
