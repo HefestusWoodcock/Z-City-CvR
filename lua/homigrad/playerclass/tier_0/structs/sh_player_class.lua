@@ -185,6 +185,7 @@ end
 ---Player class event method that runs when the player is assigned the class.
 ---@see SetDisposition Sets the NPC dispositions to the player on class assign.
 ---@see RunModuleMethod Runs the `On()` method of attached modules.
+---@see PLAYER_CLASS_REGISTRY:AddAssignee Adding player to registry on assign.
 ---@param ply Player The player to assign the class to.
 ---@param data table A table of data to be processed.
 function PLAYER_CLASS:On(ply, data)
@@ -198,11 +199,14 @@ function PLAYER_CLASS:On(ply, data)
     end
 
     RunModuleMethod(self.modules, "On", ply, data)
+
+    registry:AddAssignee(self.id, ply)
 end
 
 ---Player class event method that runs when player is deassigned from the class.
 ---@see ResetDisposition Resets the NPC dispositions to the player on class deassign.
 ---@see RunModuleMethod Runs the `Off()` method of attached modules.
+---@see PLAYER_CLASS_REGISTRY:RemoveAssignee Removing player from the registry on deassign.
 ---@param ply Player The player to remove the class from.
 function PLAYER_CLASS:Off(ply)
     if SERVER then
@@ -211,6 +215,8 @@ function PLAYER_CLASS:Off(ply)
     end
 
     RunModuleMethod(self.modules, "On", ply)
+
+    registry:RemoveAssignee(self.id, ply)
 end
 
 ---Player class event method that runs when a player kills another player of the same class.
