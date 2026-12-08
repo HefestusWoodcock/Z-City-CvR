@@ -91,11 +91,18 @@ end
 ---Create a new player class module instance and 
 ---store in the player class module registry.
 ---@generic T : PLAYER_CLASS_MODULE
----@param id string Name of the module.
----@param name string Unique ID of the new instance module.
+---@generic U : T
+---@overload fun(id: string, name: string, description: string): T
+---@overload fun(id: string, name: string, description: string, base: T): U
+---@param id string Unique ID of the new instance module.
+---@param name string Name of the module.
 ---@param description string Description of its function.
----@return T new The newly instantiated class module.
-function MODULE:New(id, name, description)
+---@param base T Instance to inherit fields and methods from.
+function MODULE:New(id, name, description, base)
+    if base and not base:IsInstanceOf(self) then 
+        Error("Tried to copy from non-`player_class_module` instance.")
+    end
+
     local new = self:Super("New")
 
     new.id = id
@@ -107,6 +114,10 @@ function MODULE:New(id, name, description)
 
     new.New = function()
         Error("Cannot instantiate new module object from a module instance.")
+    end
+
+    if base then 
+        new = setmetatable(new, { __index = base })
     end
 
     registry:AddPlayerClassModule(new)
