@@ -16,23 +16,24 @@ PLAYER_CLASS.modules = { }
 ---@type PLAYER_CLASS_REGISTRY
 local registry = hg.registry:GetInstance("player_class")
 
----Checks if a `PLAYER_CLASS` instance containts an attached 
----module with the given id; or is an instace of it.
+---Checks if a `PLAYER_CLASS` instance containts an attached module with the
+---given id; or is an instace of it. Returns both id and index of module
 ---@see PLAYER_CLASS_REGISTRY:GetPlayerClassModule Used to find the called module.
 ---@param moduleId moduleId
 ---@return string|false moduleId
+---@return number? index
 function PLAYER_CLASS:HasModule(moduleId)
     local baseModule = registry:GetPlayerClassModule(moduleId)
     if not baseModule then return false end
 
-    for _, moduleId in pairs(self.modules) do 
+    for i, moduleId in ipairs(self.modules) do 
         local module = registry:GetPlayerClassModule(moduleId)
 
         local isSame = module.id == baseModule.id
-        if isSame then return module.id end
+        if isSame then return module.id, i end
 
         local isOfType = module:IsInstanceOf(baseModule)
-        if isOfType then return baseModule.id end
+        if isOfType then return baseModule.id, i end
     end 
 
     return false
