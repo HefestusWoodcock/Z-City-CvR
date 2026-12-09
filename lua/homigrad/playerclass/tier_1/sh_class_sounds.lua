@@ -1,41 +1,32 @@
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-
----@class CLASS_SOUNDS : CLASS_MODULE
+---@class CLASS_SOUNDS : PLAYER_CLASS_MODULE
 ---@field sounds table<string, string>
 ---@field phrases table
 ---@field contextPhrases table
-local CLASS_SOUNDS 
-    = CLASS_MODULE:New(
-        "Class Sounds", 
-        "class_sounds", 
-        "A module used to set-up custom phrases and sound-effects for specific classes.")
-CLASS_SOUNDS.__index = CLASS_SOUNDS
+local MODULE = hg.player_class_module:New(
+    "class_sounds", 
+    "Class Sounds", 
+    "A module used to set-up custom phrases and sound-effects for specific classes."
+    )
 
-CLASS_SOUNDS.sounds = {}
-CLASS_SOUNDS.phrases = {}
-CLASS_SOUNDS.contextPhrases = {}
+MODULE.sounds = {}
+MODULE.phrases = {}
+MODULE.contextPhrases = {}
 
 ---@enum HOOK_TYPE
-CLASS_SOUNDS.HOOK_TYPE = {
+MODULE.HOOK_TYPE = {
     FOOTSTEPS = "footsteps",
     PAIN = "pain",
     RELOAD = "reload",
     DEATH = "death"
 }
-CLASS_SOUNDS.HOOKS = {
-    [CLASS_SOUNDS.HOOK_TYPE.FOOTSTEPS] = "HG_PlayerFootstep",
-    [CLASS_SOUNDS.HOOK_TYPE.PAIN] = "HomigradDamage",
-    [CLASS_SOUNDS.HOOK_TYPE.RELOAD] = "HGReloading",
-    [CLASS_SOUNDS.HOOK_TYPE.DEATH] = "PlayerClassDeath"
+MODULE.HOOKS = {
+    [MODULE.HOOK_TYPE.FOOTSTEPS] = "HG_PlayerFootstep",
+    [MODULE.HOOK_TYPE.PAIN] = "HomigradDamage",
+    [MODULE.HOOK_TYPE.RELOAD] = "HGReloading",
+    [MODULE.HOOK_TYPE.DEATH] = "PlayerClassDeath"
 }
 
-function CLASS_SOUNDS:Attach(classInstance)
-    local uniqueID = CLASS_SOUNDS.uniqueID
-    self:Super("Attach", classInstance, uniqueID)
-end
-
-function CLASS_SOUNDS:Init(classConfigs)
+function MODULE:Init(classConfigs)
     util.AddNetworkString("PlayCharacterPhrase")
     net.Receive("PlayCharacterPhrase", function(len, player)
         if (player.phrCld or 0) > CurTime() then return end
@@ -65,7 +56,6 @@ function CLASS_SOUNDS:Init(classConfigs)
         player.lastPhr = phrase
     end)
 
-
     return true
 end
 
@@ -74,7 +64,7 @@ end
 ---@param player Player The player whose class is being accessed for sound files.
 ---@param soundType string The type of sounds.
 ---@return string[] sounds
-function CLASS_SOUNDS:GetSounds(player, soundType)
+function MODULE:GetSounds(player, soundType)
     local class = player:GetPlayerClass()
     local subClass = player.subClass
 
@@ -177,8 +167,8 @@ else
     ---@realm server
     ---@param hookType HOOK_TYPE The event we are attaching to.
     ---@param func function The callback function for the event running.
-    function CLASS_SOUNDS:AddSoundHookToClass(hookType, func)
-        hook.Add(self.HOOKS[hookType], self.uniqueID .. "_" .. hookType, func)
+    function MODULE:AddSoundHookToClass(hookType, func)
+        hook.Add(self.HOOKS[hookType], self.id .. "_" .. hookType, func)
     end
 
     ---This method allows for a sequence of sounds to be played.
@@ -195,7 +185,7 @@ else
     ---@param dsp? number The DSP preset for the sounds.
     ---@param filter? CRecipientFilter If played serverside, 
     ---the sound will only be networked to the clients in the filter.
-    function CLASS_SOUNDS:PlaySequentialSounds(sounds, position, entity, channel, volume, soundLevel, soundFlags, pitch, dsp, filter) 
+    function MODULE:PlaySequentialSounds(sounds, position, entity, channel, volume, soundLevel, soundFlags, pitch, dsp, filter) 
         local accumulator = 0
         for _, phrase in ipairs(sounds) do
 
@@ -217,17 +207,4 @@ else
         end
     end
 
-end
-
-function CLASS_SOUNDS:New(moduleName, uniqueID, description)
-    local new = setmetatable({}, self)
-
-    new.moduleName = moduleName
-    new.uniqueID = uniqueID
-    new.description = description
-    new.attachedTo = {}
-
-    self:Register(new)
-
-    return new
 end
