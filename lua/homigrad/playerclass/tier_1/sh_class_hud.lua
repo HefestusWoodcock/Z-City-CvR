@@ -1,52 +1,42 @@
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-
----@class CLASS_HUD : CLASS_MODULE
+---@class CLASS_HUD : PLAYER_CLASS_MODULE
 ---@field frt number
 ---@field colors table<string, Color>
 ---@field screenspaceEffects table<string, function>
-local CLASS_HUD 
-    = CLASS_MODULE:New(
-        "Class Hud", 
-        "class_hud", 
-        "A module used to create client-side HUDs for specific classes.")
-CLASS_HUD.__index = CLASS_HUD
+local MODULE = hg.player_class_module:New(
+    "class_hud",
+    "Class Hud",
+    "A module used to create client-side HUDs for specific classes."
+)
 
+MODULE.frt = FrameTime() * 5
 
-CLASS_HUD.frt = FrameTime() * 5
-
-CLASS_HUD.EFFECT_TYPE = {
+MODULE.EFFECT_TYPE = {
     SCREENSPACE = "screenspace",
     HALO = "halo",
     HUD_ELEMENT = "element",
     TRANSLUCENT = "translucent"
 }
 local ADD_FUNCS = {
-    [CLASS_HUD.EFFECT_TYPE.SCREENSPACE] = "AddScreenspaceEffect",
-    [CLASS_HUD.EFFECT_TYPE.HALO] = "AddHalo",
-    [CLASS_HUD.EFFECT_TYPE.HUD_ELEMENT] = "AddHUDElement",
-    [CLASS_HUD.EFFECT_TYPE.TRANSLUCENT] = "AddTransluscentRenderables"
+    [MODULE.EFFECT_TYPE.SCREENSPACE] = "AddScreenspaceEffect",
+    [MODULE.EFFECT_TYPE.HALO] = "AddHalo",
+    [MODULE.EFFECT_TYPE.HUD_ELEMENT] = "AddHUDElement",
+    [MODULE.EFFECT_TYPE.TRANSLUCENT] = "AddTransluscentRenderables"
 }
 local REMOVE_FUNCS = {
-    [CLASS_HUD.EFFECT_TYPE.SCREENSPACE] = "RemoveScreenspaceEffect",
-    [CLASS_HUD.EFFECT_TYPE.HALO] = "RemoveHalo",
-    [CLASS_HUD.EFFECT_TYPE.HUD_ELEMENT] = "RemoveHUDElement",
-    [CLASS_HUD.EFFECT_TYPE.TRANSLUCENT] = "RemoveTransluscentRenderables"
+    [MODULE.EFFECT_TYPE.SCREENSPACE] = "RemoveScreenspaceEffect",
+    [MODULE.EFFECT_TYPE.HALO] = "RemoveHalo",
+    [MODULE.EFFECT_TYPE.HUD_ELEMENT] = "RemoveHUDElement",
+    [MODULE.EFFECT_TYPE.TRANSLUCENT] = "RemoveTransluscentRenderables"
 }
 
-CLASS_HUD.colors = {}
+MODULE.colors = {}
 
-CLASS_HUD.screenspace = {}
-CLASS_HUD.halos = {}
-CLASS_HUD.elements = {}
-CLASS_HUD.translucent = {}
+MODULE.screenspace = {}
+MODULE.halos = {}
+MODULE.elements = {}
+MODULE.translucent = {}
 
-CLASS_HUD.toggles = {}
-
-function CLASS_HUD:Attach(classInstance)
-    local uniqueID = CLASS_HUD.uniqueID
-    self:Super("Attach", classInstance, uniqueID)
-end
+MODULE.toggles = {}
 
 if CLIENT then
 
@@ -54,7 +44,7 @@ if CLIENT then
     ---a player class validation to it.
     ---@param func function
     ---@return function wrappedFunc
-    function CLASS_HUD:ValidateHUD(func, ...)
+    function MODULE:ValidateHUD(func, ...)
         return function(...)
             local bVal = self:ValidatePlayer(LocalPlayer())
 
@@ -70,7 +60,7 @@ if CLIENT then
     ---@param onToggle fun(enabled: boolean) A function that runs on change.
     ---@param default boolean The default state of the toggle.
     ---@return ConVar convar
-    function CLASS_HUD:CreateToggleEffect(identifier, effects, onToggle, default)
+    function MODULE:CreateToggleEffect(identifier, effects, onToggle, default)
         for _, e in ipairs(effects) do 
             if not ADD_FUNCS[e.flag] then 
                 error(string.format(
@@ -111,12 +101,12 @@ if CLIENT then
     ---Adds a new screenspace effect to be rendered.
     ---@param identifier string Name of the effect.
     ---@param func function The rendering function to be passed over.
-    function CLASS_HUD:AddScreenspaceEffect(identifier, func)
+    function MODULE:AddScreenspaceEffect(identifier, func)
         if self.screenspace[identifier] then 
             error(string.format(
                 "Screenspace effect with name %s already exist for %s.", 
                 identifier, 
-                self.moduleName))
+                self.name))
         end
 
         self.screenspace[identifier] = self:ValidateHUD(func)
@@ -124,12 +114,12 @@ if CLIENT then
 
     ---Removes a screenspace effect from the render pool.
     ---@param identifier string Name of the effect.
-    function CLASS_HUD:RemoveScreenspaceEffect(identifier)
+    function MODULE:RemoveScreenspaceEffect(identifier)
         if not self.screenspace[identifier] then 
             error(string.format(
                 "Screenspace effect with name %s could not be found for %s.", 
                 identifier, 
-                self.moduleName))
+                self.name))
         end
 
         self.screenspace[identifier] = nil
@@ -138,12 +128,12 @@ if CLIENT then
     ---Adds a new screenspace effect to be rendered.
     ---@param identifier string Name of the effect.
     ---@param func function The rendering function to be passed over.
-    function CLASS_HUD:AddHalo(identifier, func)
+    function MODULE:AddHalo(identifier, func)
         if self.halos[identifier] then 
             error(string.format(
                 "Screenspace effect with name %s already exist for %s.", 
                 identifier, 
-                self.moduleName))
+                self.name))
         end
 
         self.halos[identifier] = self:ValidateHUD(func)
@@ -151,12 +141,12 @@ if CLIENT then
 
     ---Removes a screenspace effect from the render pool.
     ---@param identifier string Name of the effect.
-    function CLASS_HUD:RemoveHalo(identifier)
+    function MODULE:RemoveHalo(identifier)
         if not self.halos[identifier] then 
             error(string.format(
                 "Screenspace effect with name %s could not be found for %s.", 
                 identifier, 
-                self.moduleName))
+                self.name))
         end
 
         self.halos[identifier] = nil
@@ -165,12 +155,12 @@ if CLIENT then
     ---Adds a new HUD element to be rendered.
     ---@param identifier string Name of the element.
     ---@param func function The rendering function to be passed over.
-    function CLASS_HUD:AddHUDElement(identifier, func) 
+    function MODULE:AddHUDElement(identifier, func) 
         if self.elements[identifier] then 
             error(string.format(
                 "Screenspace effect with name %s already exist for %s.", 
                 identifier, 
-                self.moduleName))
+                self.name))
         end
 
         self.elements[identifier] = self:ValidateHUD(func)
@@ -178,46 +168,46 @@ if CLIENT then
 
     ---Removes a hud element from the HUD render pool.
     ---@param identifier string Name of the element
-    function CLASS_HUD:RemoveHUDElement(identifier)
+    function MODULE:RemoveHUDElement(identifier)
         if not self.elements[identifier] then 
             error(string.format(
                 "Screenspace effect with name %s could not be found for %s.", 
                 identifier, 
-                self.moduleName))
+                self.name))
         end
 
         self.elements[identifier] = nil
     end
 
-    function CLASS_HUD:AddTransluscentRenderables(identifier, func)
+    function MODULE:AddTransluscentRenderables(identifier, func)
         if self.elements[identifier] then 
             error(string.format(
                 "Screenspace effect with name %s already exist for %s.", 
                 identifier, 
-                self.moduleName))
+                self.name))
         end
 
         self.translucent[identifier] = self:ValidateHUD(func)
     end
 
-    function CLASS_HUD:RemoveTransluscentRenderables(identifier)
+    function MODULE:RemoveTransluscentRenderables(identifier)
         if not self.elements[identifier] then 
             error(string.format(
                 "Screenspace effect with name %s could not be found for %s.", 
                 identifier, 
-                self.moduleName))
+                self.name))
         end
 
         self.translucent[identifier] = nil
     end
 
-    function CLASS_HUD:On(player)
+    function MODULE:On(player)
         local client = LocalPlayer()
         
-        local idScreenspace = string.format("%s Screenspace", self.moduleName)
-        local idHalo = string.format("%s Halos", self.moduleName)
-        local idHUD = string.format("%s HUD", self.moduleName)
-        local idTransluscent = string.format("%s Translucent", self.moduleName)
+        local idScreenspace = string.format("%s Screenspace", self.name)
+        local idHalo = string.format("%s Halos", self.name)
+        local idHUD = string.format("%s HUD", self.name)
+        local idTransluscent = string.format("%s Translucent", self.name)
 
         hook.Add("RenderScreenspaceEffects", idScreenspace, function()
             if not client:Alive() then return end
@@ -254,11 +244,11 @@ if CLIENT then
         end)
     end
 
-    function CLASS_HUD:Off(player)
-        local idScreenspace = string.format("%s Screenspace", self.moduleName)
-        local idHalo = string.format("%s Halos", self.moduleName)
-        local idHUD = string.format("%s HUD", self.moduleName)
-        local idTransluscent = string.format("%s Translucent", self.moduleName)
+    function MODULE:Off(player)
+        local idScreenspace = string.format("%s Screenspace", self.name)
+        local idHalo = string.format("%s Halos", self.name)
+        local idHUD = string.format("%s HUD", self.name)
+        local idTransluscent = string.format("%s Translucent", self.name)
 
         for _, toggle in pairs(self.toggles) do 
             toggle.apply(false)
@@ -270,26 +260,4 @@ if CLIENT then
         hook.Remove("PostDrawTranslucentRenderables", idTransluscent)
     end
 
-end
-
-function CLASS_HUD:New(moduleName, uniqueID, description)
-    local new = setmetatable({}, self)
-
-    new.moduleName = moduleName
-    new.uniqueID = uniqueID
-    new.description = description
-    new.attachedTo = {}
-
-    new.colors = {}
-
-    new.screenspace = {}
-    new.halos = {}
-    new.elements = {}
-    new.translucent = {}
-
-    new.toggles = {}
-
-    self:Register(new)
-
-    return new
 end
