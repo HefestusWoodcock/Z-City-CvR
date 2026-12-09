@@ -1,37 +1,31 @@
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-
----@class CLASS_SQUADS : CLASS_MODULE
+---@class CLASS_SQUADS : PLAYER_CLASS_MODULE
 ---@field activeSquads table<string, Squad>
 ---@field defaultSize number
 ---@field hasLeader boolean
 ---@field keepNamesUnique boolean
 ---@field callSigns string[]
 ---@field usedCallSigns table<string, boolean>
----@field squadsSync boolean Used to determine if squads are synced accross realms.
----@field callSignSync boolean Used to determine if call signs are synced accross realms.
-local CLASS_SQUADS = CLASS_MODULE:New(
-        "Class Squads", 
-        "class_squads", 
-        "A module used to create player squads of the same class.")
-CLASS_SQUADS.__index = CLASS_SQUADS
+local MODULE = hg.player_class_module:New(
+    "class_squads",
+    "Class Squads",
+    "A module used to create player squads of the same class."
+)
 
-CLASS_SQUADS.activeSquads = {}
+MODULE.activeSquads = {}
 
-CLASS_SQUADS.defaultSize = 5
-CLASS_SQUADS.hasLeader = true
-CLASS_SQUADS.keepNamesUnique = true
+MODULE.defaultSize = 5
+MODULE.hasLeader = true
+MODULE.keepNamesUnique = true
 
-CLASS_SQUADS.callSigns = {}
-CLASS_SQUADS.usedCallSigns = {}
+MODULE.callSigns = {}
+MODULE.usedCallSigns = {}
 
 ---@class Squad
----@field callSign string
 ---@field leader? Player
 ---@field members Player[]
 ---@warning Do not call squad structure methods outside of module,
 ---as there is no internal validation.
-CLASS_SQUADS.structure = {
+MODULE.structure = {
     leader = nil,
     members = {},
     AddMember = function(self, player)
@@ -52,20 +46,15 @@ CLASS_SQUADS.structure = {
         return player
     end
 }
-CLASS_SQUADS.structure.__index = CLASS_SQUADS.structure
+MODULE.structure.__index = MODULE.structure
 
-function CLASS_SQUADS:Attach(classInstance)
-    local uniqueID = CLASS_SQUADS.uniqueID
-    self:Super("Attach", classInstance, uniqueID)
-end
-
-function CLASS_SQUADS:Init()
+function MODULE:Init()
     if SERVER then
 
-        hook.Add("PlayerInitialSpawn", "SyncSquadsOnConnect_" .. self.uniqueID, function(ply)
+        hook.Add("PlayerInitialSpawn", "SyncSquadsOnConnect_" .. self.id, function(ply)
             local squads = self:GetAllSquads()
 
-            local netstreamID = "SyncSquads_" .. self.uniqueID
+            local netstreamID = "SyncSquads_" .. self.id
             for callSign, squad in pairs(squads) do 
                 local leader = squad.leader or nil
                 local members = squad.members or {}
@@ -79,7 +68,7 @@ function CLASS_SQUADS:Init()
             end
         end)
 
-        hook.Add("PlayerDisconnected", "RemoveSquadOnDC_" .. self.uniqueID, function(ply)
+        hook.Add("PlayerDisconnected", "RemoveSquadOnDC_" .. self.id, function(ply)
             local callSign = self:GetPlayerSquad(ply)
             if not callSign then return end
 
@@ -88,7 +77,7 @@ function CLASS_SQUADS:Init()
         
     else
         
-        netstream.Hook("SyncSquads_" .. self.uniqueID, function(callSign, leader, members)
+        netstream.Hook("SyncSquads_" .. self.id, function(callSign, leader, members)
             local squad = setmetatable({ leader = nil, members = { } }, self.structure)
 
             for _, member in ipairs(members) do 
@@ -100,39 +89,39 @@ function CLASS_SQUADS:Init()
             self.usedCallSigns[callSign] = true
         end)
 
-        netstream.Hook("CreateSquad_" .. self.uniqueID, function(callSign)
+        netstream.Hook("CreateSquad_" .. self.id, function(callSign)
             local squad = setmetatable({ leader = nil, members = { } }, self.structure)
 
             self.activeSquads[callSign] = squad
             self.usedCallSigns[callSign] = true
         end)
 
-        netstream.Hook("DeleteSquad_" .. self.uniqueID, function(callSign)
+        netstream.Hook("DeleteSquad_" .. self.id, function(callSign)
             self.activeSquads[callSign] = nil
             self.usedCallSigns = nil
         end)
 
-        netstream.Hook("AssignSquad_" .. self.uniqueID, function(callSign, player)
+        netstream.Hook("AssignSquad_" .. self.id, function(callSign, player)
             local squad = self:GetSquad(callSign)
             player.squad = callSign
 
             squad:AddMember(player)
         end)
 
-        netstream.Hook("DeassignSquad_" .. self.uniqueID, function(callSign, player)
+        netstream.Hook("DeassignSquad_" .. self.id, function(callSign, player)
             local squad = self:GetSquad(callSign)
 
             player.squad = nil
             squad:RemoveMember(player)
         end)
 
-        netstream.Hook("UpdateSquadLead_" .. self.uniqueID, function(callSign, player)
+        netstream.Hook("UpdateSquadLead_" .. self.id, function(callSign, player)
             local squad = self:GetSquad(callSign)
             
             squad:MakeLeader(player)
         end)
 
-        netstream.Hook("RemoveSquadLead_" .. self.uniqueID, function(callSign, player)
+        netstream.Hook("RemoveSquadLead_" .. self.id, function(callSign, player)
             local squad = self:GetSquad(callSign)
             
             squad:RemoveLeader()
@@ -143,7 +132,7 @@ end
 
 ---Returns the call signs of all active squads.
 ---@return string[] callSigns
-function CLASS_SQUADS:GetAllCallSigns()
+function MODULE:GetAllCallSigns()
     local callSigns = table.GetKeys(self.activeSquads)
 
     return callSigns
@@ -152,7 +141,7 @@ end
 ---Returns the found squad, or throws an error if not found.
 ---@param callSign string The call sign of the squad being requested.
 ---@return Squad squad The found squad object.
-function CLASS_SQUADS:GetSquad(callSign)
+function MODULE:GetSquad(callSign)
     local squad = self.activeSquads[callSign]
 
     if not squad then
@@ -165,7 +154,7 @@ end
 
 ---Returns all active squads.
 ---@return table<string, Squad> squads
-function CLASS_SQUADS:GetAllSquads()
+function MODULE:GetAllSquads()
     local squads = table.Copy(self.activeSquads)
 
     return squads
@@ -176,7 +165,7 @@ end
 ---@param player Player
 ---@return string|false callSign
 ---@return Squad? squad
-function CLASS_SQUADS:GetPlayerSquad(player)
+function MODULE:GetPlayerSquad(player)
     local callSign = player.squad
     if not callSign then return false end
     local squad = self:GetSquad(callSign)
@@ -188,7 +177,7 @@ end
 ---Will return false if player isn't in a squad.
 ---@param player Player
 ---@return boolean
-function CLASS_SQUADS:IsPlayerSquadLead(player)
+function MODULE:IsPlayerSquadLead(player)
     local squad = select(2, self:GetPlayerSquad(player))
     if not squad then return false end
 
@@ -199,7 +188,7 @@ end
 ---@param player Player
 ---@return string|false callSign
 ---@return Squad? squad
-function CLASS_SQUADS:GetOpenSquad(player) 
+function MODULE:GetOpenSquad(player) 
     for callSign, squad in pairs(self.activeSquads) do 
         if pcall(self.ValidateSquadMember, self, player, squad) then 
             return callSign, squad
@@ -212,10 +201,10 @@ end
 ---Generates a random call sign based on stored call signs.
 ---@warning If you run out of call signs, this method will throw an error.
 ---@return string callSign A unique call sign string.
-function CLASS_SQUADS:GenerateCallSign()
+function MODULE:GenerateCallSign()
     local totalCallSigns = #self.callSigns * 9
     if #self.usedCallSigns >= totalCallSigns then 
-        error("The module `" .. self.uniqueID .. "` has run out of available callsigns.")
+        Error("The module `" .. self.id .. "` has run out of available callsigns.")
     end
 
     local callSign = nil
@@ -238,13 +227,13 @@ if SERVER then
     ---Creates a new squad and syncs it on both realms.
     ---@return string callSign Unique, case-sensitive call sign key of the squad object.
     ---@return Squad squad The newly created squad object.
-    function CLASS_SQUADS:CreateNewSquad()
+    function MODULE:CreateNewSquad()
         local callSign = self:GenerateCallSign()
         local squad = setmetatable({ leader = nil, members = { } }, self.structure)
 
         self.activeSquads[callSign] = squad
 
-        local netstreamID = "CreateSquad_" .. self.uniqueID
+        local netstreamID = "CreateSquad_" .. self.id
         netstream.Start(
             nil, 
             netstreamID, 
@@ -258,7 +247,7 @@ if SERVER then
     ---
     ---Will also do cascade removal of all assigned members to that squad.
     ---@param callSign string Unique, case-sensitive call sign key.
-    function CLASS_SQUADS:DeleteSquad(callSign)
+    function MODULE:DeleteSquad(callSign)
         local squad = self:GetSquad(callSign)
 
         self.activeSquads[callSign] = nil
@@ -270,7 +259,7 @@ if SERVER then
             end
         end
         
-        local netstreamID = "DeleteSquad_" .. self.uniqueID
+        local netstreamID = "DeleteSquad_" .. self.id
         netstream.Start(nil, netstreamID, callSign)
     end
 
@@ -294,7 +283,7 @@ if SERVER then
     ---@param player Player
     ---@param squad Squad
     ---@return true
-    function CLASS_SQUADS:ValidateSquadMember(player, squad) 
+    function MODULE:ValidateSquadMember(player, squad) 
         if self.defaultSize <= #squad.members then 
             ErrorNoHalt("Adding exceeds squad size.")
             return false
@@ -314,7 +303,7 @@ if SERVER then
     ---@param player Player
     ---@param callSign? string
     ---@return true
-    function CLASS_SQUADS:AssignPlayerToSquad(player, callSign)
+    function MODULE:AssignPlayerToSquad(player, callSign)
         local squad
         if callSign then 
             squad = self:GetSquad(callSign)
@@ -324,7 +313,7 @@ if SERVER then
             if not callSign then 
                 ErrorNoHalt(string.format(
                     "There are no open squads in %s.",
-                    self.moduleName))
+                    self.name))
                 return
             end
         end
@@ -332,7 +321,7 @@ if SERVER then
         player.squad = callSign
         squad:AddMember(player)
 
-        local netstreamID = "AssignSquad_" .. self.uniqueID
+        local netstreamID = "AssignSquad_" .. self.id
         netstream.Start(
             nil, 
             netstreamID, 
@@ -351,7 +340,7 @@ if SERVER then
     ---@param player Player
     ---@return string|false callSign
     ---@return Squad squad
-    function CLASS_SQUADS:DeassignPlayerFromSquad(player)
+    function MODULE:DeassignPlayerFromSquad(player)
         local callSign, squad = self:GetPlayerSquad(player)
         if not squad then return false, nil end
 
@@ -359,7 +348,7 @@ if SERVER then
             self:RemoveSquadLead(player)
         end
 
-        local netstreamID = "DeassignSquad_" .. self.uniqueID
+        local netstreamID = "DeassignSquad_" .. self.id
         netstream.Start(
             nil, 
             netstreamID, 
@@ -388,9 +377,9 @@ if SERVER then
     ---2. The player is not in a squad.
     ---@param player Player
     ---@return true
-    function CLASS_SQUADS:MakeSquadLead(player)
+    function MODULE:MakeSquadLead(player)
         if not self.hasLeader then 
-            ErrorNoHalt(string.format("%s cannot have leaders.", self.moduleName))
+            ErrorNoHalt(string.format("%s cannot have leaders.", self.name))
             return
         end
 
@@ -404,7 +393,7 @@ if SERVER then
 
         squad:MakeLeader(player)
 
-        local netstreamID = "UpdateSquadLead_" .. self.uniqueID
+        local netstreamID = "UpdateSquadLead_" .. self.id
         netstream.Start(
             nil, 
             netstreamID,
@@ -426,9 +415,9 @@ if SERVER then
     ---2. The player is not in a squad.
     ---@param player Player
     ---@return true
-    function CLASS_SQUADS:RemoveSquadLead(player)
+    function MODULE:RemoveSquadLead(player)
         if not self.hasLeader then 
-            ErrorNoHalt(string.format("%s cannot have leaders.", self.moduleName))
+            ErrorNoHalt(string.format("%s cannot have leaders.", self.name))
             return
         end
 
@@ -442,7 +431,7 @@ if SERVER then
 
         squad:RemoveLeader()
 
-        local netstreamID = "RemoveSquadLead_" .. self.uniqueID
+        local netstreamID = "RemoveSquadLead_" .. self.name
         netstream.Start(
             nil, 
             netstreamID, 
@@ -456,6 +445,8 @@ if SERVER then
         return true
     end
 
+    ---@type PLAYER_CLASS_REGISTRY
+    local registry = hg.registry:GetInstance("player_class")
     ---Functions detects if a player has the `class_squads` module mounted,
     ---and returns the found module. Otherwise, returns nil.
     ---@param ply Player
@@ -469,12 +460,14 @@ if SERVER then
                 color_white, "Player `" .. ply:Nick() .. "` does not have a class.")
             return 
         end
+
+        local moduleId = class:HasModule(self.id)
         ---@type CLASS_SQUADS
-        local squadModule = class:GetModule(CLASS_SQUADS.uniqueID)
+        squadModule = registry:GetPlayerClassModule(moduleId)
         if not squadModule then 
             ply:zChatPrint(
                     Color(255, 150, 0), "[WARNING] ", 
-                    color_white, "Class `" .. class.uniqueID .. "` does not have the `" .. CLASS_SQUADS.uniqueID .. "` module mounted.")
+                    color_white, "Class `" .. class.id .. "` does not have the `" .. MODULE.id .. "` module mounted.")
             return 
         end
 
@@ -639,22 +632,4 @@ if SERVER then
         0
     }
 
-
-end
-
-function CLASS_SQUADS:New(moduleName, uniqueID, description)
-    local new = setmetatable({}, self)
-
-    new.moduleName = moduleName
-    new.uniqueID = uniqueID
-    new.description = description
-    new.attachedTo = {}
-
-    new.activeSquads = {}
-    new.callSigns = {}
-    new.usedCallSigns = {}
-
-    self:Register(new)
-
-    return new
 end
