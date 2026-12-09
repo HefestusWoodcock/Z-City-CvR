@@ -1,36 +1,32 @@
----@type PLAYER_CLASS
-local PLAYER_CLASS = hg.player_class
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-hg.loadout_manager = hg.loadout_manager or {}
-local LOADOUT_MANAGER = hg.loadout_manager
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 
----@class CLASS_LOADOUTS : CLASS_MODULE
+---@class CLASS_LOADOUTS : PLAYER_CLASS_MODULE
 ---@field cache table<Player, table>
-local CLASS_LOADOUTS 
-    = CLASS_MODULE:New(
-        "Class Loadouts", 
-        "class_loadouts", 
-        "A module used to give loadouts to their respective classes.")
-CLASS_LOADOUTS.__index = CLASS_LOADOUTS
+local MODULE = hg.player_class_module:New(
+    "class_loadout",
+    "Class Loadout",
+    "A module used to give loadouts to their respective classes."
+)
 
-CLASS_LOADOUTS.cache = {}
+MODULE.cache = {}
 
 local respawnOnLoadout = CreateConVar("hg_respawn_on_loadout", 0, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "This convar disables respawns for classes with the `class_loadouts` module mounted until they set their respawn.", 0, 1)
 
 ---@param classInstance PLAYER_CLASS
-function CLASS_LOADOUTS:Attach(classInstance)
-    local uniqueID = CLASS_LOADOUTS.uniqueID
-    local classID = classInstance.uniqueID
+---@deprecated There is no implementation for this method. Needs to be migrated to `Init`.
+function MODULE:Attach(classInstance)
+    local uniqueID = self.id
+    local classId = classInstance.id
 
     for subClass, _ in pairs(classInstance.subClasses) do 
-        CreateConVar("hg_points_" .. classID .. "_" .. subClass,
+        CreateConVar("hg_points_" .. classId .. "_" .. subClass,
                 20, 
                 {FCVAR_ARCHIVE, FCVAR_REPLICATED, FCVAR_PROTECTED}, 
                 "This convar is used to set the number of acquisition points for a class::subClass pair.", 
                 0)
 
-        CreateConVar("hg_enabled_class_" .. classID .. "_" .. subClass,
+        CreateConVar("hg_enabled_class_" .. classId .. "_" .. subClass,
                 1, 
                 {FCVAR_ARCHIVE, FCVAR_REPLICATED, FCVAR_PROTECTED}, 
                 "This convar is used to disable a class::subClass pair from being picked in the selector.", 
@@ -45,42 +41,41 @@ end
 ---and to be used by the loadout menu.
 
 ---Returns if a class::subClass pair can be picked or not.
----@param classID string
+---@param classId string
 ---@param subClass string
 ---@return boolean enabled
-function CLASS_LOADOUTS:GetEnabledFor(classID, subClass)
-    local class = self:GetAttached(classID)
+function MODULE:GetEnabledFor(classId, subClass)
+    local class = registry:GetPlayerClass(classId)
     if not class then return end
 
-    local enabled = GetConVar("hg_enabled_class_" .. classID .. "_" .. subClass):GetBool()
+    local enabled = GetConVar("hg_enabled_class_" .. class.id .. "_" .. subClass):GetBool()
     return enabled
 end
 
 ---Runs through all subclasses for a class, and if none of its subclasses are enabled, returns false.
----@param classID string
+---@param classId string
 ---@return boolean enabled
-function CLASS_LOADOUTS:IsClassEnabled(classID)
-    ---@type PLAYER_CLASS
-    local class = self:GetAttached(classID)
+function MODULE:IsClassEnabled(classId)
+    local class = registry:GetPlayerClass(classId)
     if not class then return end
 
     local subClasses = class.subClasses
     for subClass, _ in pairs(subClasses) do 
-        local enabled = self:GetEnabledFor(classID, subClass)
+        local enabled = self:GetEnabledFor(class.id, subClass)
         if enabled then return enabled end
     end
     return false
 end
 
 ---Returns the point total convar for a class::subClass pair.
----@param classID string
+---@param classId string
 ---@param subClass string
 ---@return number pointTotal
-function CLASS_LOADOUTS:GetPointsFor(classID, subClass)
-    local class = self:GetAttached(classID)
+function MODULE:GetPointsFor(classId, subClass)
+    local class = registry:GetPlayerClass(classId)
     if not class then return end
 
-    local pointTotal = GetConVar("hg_points_" .. classID .. "_" .. subClass):GetInt()
+    local pointTotal = GetConVar("hg_points_" .. class.id .. "_" .. subClass):GetInt()
     return pointTotal
 end
 
@@ -88,8 +83,8 @@ if CLIENT then
 
     local presetsDir = "zcity/playerclass/presets/"
 
-    function CLASS_LOADOUTS.GetPresetList(classID, subClass)
-        local dir = presetsDir .. classID .. "/" .. subClass .. "/"
+    function MODULE.GetPresetList(classId, subClass)
+        local dir = presetsDir .. classId .. "/" .. subClass .. "/"
         file.CreateDir(dir)
         local files = file.Find(dir .. "*.json", "DATA")
         local presets = {}
@@ -101,15 +96,15 @@ if CLIENT then
         return presets
     end
 
-    function CLASS_LOADOUTS.ReadPreset(classID, subClass, name)
-        local f = presetsDir .. classID .. "/" .. subClass .. "/" .. name .. ".json"
+    function MODULE.ReadPreset(classId, subClass, name)
+        local f = presetsDir .. classId .. "/" .. subClass .. "/" .. name .. ".json"
         if not file.Exists(f, "DATA") then return nil end
 
         return util.JSONToTable(file.Read(f, "DATA"))
     end
 
-    function CLASS_LOADOUTS.WritePreset(classID, subClass, name, data)
-        local dir = presetsDir .. classID .. "/" .. subClass .. "/"
+    function MODULE.WritePreset(classId, subClass, name, data)
+        local dir = presetsDir .. classId .. "/" .. subClass .. "/"
         
         data.presetName = name
 
@@ -117,33 +112,33 @@ if CLIENT then
         file.Write(dir .. name .. ".json", util.TableToJSON(data, true))
     end
 
-    function CLASS_LOADOUTS.DeletePreset(classID, subClass, name) 
-        local f = presetsDir .. classID .. "/" .. subClass .. "/" .. name .. ".json"
+    function MODULE.DeletePreset(classId, subClass, name) 
+        local f = presetsDir .. classId .. "/" .. subClass .. "/" .. name .. ".json"
         if file.Exists(f, "DATA") then 
             file.Delete(f, "DATA")
         end
     end
 
-    function CLASS_LOADOUTS.GetLastPreset(classID, subClass) 
-        local f = presetsDir .. classID .. "/" .. subClass .. "/current.json"
+    function MODULE.GetLastPreset(classId, subClass) 
+        local f = presetsDir .. classId .. "/" .. subClass .. "/current.json"
         if not file.Exists(f, "DATA") then return nil end
 
         local data = util.JSONToTable(file.Read(f, "DATA"))
         return data
     end
 
-    function CLASS_LOADOUTS.SetLastPreset(classID, subClass, data) 
-        local dir = presetsDir .. classID .. "/" .. subClass .. "/"
+    function MODULE.SetLastPreset(classId, subClass, data) 
+        local dir = presetsDir .. classId .. "/" .. subClass .. "/"
         file.CreateDir(dir)
         file.Write(dir .. "current.json", util.TableToJSON(data, true))
     end
 
-    function CLASS_LOADOUTS.DrawMenu() 
+    function MODULE.DrawMenu() 
         return
     end
 
     net.Receive("OpenLoadoutManager", function(len)
-        CLASS_LOADOUTS.DrawMenu()
+        MODULE.DrawMenu()
     end)
 
 else 
@@ -151,26 +146,26 @@ else
     util.AddNetworkString("OpenLoadoutManager")
 
     ---Set whether a class::subClass pair can be picked in the selector.
-    ---@param classID string
+    ---@param classId string
     ---@param subClass string
     ---@param enabled boolean
-    function CLASS_LOADOUTS:SetEnabledFor(classID, subClass, enabled) 
-        local class = self:GetAttached(classID)
+    function MODULE:SetEnabledFor(classId, subClass, enabled) 
+        local class = registry:GetPlayerClass(classId)
         if not class then return end
 
-        local enabledConVar = GetConVar("hg_enabled_class_" .. classID .. "_" .. subClass)
+        local enabledConVar = GetConVar("hg_enabled_class_" .. class.id .. "_" .. subClass)
         enabledConVar:SetBool(enabled)
     end
 
     ---Set the point total convar for a class::subClass pair.
-    ---@param classID string
+    ---@param classId string
     ---@param subClass string
     ---@param points number
-    function CLASS_LOADOUTS:SetPointsFor(classID, subClass, points)  
-        local class = self:GetAttached(classID)
+    function MODULE:SetPointsFor(classId, subClass, points)  
+        local class = registry:GetPlayerClass(classId)
         if not class then return end
     
-        local pointConVar = GetConVar("hg_points_" .. classID .. "_" .. subClass)
+        local pointConVar = GetConVar("hg_points_" .. class.id .. "_" .. subClass)
         pointConVar:SetInt(points)
     end
 
@@ -178,21 +173,22 @@ else
 
     ---Reads weapon table and gives the player the weapon, 
     ---applying ammo changes, and giving required ammunition.
-    ---@param player Player Player to give weapon to.
+    ---@param ply Player Player to give weapon to.
     ---@param tbl table Table containing weapon class, and other configs.
-    local function GiveWeapon(player, tbl)
-        local wep = player:Give(tbl.weapon)
+    local function GiveWeapon(ply, tbl)
+        ---@type homigrad_base
+        local wep = ply:Give(tbl.weapon)
 
         if IsValid(wep) then
             if tbl.ammoType then
                 wep:ApplyAmmoChanges(tbl.ammoType)
             end
             if tbl.ammo then
-                player:GiveAmmo(wep:GetMaxClip1() * tbl.ammo, wep:GetPrimaryAmmoType(), true)
+                ply:GiveAmmo(wep:GetMaxClip1() * tbl.ammo, wep:GetPrimaryAmmoType(), true)
             end
             if tbl.attachments then 
                 for _, att in pairs(tbl.attachments) do 
-                    hg.AddAttachmentForce(player, wep, att)
+                    hg.AddAttachmentForce(ply, wep, att)
                 end
             end
         end
@@ -200,13 +196,13 @@ else
 
     ---Reads weapon table and gives the player the weapon, 
     ---applying ammo changes, and giving required ammunition.
-    ---@param player Player Player to give item to.
+    ---@param ply Player Player to give item to.
     ---@param item string Class name of item.
     ---@param count? number Number of items to give.
-    local function GiveItem(player, item, count)
-        local wep = player:Give(item)
-        if item == "hg_flashlight" then 
-            wep:Use(player)
+    local function GiveItem(ply, item, count)
+        local wep = ply:Give(item)
+        if wep.Use then 
+            wep:Use(ply)
             return
         end
         if IsValid(wep) then
@@ -217,53 +213,53 @@ else
     end
 
     ---Runs through the loadout list and gives items to the player.
-    ---@param player Player Player to give loadout to.
+    ---@param ply Player Player to give loadout to.
     ---@param loadout table Table containing loadout data.
-    local function GiveLoadout(player, loadout)
+    local function GiveLoadout(ply, loadout)
         local base = loadout.base or {}
         for _, item  in ipairs(base) do 
-            GiveItem(player, item, 1)
+            GiveItem(ply, item, 1)
         end
 
         local primary = loadout.primary or {}
         if not table.IsEmpty(primary) then 
-            GiveWeapon(player, primary) 
+            GiveWeapon(ply, primary) 
         end
         local secondary = loadout.secondary or {}
         if not table.IsEmpty(secondary) then 
-            GiveWeapon(player, secondary) 
+            GiveWeapon(ply, secondary) 
         end
 
         local utility = loadout.utility or {}
         for util, count in pairs(utility) do
             if count == 0 then continue end
-            GiveItem(player, util, count)
+            GiveItem(ply, util, count)
         end
 
         local items = loadout.items or {}
         for item, bVal in pairs(items) do
             if not bVal then continue end
-            GiveItem(player, item, 1)
+            GiveItem(ply, item, 1)
         end
     end
 
-    local function ClearItems(player) 
-        player:StripWeapons()
-        player:RemoveAllAmmo()
-        player:Give("weapon_hands_sh")
+    local function ClearItems(ply) 
+        ply:StripWeapons()
+        ply:RemoveAllAmmo()
+        ply:Give("weapon_hands_sh")
     end
 
-    local function SetArmor(player, config)
-        player.armors = {}
+    local function SetArmor(ply, config)
+        ply.armors = {}
         for placement, armor in pairs(config) do
-            player.armors[placement] = armor
+            ply.armors[placement] = armor
         end
-        player:SyncArmor()
+        ply:SyncArmor()
     end
 
-    local function ClearArmor(player) 
-        player.armors = {}
-        player:SyncArmor()
+    local function ClearArmor(ply) 
+        ply.armors = {}
+        ply:SyncArmor()
     end
 
     ---Calculates the cost of the chosen loadout and returns false,
@@ -273,7 +269,7 @@ else
     ---@param data { armor: { head?: string, face?: string, torso?: string }, loadout: { primary?, secondary?, utility?, items? }, pointLimit: number }
     ---@return boolean
     local function IsValidLoadout(class, subClass, data)
-        local config = class:GetSubConfig("loadouts", subClass)
+        local config = class:GetConfig("loadout", subClass)
         
         local pointLimit = data.pointLimit
         if not pointLimit then 
@@ -364,101 +360,103 @@ else
         return true
     end
 
-    function CLASS_LOADOUTS:PlayerSpawn(player)
-        local class = player:GetPlayerClass()
-        local module = class:GetModule(self.uniqueID)
-        if not module then return end
+    function MODULE:PlayerSpawn(ply)
+        local class = ply:GetPlayerClass()
+        local moduleId = class:HasModule(self.id)
+        if not moduleId then return end
 
-        if self.cache[player] then 
-            local data = self.cache[player]
+        if self.cache[ply] then 
+            local data = self.cache[ply]
             subClass = data.subClass
-            player:SetPlayerClass(class.uniqueID, subClass, data)
-            self:ApplyLoadout(player, class, subClass, data)
+            ply:SetPlayerClass(class.id, subClass, data)
+            self:ApplyLoadout(ply, class, subClass, data)
         else
-            player.forceLoadout = true
-            net.Start("OpenLoadoutManager"); net.Send(player)
+            ply.forceLoadout = true
+            net.Start("OpenLoadoutManager"); net.Send(ply)
         end
     end
 
-    function CLASS_LOADOUTS:PlayerDeath(player)
+    function MODULE:PlayerDeath(ply)
         if not respawnOnLoadout:GetBool() then return end
 
-        local module = player:GetPlayerClass():GetModule(self.uniqueID)
-        if not module then return end
+        local class = ply:GetPlayerClass()
+        local moduleId = class:HasModule(self.id)
+        if not moduleId then return end
 
-        net.Start("OpenLoadoutManager"); net.Send(player)
+        net.Start("OpenLoadoutManager"); net.Send(ply)
     end
 
-    ---@param player Player
+    ---@param ply Player
     ---@param class PLAYER_CLASS
     ---@param subClass string
     ---@param data table
-    function CLASS_LOADOUTS:ApplyLoadout(player, class, subClass, data)
-        local class = player:GetPlayerClass()
+    function MODULE:ApplyLoadout(ply, class, subClass, data)
+        local class = ply:GetPlayerClass()
     
-        ClearItems(player)
-        ClearArmor(player)
+        ClearItems(ply)
+        ClearArmor(ply)
 
         ---@diagnostic disable-next-line:unchecked-nil-access
         local armor = data["armor"] or class.configs.presets[subClass].armor
-        player:SetNetVar("PlayerHideVest", not data.renderArmor)
-        SetArmor(player, armor)
+        ply:SetNetVar("PlayerHideVest", not data.renderArmor)
+        SetArmor(ply, armor)
         
 
         ---@diagnostic disable-next-line:unchecked-nil-access
         local loadout = data.loadout or class.configs.presets[subClass].loadout
-        GiveLoadout(player, loadout)
+        GiveLoadout(ply, loadout)
 
-        self.cache[player] = nil
+        self.cache[ply] = nil
     end
 
     ---Either saves the loadout data in the module cache to be called later, or
     ---it applies it if `player.forceLoadout` is `true`.
-    ---@param player Player
-    ---@param classID string
+    ---@param ply Player
+    ---@param classId string
     ---@param subClass string
     ---@param data table
-    function CLASS_LOADOUTS:SetLoadout(player, classID, subClass, data)
-        local enabled = self:GetEnabledFor(classID, subClass)
+    function MODULE:SetLoadout(ply, classId, subClass, data)
+        local enabled = self:GetEnabledFor(classId, subClass)
         if not enabled then 
             ErrorNoHalt("Tried to set loadout for disabled class.")
-            player:zChatPrint(
+            ply:zChatPrint(
                 Color(255, 0, 0), "[ERROR] ", 
                 color_white, "The loadout you set is for a blocked class::subclass pair. Try again via `!loadout`.")
             return
         end
 
-        local class = PLAYER_CLASS:GetClass(classID)
-        data.pointLimit = self:GetPointsFor(classID, subClass)
+        local class = registry:GetPlayerClass(classId)
+        data.pointLimit = self:GetPointsFor(classId, subClass)
         if not IsValidLoadout(class, subClass, data) then 
-            player:zChatPrint(
+            ply:zChatPrint(
                 Color(255, 0, 0), "[ERROR] ", 
                 color_white, "Server failed to record your loadout. Try again via `!loadout`.")
             return
         end
 
         data.loadoutSet = true
-        if player.forcedLoadout then
-            player:SetPlayerClass(classID, subClass, data)
-            self:ApplyLoadout(player, class, subClass, data)
-            player.forcedLoadout = false
+        if ply.forcedLoadout then
+            ply:SetPlayerClass(classId, subClass, data)
+            self:ApplyLoadout(ply, class, subClass, data)
+            ply.forcedLoadout = false
         else 
             data.subClass = subClass
-            self.cache[player] = data
+            self.cache[ply] = data
         end
     end
 
-    netstream.Hook("SetLoadout", function(player, classID, subClass, data)
-        CLASS_LOADOUTS:SetLoadout(player, classID, subClass, data)
+    netstream.Hook("SetLoadout", function(ply, classId, subClass, data)
+        MODULE:SetLoadout(ply, classId, subClass, data)
     end)
 
     hook.Add("PlayerDeathThink", "StopRespawnWithoutLoadout", function(ply)
         if not respawnOnLoadout:GetBool() then return end
 
-        local module = ply:GetPlayerClass():GetModule(CLASS_LOADOUTS.uniqueID)
-        if not module then return end
+        local class = ply:GetPlayerClass()
+        local moduleId = class:HasModule(MODULE.id)
+        if not moduleId then return end
 
-        if module.cache[ply] then 
+        if MODULE.cache[ply] then 
             return
         end
 
@@ -467,8 +465,9 @@ else
 
     COMMANDS.loadout = {
         function(ply, args)
-            local module = ply:GetPlayerClass():GetModule(CLASS_LOADOUTS.uniqueID)
-            if not module then 
+            local class = ply:GetPlayerClass()
+            local moduleId = class:HasModule(MODULE.id)
+            if not moduleId then 
                 ply:zChatPrint(
                     Color(255, 150, 0), "[WARNING] ", 
                     color_white, "Your class does not have the `Loadouts` module mounted.")
@@ -538,11 +537,11 @@ else
         function(ply, args)
             if not ply:IsAdmin() then return end
             local bVal = tobool(args[1])
-            local classID = string.lower(args[2] or "")
+            local classId = string.lower(args[2] or "")
             local subClass = string.lower(args[3] or "")
 
-            local ok, class = pcall(PLAYER_CLASS.GetClass, PLAYER_CLASS, classID) 
-            if (ok and class) and subClass ~= "" then 
+            local class = registry:GetPlayerClass(classId)
+            if class and subClass ~= "" then 
                 local subClasses = class.subClasses
                 if not subClasses[subClass] then 
                     ply:zChatPrint(
@@ -550,7 +549,7 @@ else
                         color_white, "Sub-class `" .. subClass .. "` could not be found.")
                     return
                 end
-                CLASS_LOADOUTS:SetEnabledFor(classID, subClass, bVal)
+                MODULE:SetEnabledFor(classId, subClass, bVal)
                 ply:zChatPrint(
                     Color(0, 200, 0), "[SUCCESS] ", 
                     color_white, "Sub-class has been successfuly " .. (bVal and "enabled" or "disabled") .. " .")
@@ -558,10 +557,10 @@ else
                 if not class then 
                     ply:zChatPrint(
                         Color(255, 0, 0), "[ERROR] ", 
-                        color_white, "Class `" .. classID .. "` could not be found.")
+                        color_white, "Class `" .. classId .. "` could not be found.")
                     return
                 end
-                local prefix = classID == "" and "class" or "sub-class"
+                local prefix = classId == "" and "class" or "sub-class"
                 ply:zChatPrint(
                     Color(255, 150, 0), "[WARNING] ", 
                     color_white, "The " .. prefix .. " argument hasn't been provided.")
@@ -574,12 +573,11 @@ else
         function(ply, args)
             if not ply:IsAdmin() then return end
             local points = tonumber(args[1])
-            local classID = string.lower(args[2] or "")
+            local classId = string.lower(args[2] or "")
             local subClass = string.lower(args[3] or "")
             
-            ---@type boolean, PLAYER_CLASS
-            local ok, class = pcall(PLAYER_CLASS.GetClass, PLAYER_CLASS, classID) 
-            if (ok and class) then
+            local class = registry:GetPlayerClass(classId)
+            if class then
                 local subClasses = class.subClasses
                 if subClass and subClass ~= "" then 
                     if not subClasses[subClass] then 
@@ -588,23 +586,23 @@ else
                             color_white, "Sub-class `" .. subClass .. "` could not be found.")
                         return
                     end
-                    CLASS_LOADOUTS:SetPointsFor(classID, subClass, points)
+                    MODULE:SetPointsFor(classId, subClass, points)
                     ply:zChatPrint(
                         Color(0, 200, 0), "[SUCCESS] ", 
                         color_white, "Points for sub-class `" .. subClass .. "` have been set to " .. points .. ".")
                 else 
                     for subClass, _ in pairs(subClasses) do 
-                        CLASS_LOADOUTS:SetPointsFor(classID, subClass, points)
+                        MODULE:SetPointsFor(classId, subClass, points)
                     end
                     ply:zChatPrint(
                         Color(0, 200, 0), "[SUCCESS] ", 
-                        color_white, "Points for all sub-classes of `" .. class.className .. "` have been set to " .. points .. ".")
+                        color_white, "Points for all sub-classes of `" .. class.name .. "` have been set to " .. points .. ".")
                 end
             else
                 if not class then 
                     ply:zChatPrint(
                         Color(255, 0, 0), "[ERROR] ", 
-                        color_white, "Class `" .. classID .. "` could not be found.")
+                        color_white, "Class `" .. classId .. "` could not be found.")
                     return
                 end
                 ply:zChatPrint(
@@ -618,18 +616,14 @@ else
 end    
 
 ---Sets a player's loadout on class assignment.
----@param player Player
+---@param ply Player
 ---@param data { loadoutSet: boolean?, renderArmor: boolean?, armor: { head?: string, torso?: string }, loadout: { base?, primary?, secondary?, utility?, items? }, pointLimit: number }
-function CLASS_LOADOUTS:On(player, data)
-    if not self.cache[player] and not data.loadoutSet then
+function MODULE:On(ply, data)
+    if not self.cache[ply] and not data.loadoutSet then
         if SERVER then 
-            player.forcedLoadout = true
+            ply.forcedLoadout = true
         else 
             self:DrawMenu()
         end
     end
-end
-
-function CLASS_LOADOUTS:New(moduleName, uniqueID, description)
-    error(string.format("The module %s is a leaf class.", self.moduleName))
 end
