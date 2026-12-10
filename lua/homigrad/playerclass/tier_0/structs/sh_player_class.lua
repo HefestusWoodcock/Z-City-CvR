@@ -109,7 +109,7 @@ function PLAYER_CLASS:Init()
     local dirPath = "data_static/classes/" .. self.id
     ReadDir(dirPath, self.configs)
 
-    RunModuleMethod(self.modules, "Init")
+    RunModuleMethod(self.modules, "Init", self)
 end
 
 ---Sets class-specific NPC dispositions for the player.

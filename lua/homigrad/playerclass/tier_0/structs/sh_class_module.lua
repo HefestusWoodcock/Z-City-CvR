@@ -36,7 +36,8 @@ function MODULE:Attach(instance)
 end
 
 ---Runs at game initialization.
-function MODULE:Init()
+---@param class PLAYER_CLASS
+function MODULE:Init(class)
     return
 end
 
