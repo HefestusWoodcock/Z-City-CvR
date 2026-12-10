@@ -59,8 +59,8 @@ function REGISTRY:AddPlayerClass(class)
         Error("Class with id `", class.id, "` already registered.") 
     end
 
-    key = "assignee"
-    ok = self:Register(key, class.id)
+    key = "assignee/" .. class.id
+    ok = self:Register(key, { })
     if not ok then 
         ErrorNoHalt("There is already an assignee entry with this id: ", class.id) 
     end
