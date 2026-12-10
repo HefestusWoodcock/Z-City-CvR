@@ -1,12 +1,15 @@
----@type CLASS_TAGLINES
-local CLASS_TAGLINES = hg.module:GetType("class_module"):GetRegistered("class_taglines")
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
+---@type CLASS_TAGLINE
+local CLASS_TAGLINE = registry:GetPlayerClassModule("class_tagline")
 
----@class CIVPRO_TAGLINES : CLASS_TAGLINES
-local CIVPRO_TAGLINES 
-    = CLASS_TAGLINES:New(
-        "Civil Protection Taglines", 
-        "civpro_taglines", 
-        "This module generates taglines for Civil Protection units.")
+---@class CIVPRO_TAGLINE : CLASS_TAGLINE
+local MODULE = hg.player_class_module:New(
+    "civpro_taglines",
+    "Civil Protection Taglines",  
+    "This module generates taglines for Civil Protection units.",
+    CLASS_TAGLINE
+)
 
 local PREFIX_CONVERSIONS = {
     ["RCT"] = "Recruit",
@@ -37,46 +40,42 @@ local function RandomNumber(max)
     return (isSingle and "0" or "") .. number
 end
 
-local function IsMasked(player) 
-    local model = player:GetModel()
+local function IsMasked(ply) 
+    local model = ply:GetModel()
     local bodyGroups = HELMETS[model]
     if not bodyGroups then return true end 
 
     for bodyGroupId, subModels in pairs(bodyGroups) do 
-        local subModelId = player:GetBodygroup(bodyGroupId)
+        local subModelId = ply:GetBodygroup(bodyGroupId)
         
         return subModels[subModelId]
     end
 end
 
-function CIVPRO_TAGLINES:On(player, data)
-    local class = player.PlayerClassName
-    local subClass = player.subClass
+function MODULE:On(ply, data)
+    local class = ply:GetPlayerClass()
+    local subClass = ply.subClass
 
-    ---@diagnostic disable-next-line:undefined-field
-    local config = self:GetAttached(class).configs.tags[subClass]
+    ---@type CombineTags
+    local civproTags = self:GetTags(class, subClass)
 
-    local prefix = config.prefix
-    local tags = config.tags
-    local isMasked = IsMasked(player)
+    local prefix = civproTags.prefix
+    local tags = civproTags.tags
+    local isMasked = IsMasked(ply)
 
     local tagLine
     if isMasked then 
-        local tag = data.tagLine or self:GetRandomTag(tags)
+        local tag = data.tagLine or self:GenerateTagline(tags)
         tagLine = string.format(
             "%s:%s-%s", 
             prefix,
             string.upper(tag),
             RandomNumber(99))
     else
-        local name = player:GetNWString("PlayerName")
+        local name = ply:GetNWString("PlayerName")
         local title = PREFIX_CONVERSIONS[prefix]
         tagLine = title .. " " .. name
     end
 
-    self:Super("On", player, { tagLine = tagLine })
-end
-
-function CIVPRO_TAGLINES:New()
-    error(string.format("The module %s is a leaf class.", self.moduleName))
+    self:Super("On", ply, { tagLine = tagLine })
 end

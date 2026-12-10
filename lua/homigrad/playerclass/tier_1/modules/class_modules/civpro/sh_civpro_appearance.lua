@@ -1,12 +1,15 @@
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 ---@type CLASS_APPEARANCE
-local CLASS_APPEARANCE = hg.module:GetType("class_module"):GetRegistered("class_appearance")
+local CLASS_APPEARANCE = registry:GetPlayerClassModule("class_appearance")
 
 ---@class CIVPRO_APPEARANCE : CLASS_APPEARANCE
-local CIVPRO_APPEARANCE 
-    = CLASS_APPEARANCE:New(
-        "Civil Protection Appearance", 
-        "civpro_appearance", 
-        "This module is used to set the appearance of Civil Protection units.")
+local MODULE = hg.player_class_module:New(
+    "civpro_appearance",
+    "Civil Protection Appearance",
+    "This module is used to set the appearance of Civil Protection units.",
+    CLASS_APPEARANCE
+)
 
 local HELMETS = {
     ["models/dannio/pmcitizen/urbanmetrocop/male_merged.mdl"] = {
@@ -23,7 +26,7 @@ local GOOGLES = {
     ["models/wststr/hlvr/metrocop/metrocop_update_pm.mdl"] = 4
 }
 
-function CIVPRO_APPEARANCE:On(player, data)
+function MODULE:On(player, data)
     self:Super("On", player, data)
 
     local subClass = player.subClass
@@ -39,7 +42,7 @@ function CIVPRO_APPEARANCE:On(player, data)
 end
 
 if SERVER then 
-    function CIVPRO_APPEARANCE:PlayerDeath(player)
+    function MODULE:PlayerDeath(player)
         local chr = hg.GetCurrentCharacter(player)
         local model = chr:GetModel()
         local subModelId = chr:GetBodygroup(GOOGLES[model])
@@ -68,7 +71,3 @@ function CIVPRO_APPEARANCE:Think(player)
     end
 end
 ]]
-
-function CIVPRO_APPEARANCE:New(moduleName, uniqueID, description)
-    Error("The module ", self.moduleName, " is a leaf class.")
-end

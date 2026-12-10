@@ -1,5 +1,7 @@
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 ---@type CLASS_LOADOUTS
-local CLASS_LOADOUTS = hg.module:GetType("class_module"):GetRegistered("class_loadouts")
+local CLASS_LOADOUTS = registry:GetPlayerClassModule("class_loadout")
 local DERMA = hg.derma
 
 -- Layout metrics. These used to be fixed when the file loaded, so a different
@@ -375,7 +377,7 @@ local function DrawClassCBox(parent)
     local classLabel 
         = DERMA.CreateStyledLabel(
             parent, 
-            class.className, 
+            class.name, 
             "HomigradFontMedium", 
             colors)
     classLabel:SetContentAlignment(5)
@@ -394,7 +396,7 @@ local function DrawClassCBox(parent)
 
     subClassCBox:SetEnabled(true)
     for subClass, _ in pairs(subClasses) do 
-        local enabled = CLASS_LOADOUTS:GetEnabledFor(class.uniqueID, subClass)
+        local enabled = CLASS_LOADOUTS:GetEnabledFor(class.id, subClass)
         if not enabled then continue end
 
         subClassCBox:AddChoice(
@@ -434,17 +436,18 @@ local function DrawTaglineCBox(parent)
         elements.tagline = nil
         parent:Clear()
         
-        ---@type CLASS_TAGLINES
-        local tagLines = class:GetModule("class_taglines")
-        if tagLines then 
+        local moduleId = class:HasModule("class_tagline")
+        ---@type CLASS_TAGLINE
+        local module = registry:GetPlayerClassModule(moduleId)
+        if module then 
             local tagLineCBox = DERMA.CreateStyledCBox(
                 parent, 
                 "Select your Tagline", 
                 "HomigradFontMedium", 
                 colors)
             
-            local tags = class:GetSubConfig("tags", subClass)
-            for _, tag in ipairs(tags.tags) do 
+            local tags = module:GetTags(class, subClass)
+            for _, tag in ipairs(tags) do 
                 tagLineCBox:AddChoice(string.NiceName(tag), tag)
             end
 
@@ -602,10 +605,11 @@ local function DrawAppearancePanel(parent)
         local subClass = data
         
         appearancePanel:Clear()
+        local moduleId = class:HasModule("class_appearance")
         ---@type CLASS_APPEARANCE
-        local appearances = class:GetModule("class_appearance")
-        if appearances then
-            appearances = appearances:GetClassAppearances(class, subClass)
+        local module = registry:GetPlayerClassModule(moduleId) 
+        if module then
+            local appearances = module:GetAppearances(class, subClass)
             viewer:SetModel("")
             viewer.playerColor = appearances.color
 
@@ -656,6 +660,7 @@ local function DrawAppearancePanel(parent)
                         model:SetBodygroup(i, value)
                     end
                     if modelData.bodygroups and modelData.bodygroups[i] then
+                        ---@type number
                         local value = modelData.bodygroups[i]
                         slider:SetValue(value)
                         slider:SetEnabled(false)
@@ -679,9 +684,9 @@ local function DrawAppearancePanel(parent)
             end
         end
 
-        local loadout = class:GetModule("class_loadouts")
-        local config = loadout and class:GetSubConfig("loadouts", subClass)
-        if loadout and config.armor then 
+        local moduleId = class:HasModule("class_loadout")
+        local config = class:GetConfig("loadouts", subClass) 
+        if moduleId and config.armor then
             local armor = config.armor
             local options = config.armorOptions
 
@@ -879,8 +884,8 @@ local function DrawWeaponsPanel(parent)
         elements.utility = {}
         weaponsPanel:Clear()
 
-        local loadout = class:GetModule("class_loadouts")
-        local config = loadout and class:GetSubConfig("loadouts", subClass).loadout
+        local moduleId = class:HasModule("class_loadout")
+        local config = moduleId and class:GetConfig("loadouts", subClass).loadout
         if config and config.base then 
             elements.base = config.base
         end
@@ -972,8 +977,8 @@ local function DrawItemsPanel(parent)
 
         itemsPanel:Clear()
 
-        local loadout = class:GetModule("class_loadouts")
-        local config = loadout and class:GetSubConfig("loadouts", subClass).loadout
+        local moduleId = class:HasModule("class_loadout")
+        local config = moduleId and class:GetConfig("loadouts", subClass).loadout
         local items = config and config.items or nil
 
         itemsPanel.AddOption.Label("Items")
@@ -1226,9 +1231,9 @@ local function DrawMenu()
     DERMA.HookPanelMethod(elements.subClass, "OnSelect", function(self, index, value, data)
         if suppressAutoLoad then return end
 
-        local classID = lply:GetPlayerClass().uniqueID
+        local classId = lply:GetPlayerClass().id
         local subClass = data
-        local data = CLASS_LOADOUTS.GetLastPreset(classID, subClass)
+        local data = CLASS_LOADOUTS.GetLastPreset(classId, subClass)
         if not data then return end
 
         suppressAutoLoad = true
@@ -1269,11 +1274,11 @@ local function DrawMenu()
             ShowLoadoutAlert("Loadout data couldn't be parsed.", "Loadout Selection Error")
             return 
         end
-        CLASS_LOADOUTS.SetLastPreset(class.uniqueID, subClass, data)
+        CLASS_LOADOUTS.SetLastPreset(class.id, subClass, data)
 
         netstream.Start(
             "SetLoadout",
-            class.uniqueID,
+            class.id,
             subClass,
             data)
         frame:Close()

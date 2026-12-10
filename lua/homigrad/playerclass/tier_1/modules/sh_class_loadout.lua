@@ -1,6 +1,3 @@
----@type PLAYER_CLASS_REGISTRY
-local registry = hg.registry:GetInstance("player_class")
-
 ---@class CLASS_LOADOUTS : PLAYER_CLASS_MODULE
 ---@field cache table<Player, table>
 local MODULE = hg.player_class_module:New(
@@ -9,32 +6,29 @@ local MODULE = hg.player_class_module:New(
     "A module used to give loadouts to their respective classes."
 )
 
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
+
 MODULE.cache = {}
 
 local respawnOnLoadout = CreateConVar("hg_respawn_on_loadout", 0, {FCVAR_ARCHIVE, FCVAR_REPLICATED}, "This convar disables respawns for classes with the `class_loadouts` module mounted until they set their respawn.", 0, 1)
 
----@param classInstance PLAYER_CLASS
----@deprecated There is no implementation for this method. Needs to be migrated to `Init`.
-function MODULE:Attach(classInstance)
-    local uniqueID = self.id
-    local classId = classInstance.id
-
-    for subClass, _ in pairs(classInstance.subClasses) do 
-        CreateConVar("hg_points_" .. classId .. "_" .. subClass,
+---@param class PLAYER_CLASS
+function MODULE:Init(class)
+    for subClass, _ in pairs(class.subClasses) do 
+        CreateConVar("hg_points_" .. class.id .. "_" .. subClass,
                 20, 
                 {FCVAR_ARCHIVE, FCVAR_REPLICATED, FCVAR_PROTECTED}, 
                 "This convar is used to set the number of acquisition points for a class::subClass pair.", 
                 0)
 
-        CreateConVar("hg_enabled_class_" .. classId .. "_" .. subClass,
+        CreateConVar("hg_enabled_class_" .. class.id .. "_" .. subClass,
                 1, 
                 {FCVAR_ARCHIVE, FCVAR_REPLICATED, FCVAR_PROTECTED}, 
                 "This convar is used to disable a class::subClass pair from being picked in the selector.", 
                 0, 
                 1)
     end
-
-    self:Super("Attach", classInstance, uniqueID)
 end
 
 ---Below are methods that are used to set loadout limits,
@@ -269,7 +263,7 @@ else
     ---@param data { armor: { head?: string, face?: string, torso?: string }, loadout: { primary?, secondary?, utility?, items? }, pointLimit: number }
     ---@return boolean
     local function IsValidLoadout(class, subClass, data)
-        local config = class:GetConfig("loadout", subClass)
+        local config = class:GetConfig("loadouts", subClass)
         
         local pointLimit = data.pointLimit
         if not pointLimit then 

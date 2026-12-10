@@ -1,12 +1,15 @@
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 ---@type CLASS_HUD
-local CLASS_HUD = hg.module:GetType("class_module"):GetRegistered("class_hud")
+local CLASS_HUD = registry:GetPlayerClassModule("class_hud")
 
 ---@class CIVPRO_HUD : CLASS_HUD
-local CIVPRO_HUD 
-    = CLASS_HUD:New(
-        "Civil Protection Hud", 
-        "civpro_hud", 
-        "This module draws the HUD seen by Civil Protection units.")
+local MODULE = hg.player_class_module:New(
+    "civpro_hud",
+    "Civil Protection HUD",
+    "This module draws the HUD seen by Civil Protection units.",
+    CLASS_HUD
+)
 
 if CLIENT then
 
@@ -59,12 +62,15 @@ if CLIENT then
     ---@return string callSign
     ---@return Squad squad
     local function GetClientSquad()
-        local class = LocalPlayer():GetPlayerClass()
-        ---@type COMBINE_SQUADS
-        local squadModule = class:GetModule("class_squads")
-        if not squadModule then return false, nil end
+        local client = LocalPlayer()
+        local class = client:GetPlayerClass()
+        local moduleId = class:HasModule("civpro_squads")
+        if not moduleId then return end
 
-        return squadModule:GetPlayerSquad(LocalPlayer())
+        ---@class COMBINE_SQUADS
+        local module = registry:GetPlayerClassModule(moduleId)
+
+        return module:GetPlayerSquad(client)
     end
 
     local function DrawBGPanel(pos_x,pos_y,alpha)
@@ -79,7 +85,7 @@ if CLIENT then
     end
 
     local cmbMat = Material("sprites/mat_jack_helmoverlay_r")
-    CIVPRO_HUD:AddScreenspaceEffect("CivProHelmet", function()
+    MODULE:AddScreenspaceEffect("CivProHelmet", function()
         surface.SetDrawColor(SCREEN_COL)
         
         surface.SetMaterial(cmbMat)
@@ -92,7 +98,7 @@ if CLIENT then
         )
     end)
     
-    CIVPRO_HUD:AddHUDElement("UnitInfo", function()
+    MODULE:AddHUDElement("UnitInfo", function()
         local client = LocalPlayer()
         local name = client:GetNWString("PlayerName")
         local callSign = "AUTONOMOUS-UNIT"
@@ -293,7 +299,7 @@ if CLIENT then
         end
     end)
 
-    CIVPRO_HUD:AddScreenspaceEffect("CivProNVG_Screenspace", function()
+    MODULE:AddScreenspaceEffect("CivProNVG_Screenspace", function()
         if blend <= 0.001 then return end
 
         local target = GRADE_DEFAULT
@@ -312,7 +318,7 @@ if CLIENT then
         surface.PlaySound(state and "items/nvg_on.wav" or "items/nvg_off.wav")
     end
 
-    function CIVPRO_HUD:Think()
+    function MODULE:Think()
         local client = LocalPlayer()
         if not IsValid(client) then return end
 
@@ -334,8 +340,4 @@ if CLIENT then
         wasDown = down
     end
 
-end
-
-function CIVPRO_HUD:New(moduleName, uniqueID, description)
-    error(string.format("The module %s is a leaf class.", self.moduleName))
 end

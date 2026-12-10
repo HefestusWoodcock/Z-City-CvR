@@ -1,12 +1,15 @@
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 ---@type CLASS_HUD
-local CLASS_HUD = hg.module:GetType("class_module"):GetRegistered("class_hud")
+local CLASS_HUD = registry:GetPlayerClassModule("class_hud")
 
 ---@class COMBINE_HUD : CLASS_HUD
-local COMBINE_HUD 
-    = CLASS_HUD:New(
-        "Combine Hud", 
-        "combine_hud", 
-        "This module draws the HUD seen by Combine and Civil Protection units.")
+local MODULE = hg.player_class_module:New(
+    "combine_hud",
+    "Combine Hud",
+    "This module draws the HUD seen by Combine units.",
+    CLASS_HUD
+)
 
 if CLIENT then
 
@@ -101,11 +104,15 @@ if CLIENT then
     ---@return string callSign
     ---@return Squad squad
     local function GetClientSquad()
-        local class = LocalPlayer():GetPlayerClass()
-        ---@type COMBINE_SQUADS
-        local COMBINE_SQUADS = class:GetModule("class_squads")
+        local client = LocalPlayer()
+        local class = client:GetPlayerClass()
+        local moduleId = class:HasModule("combine_squads")
+        if not moduleId then return end
 
-        return COMBINE_SQUADS:GetPlayerSquad(LocalPlayer())
+        ---@class COMBINE_SQUADS
+        local module = registry:GetPlayerClassModule(moduleId)
+
+        return module:GetPlayerSquad(client)
     end
     
 
@@ -134,7 +141,7 @@ if CLIENT then
     end
 
     local cmbMat = Material("sprites/mat_jack_helmoverlay_r")
-    COMBINE_HUD:AddScreenspaceEffect("CombineHelmet", function()
+    MODULE:AddScreenspaceEffect("CombineHelmet", function()
         surface.SetDrawColor(GetSubclassColor(SCREEN_COL_ALT, SCREEN_COL))
         
         surface.SetMaterial(cmbMat)
@@ -165,7 +172,7 @@ if CLIENT then
     local lastHaloUpdate = 0
     local memberHalos = {}
     ---Adds a halo to squad members that are not visible
-    COMBINE_HUD:AddHalo("SquadMemberHalo", function()
+    MODULE:AddHalo("SquadMemberHalo", function()
         local client = LocalPlayer()
         local squad = select(2, GetClientSquad())
         if not squad then return end
@@ -224,7 +231,7 @@ if CLIENT then
     local BASE_SCALE   = 0.0004
     local MIN_SCALE    = 0.04
     local MAX_SCALE    = 0.3
-    COMBINE_HUD:AddTransluscentRenderables("SquadMateTag", function(bDepth, bSkybox, b3DSkybox)
+    MODULE:AddTransluscentRenderables("SquadMateTag", function(bDepth, bSkybox, b3DSkybox)
         if bSkybox then return end
 
         local client = LocalPlayer()
@@ -269,7 +276,7 @@ if CLIENT then
         end
     end)
     
-    COMBINE_HUD:AddHUDElement("UnitInfo", function()
+    MODULE:AddHUDElement("UnitInfo", function()
         local client = LocalPlayer()
         local name = client:GetNWString("PlayerName")
         local callSign = GetClientSquad() or "AUTONOMOUS-UNIT"
@@ -391,7 +398,7 @@ if CLIENT then
         end
     end
     
-    COMBINE_HUD:AddHUDElement("SquadInfo", function()
+    MODULE:AddHUDElement("SquadInfo", function()
         local client = LocalPlayer()
         local squad = select(2, GetClientSquad())
         if not squad or not squad.members then return end
@@ -407,13 +414,13 @@ if CLIENT then
         DrawSquadHUD(client, others, squad.leader)
     end)
 
-    COMBINE_HUD:AddHUDElement("HPDisplay", function()
+    MODULE:AddHUDElement("HPDisplay", function()
         local client = LocalPlayer()
         local pos, size = DrawBGPanel(0.065,0.98)
         surface.SetFont("CMBFontDefault")
         local bloodcount = tostring(GetBloodPercent(client))
         local _, txt_size_y = surface.GetTextSize(bloodcount)
-        hp_txt = math.min(hp_txt + 1, bloodcount)
+        hp_txt = math.min(hp_txt + 1, tonumber(bloodcount))
 
         local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
         draw.DrawText("000","CMBFontDefaultBG",
@@ -426,7 +433,7 @@ if CLIENT then
         local TEXT_GLOW_COL 
             = GetSubclassColor(TEXT_GLOW_COL_ALT, TEXT_GLOW_COL)
         TEXT_GLOW_COL.a 
-            = math.Round(Lerp(COMBINE_HUD.frt, TEXT_GLOW_COL.a, (old_hp_txt ~= hp_txt and 255) or 0))
+            = math.Round(Lerp(self.frt, TEXT_GLOW_COL.a, (old_hp_txt ~= hp_txt and 255) or 0))
         DrawGlowingText(hp_txt,
                         "CMBFontDefault",
                         pos[1] + size[1] * 0.08,
@@ -451,7 +458,7 @@ if CLIENT then
         )
     end)
 
-    COMBINE_HUD:AddHUDElement("PulseDisplay", function()
+    MODULE:AddHUDElement("PulseDisplay", function()
         local client = LocalPlayer()
         local pos, size = DrawBGPanel(0.035,0.925)
         surface.SetFont("CMBFontSmall")
@@ -487,7 +494,7 @@ if CLIENT then
         )
     end)
 
-    COMBINE_HUD:AddHUDElement("StaminaDisplay", function()
+    MODULE:AddHUDElement("StaminaDisplay", function()
         local client = LocalPlayer()
         local pos, size = DrawBGPanel(0.035,0.895)
         surface.SetFont("CMBFontSmall")
@@ -524,7 +531,7 @@ if CLIENT then
         )
     end)
 
-    COMBINE_HUD:AddHUDElement("SilentMode", function()
+    MODULE:AddHUDElement("SilentMode", function()
         local client = LocalPlayer()
         local pos, size = DrawBGPanel(0.5,0.99)
         surface.SetFont("CMBFontSmall") 
@@ -549,12 +556,12 @@ if CLIENT then
         )
     end)
 
-    COMBINE_HUD:AddHUDElement("AmmoDisplay", function()
+    MODULE:AddHUDElement("AmmoDisplay", function()
         local client = LocalPlayer()
         local wep = client:GetActiveWeapon()
 
         if IsValid(wep) and wep.Clip1 then
-            ammolerp = Lerp(COMBINE_HUD.frt,ammolerp,(wep:Clip1() < 0) and 0 or 1)
+            ammolerp = Lerp(self.frt,ammolerp,(wep:Clip1() < 0) and 0 or 1)
             local pos, size = DrawBGPanel(0.93,0.98)
             surface.SetFont("CMBFontDefault")
             local _,txt_size_y = surface.GetTextSize(client:Armor())
@@ -573,7 +580,7 @@ if CLIENT then
             local TEXT_GLOW_COL 
                 = GetSubclassColor(TEXT_GLOW_COL_ALT, TEXT_GLOW_COL)
             TEXT_GLOW_COL.a 
-                = math.Round(Lerp(COMBINE_HUD.frt, TEXT_GLOW_COL.a, (old_ammo_txt ~= ammo_txt and 255) or 0))
+                = math.Round(Lerp(self.frt, TEXT_GLOW_COL.a, (old_ammo_txt ~= ammo_txt and 255) or 0))
             DrawGlowingText(ammo_txt,
                             "CMBFontDefault",
                             pos[1] + size[1] * 0.08,
@@ -600,7 +607,7 @@ if CLIENT then
     end)
 
     local directive = "NONE"
-    COMBINE_HUD:AddHUDElement("DirectiveDisplay", function()
+    MODULE:AddHUDElement("DirectiveDisplay", function()
         if directive == "NONE" then return end
         local pos, size = DrawBGPanel(0.5,0.1)
         surface.SetFont("CMBFontSmall") 
@@ -624,11 +631,13 @@ if CLIENT then
         )
     end)
 
+    --[[
     net.Receive("OverwatchDirective_combine", function(len)
         local msg = net.ReadString()
 
         directive = msg
     end)
+    ]]
 
     local TOGGLE_KEY = KEY_N
     local COOLDOWN = 0.3
@@ -720,7 +729,7 @@ if CLIENT then
         end
     end)
 
-    COMBINE_HUD:AddScreenspaceEffect("CombineNVG_Screenspace", function()
+    MODULE:AddScreenspaceEffect("CombineNVG_Screenspace", function()
         if blend <= 0.001 then return end
 
         local target = GetSubclassColor(GRADE_ALT, GRADE_DEFAULT)
@@ -739,7 +748,7 @@ if CLIENT then
         surface.PlaySound(state and "items/nvg_on.wav" or "items/nvg_off.wav")
     end
 
-    function COMBINE_HUD:Think()
+    function MODULE:Think()
         local client = LocalPlayer()
         if not IsValid(client) then return end
 
@@ -764,8 +773,4 @@ if CLIENT then
 else 
     util.AddNetworkString("OverwatchBroadcast_combine")
     util.AddNetworkString("OverwatchDirective_combine")
-end
-
-function COMBINE_HUD:New(moduleName, uniqueID, description)
-    error(string.format("The module %s is a leaf class.", self.moduleName))
 end

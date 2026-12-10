@@ -1,14 +1,15 @@
----@type PLAYER_CLASS
-local PLAYER_CLASS = hg.player_class
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 ---@type CLASS_HUD
-local CLASS_HUD = hg.module:GetType("class_module"):GetRegistered("class_hud")
+local CLASS_HUD = registry:GetPlayerClassModule("class_hud")
 
 ---@class OVERWATCH_HUD : CLASS_HUD
-local OVERWATCH_HUD 
-    = CLASS_HUD:New(
-        "Overwatch HUD", 
-        "overwatch_hud", 
-        "This module draws the HUD seen by Combine and Civil Protection units.")
+local MODULE = hg.player_class_module:New(
+    "overwatch_hud", 
+    "Overwatch HUD", 
+    "This module draws the HUD seen by Overwatch.", 
+    CLASS_HUD
+)
 
 if CLIENT then
 
@@ -99,10 +100,12 @@ if CLIENT then
 
     local function GetPlayerSquad(player) 
         local class = player:GetPlayerClass()
+        local moduleId = class:HasModule("combine_squad")
+        if moduleId ~= "combine_squad" then return nil end
         ---@type COMBINE_SQUADS
-        local COMBINE_SQUADS = class:GetModule("class_squads")
+        local module = registry:GetPlayerClassModule(moduleId)
 
-        return COMBINE_SQUADS:GetPlayerSquad(player)
+        return module:GetPlayerSquad(player)
     end
 
     local function GetBloodPercent(ply)
@@ -118,7 +121,7 @@ if CLIENT then
     end
 
     local cmbMat = Material("sprites/mat_jack_helmoverlay_r")
-    OVERWATCH_HUD:AddScreenspaceEffect("OverwatchScreen", function()
+    MODULE:AddScreenspaceEffect("OverwatchScreen", function()
         surface.SetDrawColor(SCREEN_COL)
         
         surface.SetMaterial(cmbMat)
@@ -131,12 +134,12 @@ if CLIENT then
         )
     end)
 
-    OVERWATCH_HUD:AddHalo("ActiveUnitHalo", function()
+    MODULE:AddHalo("ActiveUnitHalo", function()
         for _, ply in ipairs(player.GetAll()) do 
             if not ply:Alive() then continue end
             
             local class = ply:GetPlayerClass()
-            if COMBINE_CLASSES[class.uniqueID] then 
+            if COMBINE_CLASSES[class.id] then 
                 local chr = hg.GetCurrentCharacter(ply)
 
                 local squad = select(2, GetPlayerSquad(ply))
@@ -154,7 +157,7 @@ if CLIENT then
         end
     end)
     
-    OVERWATCH_HUD:AddHUDElement("OverwatchDesignation", function()
+    MODULE:AddHUDElement("OverwatchDesignation", function()
         local pos, size = DrawBGPanel(0.5, 0.9)
         surface.SetFont("CMBFontDefault")
 
@@ -183,7 +186,7 @@ if CLIENT then
     local BASE_SCALE   = 0.0004
     local MIN_SCALE    = 0.05
     local MAX_SCALE    = 0.5
-    OVERWATCH_HUD:AddTransluscentRenderables("UnitTag", function(bDepth, bSkybox, b3DSkybox)
+    MODULE:AddTransluscentRenderables("UnitTag", function(bDepth, bSkybox, b3DSkybox)
         if bSkybox then return end
 
         local client = LocalPlayer()
@@ -238,7 +241,7 @@ if CLIENT then
     end
 
     local nextDbg = 0
-    OVERWATCH_HUD:AddTransluscentRenderables("UnitInfo", function(bDepth, bSkybox, b3DSkybox)
+    MODULE:AddTransluscentRenderables("UnitInfo", function(bDepth, bSkybox, b3DSkybox)
         if bSkybox then return end
 
         local client = LocalPlayer()
@@ -250,9 +253,7 @@ if CLIENT then
 
         for _, ply in ipairs(player.GetAll()) do
             local class = ply:GetPlayerClass()
-            ---@type CLASS_SQUADS
-            local squadModule = class:GetModule("class_squads")
-            if ply == client or not COMBINE_CLASSES[class.uniqueID] then continue end
+            if ply == client or not COMBINE_CLASSES[class.id] then continue end
 
             local chr = hg.GetCurrentCharacter(ply)
             local pos = Anchor(chr)
@@ -260,7 +261,7 @@ if CLIENT then
             if dist > SHOW_DIST then continue end
 
             local name = ply:GetNWString("PlayerName", "OVERWATCH-UNIT")
-            local callSign = select(1, squadModule:GetPlayerSquad(ply)) or "AUTONOMOUS-UNIT"
+            local callSign = select(1, GetPlayerSquad(ply)) or "AUTONOMOUS-UNIT"
             local blood = GetBloodPercent(ply)
             local pulse = GetPulse(ply)
             local organism = ply:Alive() and string.format("%s  |  %s BPM", blood .. "%", pulse) or "UNIT-DESERVICED"
@@ -382,7 +383,7 @@ if CLIENT then
         end
     end)
 
-    OVERWATCH_HUD:AddScreenspaceEffect("OverwatchNVG_Screenspace", function()
+    MODULE:AddScreenspaceEffect("OverwatchNVG_Screenspace", function()
         if blend <= 0.001 then return end
 
         local target = GetSubclassColor(GRADE_ALT, GRADE_DEFAULT)
@@ -401,7 +402,7 @@ if CLIENT then
         surface.PlaySound(state and "items/nvg_on.wav" or "items/nvg_off.wav")
     end
 
-    function OVERWATCH_HUD:Think()
+    function MODULE:Think()
         local client = LocalPlayer()
         if not IsValid(client) then return end
 
@@ -423,10 +424,4 @@ if CLIENT then
         wasDown = down
     end
 
-else 
-
-end
-
-function OVERWATCH_HUD:New(moduleName, uniqueID, description)
-    error(string.format("The module %s is a leaf class.", self.moduleName))
 end

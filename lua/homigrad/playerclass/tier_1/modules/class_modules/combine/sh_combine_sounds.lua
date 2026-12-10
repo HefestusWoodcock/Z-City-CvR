@@ -1,35 +1,38 @@
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 ---@type CLASS_SOUNDS
-local CLASS_SOUNDS = hg.module:GetType("class_module"):GetRegistered("class_sounds")
+local CLASS_SOUNDS = registry:GetPlayerClassModule("class_sounds")
 
 ---@class COMBINE_SOUNDS : CLASS_SOUNDS
-local COMBINE_SOUNDS 
-    = CLASS_SOUNDS:New(
-        "Combine Sounds", 
-        "combine_sounds", 
-        "This module is used to generate sounds and phrases for Combine and Civil Protection units.")
+local MODULE = hg.player_class_module:New(
+    "combine_sounds",
+    "Combine Sounds",
+    "This module is used to generate sounds and phrases for Combine and Civil Protection units.",
+    CLASS_SOUNDS
+)
 
-function COMBINE_SOUNDS:Init()
+function MODULE:Init()
 
     if SERVER then 
 
-        self:AddSoundHookToClass(self.HOOK_TYPE.FOOTSTEPS, function(player)
-            local chr = hg.GetCurrentCharacter(player)
-            if not self:ValidatePlayer(player) then return end
+        self:AddSoundHookToClass(self.HOOK_TYPE.FOOTSTEPS, function(ply)
+            local chr = hg.GetCurrentCharacter(ply)
+            if not self:ValidatePlayer(ply) then return end
 
-            if player:Alive() then
-                local sounds = self:GetSounds(player, "footsteps")
+            if ply:Alive() then
+                local sounds = self:GetSounds(ply, "footsteps")
                 if not sounds then return end
 
-                player.CombineLerpedFootstep 
+                ply.CombineLerpedFootstep 
                     = LerpFT(0.5,
-                        player.CombineLerpedFootStep or 60, 
-                        (not player:IsSprinting() and (player:KeyDown(IN_DUCK) or player:KeyDown(IN_WALK))) and 20 or 60)
-                if IsValid(player.FakeRagdoll) and player:GetNetVar("lastFake") == 0 then return end
+                        ply.CombineLerpedFootStep or 60, 
+                        (not ply:IsSprinting() and (ply:KeyDown(IN_DUCK) or ply:KeyDown(IN_WALK))) and 20 or 60)
+                if IsValid(ply.FakeRagdoll) and ply:GetNetVar("lastFake") == 0 then return end
 
                 ---@diagnostic disable-next-line:undefined-field
                 chr:EmitSound(
                     sounds[math.random(#sounds)], 
-                    player.CombineLerpedFootstep)
+                    ply.CombineLerpedFootstep)
             end
         end)
 
