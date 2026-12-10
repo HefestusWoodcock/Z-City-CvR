@@ -28,6 +28,10 @@ function PLAYER_CLASS:HasModule(moduleId)
 
     for i, moduleId in ipairs(self.modules) do 
         local module = registry:GetPlayerClassModule(moduleId)
+        if not module then 
+            ErrorNoHaltWithStack("Attached module `", moduleId, "` not found.")
+            continue
+        end
 
         local isSame = module.id == baseModule.id
         if isSame then return module.id, i end
