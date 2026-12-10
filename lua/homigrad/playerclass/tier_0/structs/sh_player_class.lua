@@ -69,14 +69,17 @@ end
 ---@param methodName string
 ---@param ... any
 local function RunModuleMethod(modules, methodName, ...)
-    for _, moduleId in pairs(modules) do 
+    --- Have to do this for nested functions that use varargs (pcall for example).
+    local params = table.Pack(...) 
+
+    for _, moduleId in ipairs(modules) do 
         local module = registry:GetPlayerClassModule(moduleId)
         if not module then continue end
 
         local func = module[methodName]
         if not func or type(func) ~= "function" then continue end
 
-        local ok, err = pcall(module[methodName], unpack(...))
+        local ok, err = pcall(func, module, unpack(params))
         if not ok then ErrorNoHaltWithStack(err) end
     end
 end
