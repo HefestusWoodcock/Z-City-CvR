@@ -1,17 +1,18 @@
 ---@class CLASS_APPEARANCE : PLAYER_CLASS_MODULE
 local MODULE = hg.player_class_module:New(
-    "Class Appearance", 
     "class_appearance", 
+    "Class Appearance", 
     "A module used to set custom player appearances, on class assign."
 )
 
----@alias ModelPath string
 ---@alias BodygroupConfig number|false
 ---@alias MaterialPath string
 ---@alias MatsConfig table<MaterialPath, MaterialPath>
-
----@alias ModelConfig { model: { name: string, skin?: number, bodygroups?: BodygroupConfig[], mats?: MatsConfig } }
----@alias Appearances { models: table<ModelPath, ModelConfig>, color: { r: number, g: number, b: number } }
+---@alias ModelConfig { name: string, skin?: number, bodygroups?: BodygroupConfig[], mats?: MatsConfig }
+---@alias ModelPath string
+---@alias ModelTable table<ModelPath, ModelConfig>
+---@alias ColorConfig { r: number, g: number, b: number }
+---@alias Appearances { models: ModelTable, color: ColorConfig }
 ---@alias Appearance { model: ModelPath, skin?: number, bodygroups?: BodygroupConfig[], mats?: MatsConfig, color: Color }
 
 ---Calls and returns all loaded `appearances` data from the provided class.
@@ -20,7 +21,7 @@ local MODULE = hg.player_class_module:New(
 ---@param subClass string
 ---@return Appearances appearances
 function MODULE:GetAppearances(class, subClass)
-    local appearances = class:GetConfig("appearance", subClass)
+    local appearances = class:GetConfig("appearances", subClass)
 
     return appearances
 end

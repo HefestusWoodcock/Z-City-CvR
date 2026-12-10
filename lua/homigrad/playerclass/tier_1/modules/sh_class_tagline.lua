@@ -2,7 +2,8 @@
 local MODULE = hg.player_class_module:New(
     "class_tagline", 
     "Class Tagline",
-    "A module used to generate custom tagline and assign it to a player, on class assign.")
+    "A module used to generate custom tagline and assign it to a player, on class assign."
+)
 
 ---Calls and returns all loaded `tags` data from the provided class.
 ---@see PLAYER_CLASS:GetConfig Calls the config category from the class.

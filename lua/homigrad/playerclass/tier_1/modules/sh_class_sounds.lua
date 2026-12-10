@@ -6,7 +6,7 @@ local MODULE = hg.player_class_module:New(
     "class_sounds", 
     "Class Sounds", 
     "A module used to set-up custom phrases and sound-effects for specific classes."
-    )
+)
 
 MODULE.sounds = {}
 MODULE.phrases = {}
