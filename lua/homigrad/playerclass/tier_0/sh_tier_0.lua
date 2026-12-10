@@ -21,7 +21,7 @@ end
 ---@param methodName string Identifier of the method stored on the class instance.
 ---@param ...? any Any additional arguments to be supplied.
 ---@return fun(class: T, self: Player, ...: any?) func
-function PlayerMeta:PlayerClassEvent(methodName, ...) --haha
+function PlayerMeta:PlayerClassEvent(methodName, ...)
 	--if name == "Think" then return end
 	local class = self:GetPlayerClass()
 	local func = class and class[methodName]
