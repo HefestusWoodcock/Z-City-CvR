@@ -221,7 +221,7 @@ function PLAYER_CLASS:Off(ply)
         self:ResetDisposition(ply, dispositions)
     end
 
-    RunModuleMethod(self.modules, "On", ply)
+    RunModuleMethod(self.modules, "Off", ply)
 
     registry:RemoveAssignee(self.id, ply)
 end
