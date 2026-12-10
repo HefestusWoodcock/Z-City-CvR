@@ -116,8 +116,10 @@ function MODULE:New(id, name, description, base)
         Error("Cannot instantiate new module object from a module instance.")
     end
 
-    if base then 
-        new = setmetatable(new, { __index = base })
+    if base then
+        -- Have to do this so it doesn't mess with the CLASS_BASE meta-chain methods.
+        base.__index = base
+        new = setmetatable(new, base)
     end
 
     registry:AddPlayerClassModule(new)
