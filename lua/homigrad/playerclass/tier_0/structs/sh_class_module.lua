@@ -42,16 +42,14 @@ function MODULE:Init(class)
 end
 
 ---Checks if a player's class has the module attached.
----@param player Player
----@return true | false
-function MODULE:ValidatePlayer(player)
-    if not IsValid(player) then return end
+---@param ply Player
+---@return true | false # Returns true if player passes validation.
+function MODULE:ValidatePlayer(ply)
+    if not IsValid(ply) then return end
 
-    local class = player:GetPlayerClass()
+    local class = ply:GetPlayerClass()
     local moduleId = class:HasModule(self.id)
-    if not moduleId == self.id then
-        return false
-    end
+    if not moduleId or moduleId ~= self.id then return false end
 
     return true
 end
