@@ -59,7 +59,8 @@ function CLASS_BASE:Super(methodName, ...)
         end
     end
 
-    Error("Super method `", methodName, "` could not be found.")
+    local message = string.format("Super method `%s` could not be found.", methodName)
+    error(message)
 end
 
 ---Debugging methods.
