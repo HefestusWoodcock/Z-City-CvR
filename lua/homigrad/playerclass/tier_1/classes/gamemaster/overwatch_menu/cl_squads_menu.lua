@@ -1,5 +1,7 @@
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 ---@type PLAYER_CLASS
-local OVERWATCH = hg.player_class:GetClass("overwatch")
+local OVERWATCH = registry:GetPlayerClass("overwatch")
 local DERMA = hg.derma
 
 local SquadSelector = {}
