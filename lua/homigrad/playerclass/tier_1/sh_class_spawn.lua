@@ -1,3 +1,6 @@
+---Disable diagnostics as this module will be turned into a Z-Box plugin.
+---@diagnostic disable
+
 ---@type PLAYER_CLASS
 local PLAYER_CLASS = hg.player_class
 ---@type CLASS_MODULE

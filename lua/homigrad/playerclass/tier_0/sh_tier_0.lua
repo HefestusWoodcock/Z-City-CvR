@@ -1,22 +1,27 @@
-local PLAYER_CLASS = hg.player_class
 local PlayerMeta = FindMetaTable("Player")
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 
 ---Returns the player class instance assigned to a player.
----@return PLAYER_CLASS
+---@generic T : PLAYER_CLASS
+---@return T
 function PlayerMeta:GetPlayerClass()
-	local classID = self.PlayerClassName
-	if not classID then 
-		return PLAYER_CLASS:GetClass("default")
+	local classId = self.PlayerClassName or "default"
+
+	local class = registry:GetPlayerClass(classId)
+	if not class then 
+		Error(self:Nick(), " has been assigned a non-existing class with ID: ", classId) 
 	end
 
-	return PLAYER_CLASS:GetClass(classID)
+	return class
 end
 
 ---Runs a method of the player class instance that is assigned to a player.
+---@generic T : PLAYER_CLASS
 ---@param methodName string Identifier of the method stored on the class instance.
 ---@param ...? any Any additional arguments to be supplied.
----@return function func
-function PlayerMeta:PlayerClassEvent(methodName, ...) --haha
+---@return fun(class: T, self: Player, ...: any?) func
+function PlayerMeta:PlayerClassEvent(methodName, ...)
 	--if name == "Think" then return end
 	local class = self:GetPlayerClass()
 	local func = class and class[methodName]
@@ -39,35 +44,36 @@ function player.Event(ply, name, ...)
 	ply:PlayerClassEvent("Event", name, ...)
 end
 
-if SERVER then return end
-net.Receive("SetupClass", function()
-	local ply = net.ReadPlayer()
-	if not IsValid(ply) then
-		return
-	end
-	local classID = net.ReadString()
-	local class = PLAYER_CLASS:GetClass(classID)
-	if not class then return end
-
-	local subClass = net.ReadString()
-	local data = net.ReadTable()
-	
-	ply.subClass = subClass
-	if LocalPlayer() ~= ply then
-		ply.PlayerClassName = classID
-		return
-	end
-
-	ply:PlayerClassEvent("Off")
-	ply.PlayerClassName = classID
-	ply:PlayerClassEvent("On", data)
+hook.Add("Player Think", "ClassPlyThink", function(ply, time, dtime)
+	ply:PlayerClassEvent("Think", time, dtime)
 end)
 
----@deprecated Doesn't seem to do anything aside from being related to another thing called PluvTown.
-hook.Add("PostDrawAppearance", "PlayerClass", function(ent, ply) end)
+if CLIENT then 
 
-if CLIENT then
-	hook.Add("Player Think", "ClassPlyThink", function(ply, time, dtime)
-		ply:PlayerClassEvent("Think", time, dtime)
+	net.Receive("SetupClass", function()
+		local ply = net.ReadPlayer()
+		if not IsValid(ply) then return end
+
+		local classId = net.ReadString()
+		local class = registry:GetPlayerClass(classId)
+		if not class then return end
+
+		local subClass = net.ReadString()
+		local data = net.ReadTable()
+		
+		if LocalPlayer() ~= ply then
+			ply.PlayerClassName = classId
+			ply.subClass = subClass
+			return
+		end
+
+		ply:PlayerClassEvent("Off")
+		ply.PlayerClassName = classId
+		ply.subClass = subClass
+		ply:PlayerClassEvent("On", data)
 	end)
+
+	---@deprecated Doesn't seem to do anything aside from being related to another thing called PluvTown.
+	hook.Add("PostDrawAppearance", "PlayerClass", function(ent, ply) end)
+
 end

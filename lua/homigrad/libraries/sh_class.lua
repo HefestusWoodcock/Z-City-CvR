@@ -1,8 +1,8 @@
 ---@class CLASS_BASE
----@field name string Name of the class. Shared by all instances initialised under said class.
+---@field type string The type of the created class.
 local CLASS_BASE = {}
 CLASS_BASE.__index = CLASS_BASE
-CLASS_BASE.name = "class"
+CLASS_BASE.type = "class"
 
 ---Checks if `other` is a member of self's ancestry chain.
 ---@param other CLASS_BASE An instance or a class to compare to.
@@ -59,7 +59,8 @@ function CLASS_BASE:Super(methodName, ...)
         end
     end
 
-    error(string.format("Super method %s could not be found.", methodName))
+    local message = string.format("Super method `%s` could not be found.", methodName)
+    error(message)
 end
 
 ---Debugging methods.
@@ -79,31 +80,38 @@ end
 ---Returns a string which includes the object name.
 ---@return string str A string representation of the table.
 function CLASS_BASE:__tostring()
-    return "Object of type " .. self.name
+    return "Object of type " .. self.type
 end
 
+---@private
 ---Create a new class type using `parent` as inheritance, if provided.
----@generic T : self
----@param name string Replaces the name field for the new class type.
----@param parent CLASS_BASE A parent class to inherit from.
----@return T new The newly created class type.
----@usage local NEW_CLASS = hg.class:CreateClass("Name", parent)
----@usage local NEW_CLASS = hg.class:CreateCLass("Name")
-function CLASS_BASE:CreateClass(name, parent)
+---@generic T : CLASS_BASE
+---@generic U : T
+---@overload fun(type: string): T
+---@overload fun(type: string, parent: T): U
+---@param type string Replaces the name field for the new class type.
+---@param parent T A parent class to inherit from.
+---@return U new The newly created class type.
+function CLASS_BASE:CreateClass(type, parent)
     parent = parent or hg.class
 
     local new = setmetatable({}, parent)
     new.__index = new
-    new.name = name
+    new.type = type
 
     return new
 end
 
+---@protected
 ---Instantiate a new object by applying the class' meta on a new table.
----@return CLASS_BASE new The newly instantiated object.
----@usage local NEW_CLASS = hg.class:New("New_Class")
+---@generic T : CLASS_BASE
+---@return T new The newly instantiated object.
 function CLASS_BASE:New()
     local new = setmetatable({}, self)
+
+    new.CreateClass = function()
+        Error("Cannot create new classes from an instantiated object.")
+    end
 
     return new
 end

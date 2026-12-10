@@ -317,6 +317,8 @@ function Hook.Think()
     end
 end
 
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
 local DISABLED_CLASSES = {
     gamemaster = true,
     overwatch = true,
@@ -327,7 +329,7 @@ local DISABLED_CLASSES = {
 ---Creates two new CVarChangeCallback functions for `enabled` and `base_amount` to update the
 ---score board UI.
 function Hook.ZBoxStart()
-    local classes = hg.player_class:GetAll()
+    local classes = registry:GetAllPlayerClasses()
 
     local baseAmount = ConVars.base_amount:GetInt()
     for classId, _ in pairs(classes) do 
