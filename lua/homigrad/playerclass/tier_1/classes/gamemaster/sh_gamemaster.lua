@@ -1,17 +1,9 @@
----@type PLAYER_CLASS
-local PLAYER_CLASS = hg.player_class
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-
 ---@class GAMEMASTER : PLAYER_CLASS
-local GAMEMASTER = PLAYER_CLASS:New(
-    "Gamemaster",
+local GAMEMASTER = hg.player_class:New(
     "gamemaster",
-    "The lordship of the game.")
-
-GAMEMASTER.subClasses = {
-    default = true
-}
+    "Gamemaster",
+    "The lordship over the game."
+)
 
 GAMEMASTER.CanUseDefaultPhrase = false
 GAMEMASTER.CanEmitRNDSound = false
@@ -71,9 +63,4 @@ function GAMEMASTER:Off(player)
         player:StripWeapon("weapon_physgun")
         player:StripWeapon("gmod_tool")
     end
-end
-
----@warning This is a leaf class, and as such, no new object can be instantiated.
-GAMEMASTER.new = function()
-    error(string.format("The class object %s is a leaf class.", self.className))
 end

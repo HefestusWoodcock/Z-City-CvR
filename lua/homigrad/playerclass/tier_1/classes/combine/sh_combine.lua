@@ -1,14 +1,9 @@
----@type PLAYER_CLASS
-local PLAYER_CLASS = hg.player_class
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-
 ---@class COMBINE : PLAYER_CLASS
----@field configs {appearances: table, dispositions: table, loadouts: table, sounds: table, tags: table}
-local COMBINE = PLAYER_CLASS:New(
-    "Overwatch Transhuman Arm",
+local COMBINE = hg.player_class:New(
     "combine",
-    "")
+    "Overwatch Transhuman Arm",
+    "The military arm of the Combine."
+)
 
 COMBINE.subClasses = {
     default = true,
@@ -20,38 +15,17 @@ COMBINE.subClasses = {
     wallhammer = true,
     suppressor = true
 }
-COMBINE.moduleLoadOrder = {
-    "class_sounds",
-    "class_squads",
-    "class_loadouts",
+COMBINE.modules = {
+    "combine_sounds",
+    "class_loadout",
     "class_appearance",
-    "class_taglines",
-    "class_hud",
-    "class_spawn"
+    "combine_tagline",
+    "combine_hud"
 }
-
-CLASS_MODULE:GetRegistered("class_squads")
-            :GetRegistered("combine_squads")
-            :Attach(COMBINE)
-CLASS_MODULE:GetRegistered("class_appearance")
-            :Attach(COMBINE)
-CLASS_MODULE:GetRegistered("class_loadouts")
-            :Attach(COMBINE)
-CLASS_MODULE:GetRegistered("class_taglines")
-            :GetRegistered("combine_taglines")
-            :Attach(COMBINE)
-CLASS_MODULE:GetRegistered("class_sounds")
-            :GetRegistered("combine_sounds")
-            :Attach(COMBINE)
-CLASS_MODULE:GetRegistered("class_hud")
-            :GetRegistered("combine_hud")
-            :Attach(COMBINE)
-CLASS_MODULE:GetRegistered("class_spawn")
-            :Attach(COMBINE)
 
 COMBINE.NoFreeze = true
 COMBINE.CanEmitRNDSound = false
-COMBINE.CanUseDefaultPhrase = true
+COMBINE.CanUseDefaultPhrase = false
 
 if CLIENT then
 
@@ -79,7 +53,7 @@ else
         end
 
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= COMBINE.uniqueID then return false end
+        if sClassID ~= COMBINE.id then return false end
 
         local lClassID = listener.PlayerClassName or "default"
         if not ALLOWED_CLASSES[lClassID] then return false end
@@ -113,7 +87,7 @@ else
     ---Listener: Player
     hook.Add("CanListenOverride", "TAC-Radio OTA", function(speaker, listener, isChat, teamOnly, text)
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= COMBINE.uniqueID then return end
+        if sClassID ~= COMBINE.id then return end
 
         if CanListen(speaker, listener, isChat) then
             if isChat then
@@ -150,7 +124,7 @@ else
     hook.Add("ModulateSpeakerVoice", "OTA Vocoder", function(listener, speaker)
         if speaker == listener then return end
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= COMBINE.uniqueID then return end
+        if sClassID ~= COMBINE.id then return end
         local lClassID = listener.PlayerClassName or "default"
 
         if ALLOWED_CLASSES[lClassID] == nil then
@@ -206,27 +180,27 @@ local function SetTranshumanOrganism(org)
     org.adrenalineStorage = 8
 end
 
-function COMBINE:On(player, data) 
+function COMBINE:On(ply, data) 
     if SERVER then
-        if player.organism then 
-            SetTranshumanOrganism(player.organism)
+        if ply.organism then 
+            SetTranshumanOrganism(ply.organism)
         end
 
-        eightbit.EnableEffect(player:UserID(), 42263)
+        eightbit.EnableEffect(ply:UserID(), 42263)
     end
 
-    self:Super("On", player, data)
+    self:Super("On", ply, data)
 end
 
-function COMBINE:Off(player)
+function COMBINE:Off(ply)
     if SERVER then 
-        player.organism.CantCheckPulse = nil
-        hg.organism.Clear(player.organism)
+        ply.organism.CantCheckPulse = nil
+        hg.organism.Clear(ply.organism)
 
-        eightbit.ClearPlayer(player:UserID())
+        eightbit.ClearPlayer(ply:UserID())
     end
 
-    self:Super("Off", player)
+    self:Super("Off", ply)
 end
 
 hook.Add("HG_CanThoughts", "CombineCantDumat", function(ply)
@@ -234,8 +208,3 @@ hook.Add("HG_CanThoughts", "CombineCantDumat", function(ply)
         return false
     end
 end)
-
----@warning This is a leaf class, and as such, no new object can be instantiated.
-COMBINE.new = function()
-    error(string.format("The class object %s is a leaf class.", self.className))
-end

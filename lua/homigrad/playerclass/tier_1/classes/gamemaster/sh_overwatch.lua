@@ -1,25 +1,15 @@
----@type PLAYER_CLASS
-local PLAYER_CLASS = hg.player_class
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-local CHAT_COMMANDS = hg.commands or {}
+local CHAT_COMMANDS = hg.commands
 
 ---@class OVERWATCH : PLAYER_CLASS
-local OVERWATCH = PLAYER_CLASS:New(
-    "Overwatch",
+local OVERWATCH = hg.player_class:New(
     "overwatch",
-    "The lordship of the Combine.")
+    "Overwatch",
+    "The AI that commands ground and air Combine units."
+)
 
-OVERWATCH.subClasses = {
-    default = true
+OVERWATCH.modules = {
+    "overwatch_hud"
 }
-OVERWATCH.moduleLoadOrder = {
-    "class_hud"
-}
-
-CLASS_MODULE:GetRegistered("class_hud")
-            :GetRegistered("overwatch_hud")
-            :Attach(OVERWATCH)
 
 OVERWATCH.CanUseDefaultPhrase = false
 OVERWATCH.CanEmitRNDSound = false
@@ -29,11 +19,6 @@ local COMBINE_CLASSES = {
     combine = true,
     civpro = true
 }
-
----@type CLASS_SQUADS
-local combineSquads = PLAYER_CLASS:GetClass("combine"):GetModule("class_squads")
----@type CLASS_SQUADS
-local civSquads = PLAYER_CLASS:GetClass("civpro"):GetModule("class_squads")
 
 
 if CLIENT then
@@ -51,6 +36,7 @@ if CLIENT then
         return
     end
 
+    --[[
     CHAT_COMMANDS["/broadcast"] = {
         func = function(msg, ply)
             if ply.PlayerClassName ~= "overwatch" then return end
@@ -72,6 +58,7 @@ if CLIENT then
     }
     CHAT_COMMANDS["/directive"] = { 
         func = function(msg, ply)
+            return
             if ply.PlayerClassName ~= "overwatch" then return end
             local squads = combineSquads:GetAllSquads()
 
@@ -108,14 +95,16 @@ if CLIENT then
         end,
         noPrint = true
     }
+    ]]
 
 else 
 
+    --[[
     util.AddNetworkString("OverwatchBroadcast")
     util.AddNetworkString("OverwatchDirective")
 
     net.Receive("OverwatchDirective", function(len, ply)
-        if not ply.PlayerClassName == OVERWATCH.uniqueID then return end
+        if not ply.PlayerClassName == OVERWATCH.id then return end
     
         local unit = net.ReadPlayer()
         local msg = net.ReadString()
@@ -129,7 +118,7 @@ else
     end)
 
     net.Receive("OverwatchBroadcast", function(len, ply)
-        if not ply.PlayerClassName == OVERWATCH.uniqueID then return end
+        if not ply.PlayerClassName == OVERWATCH.id then return end
     
         local unit = net.ReadPlayer()
         local msg = net.ReadString()
@@ -142,6 +131,7 @@ else
             net.WriteColor(Color(0, 220, 220, 230))
         net.Send(unit)
     end)
+    ]]
 
     local ALLOWED_CLASSES = {
         civpro = true,
@@ -156,7 +146,7 @@ else
         end
 
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= OVERWATCH.uniqueID then return false end
+        if sClassID ~= OVERWATCH.id then return false end
 
         local lClassID = listener.PlayerClassName
         if not ALLOWED_CLASSES[lClassID] then return false end
@@ -187,7 +177,7 @@ else
     ---Listener: Combine
     hook.Add("CanListenOverride", "TAC-Radio Overwatch", function(speaker, listener, isChat, teamOnly, text)
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= OVERWATCH.uniqueID then return end
+        if sClassID ~= OVERWATCH.id then return end
 
         if CanListen(speaker, listener, isChat) then
             if isChat then
@@ -232,7 +222,7 @@ else
     hook.Add("ModulateSpeakerVoice", "Overwatch Encryption", function(listener, speaker)
         if speaker == listener then return end
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= OVERWATCH.uniqueID then return end
+        if sClassID ~= OVERWATCH.id then return end
         local lClassID = listener.PlayerClassName or "default"
 
         if ALLOWED_CLASSES[lClassID] == nil then
@@ -311,9 +301,4 @@ function OVERWATCH:Off(player)
     end
 
     self:Super("Off", player)   
-end
-
----@warning This is a leaf class, and as such, no new object can be instantiated.
-OVERWATCH.new = function()
-    error(string.format("The class object %s is a leaf class.", self.className))
 end

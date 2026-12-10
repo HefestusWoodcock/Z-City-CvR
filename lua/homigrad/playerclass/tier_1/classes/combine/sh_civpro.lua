@@ -1,13 +1,9 @@
----@type PLAYER_CLASS
-local PLAYER_CLASS = hg.player_class
----@type CLASS_MODULE
-local CLASS_MODULE = hg.module:GetType("class_module")
-
 ---@class CIVIL_PROTECTION : PLAYER_CLASS
-local CIVIL_PROTECTION = PLAYER_CLASS:New(
-    "Civil Protection",
+local CIVIL_PROTECTION = hg.player_class:New(
     "civpro",
-    "A police unit working as Civil Protection.")
+    "Civil Protection",
+    "A police unit working as Civil Protection."
+)
 
 CIVIL_PROTECTION.subClasses = {
     default = true,
@@ -19,36 +15,13 @@ CIVIL_PROTECTION.subClasses = {
     hi = true,
     lt = true
 }
-
-CIVIL_PROTECTION.moduleLoadOrder = {
+CIVIL_PROTECTION.modules = {
     "class_sounds",
-    --"class_squads",
-    "class_loadouts",
-    "class_appearance",
-    "class_taglines",
-    "class_hud",
-    "class_spawn"
+    "class_loadout",
+    "civpro_appearance",
+    "civpro_tagline",
+    "civpro_hud"
 }
-
-CLASS_MODULE:GetRegistered("class_sounds")
-            :GetRegistered("combine_sounds")
-            :Attach(CIVIL_PROTECTION)
---[[ CLASS_MODULE:GetRegistered("class_squads")
-            :GetRegistered("civpro_squads")
-            :Attach(CIVIL_PROTECTION) ]]
-CLASS_MODULE:GetRegistered("class_appearance")
-            :GetRegistered("civpro_appearance")
-            :Attach(CIVIL_PROTECTION)
-CLASS_MODULE:GetRegistered("class_loadouts")
-            :Attach(CIVIL_PROTECTION)
-CLASS_MODULE:GetRegistered("class_taglines")
-            :GetRegistered("civpro_taglines")
-            :Attach(CIVIL_PROTECTION)
-CLASS_MODULE:GetRegistered("class_hud")
-            :GetRegistered("civpro_hud")
-            :Attach(CIVIL_PROTECTION)
-CLASS_MODULE:GetRegistered("class_spawn")
-            :Attach(CIVIL_PROTECTION)
 
 CIVIL_PROTECTION.NoFreeze = true
 CIVIL_PROTECTION.CanEmitRNDSound = false
@@ -67,7 +40,7 @@ if SERVER then
         end
 
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= CIVIL_PROTECTION.uniqueID then return false end
+        if sClassID ~= CIVIL_PROTECTION.id then return false end
 
         local lClassID = listener.PlayerClassName or "default"
         if not ALLOWED_CLASSES[lClassID] then return false end
@@ -99,7 +72,7 @@ if SERVER then
 
     hook.Add("CanListenOverride", "TAC-Radio CP", function(speaker, listener, isChat, teamOnly, text)
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= CIVIL_PROTECTION.uniqueID then return end
+        if sClassID ~= CIVIL_PROTECTION.id then return end
 
         if CanListen(speaker, listener, isChat) then
             if isChat then
@@ -135,7 +108,7 @@ if SERVER then
     hook.Add("ModulateSpeakerVoice", "CP Vocoder", function(listener, speaker)
         if speaker == listener then return end
         local sClassID = speaker.PlayerClassName
-        if sClassID ~= CIVIL_PROTECTION.uniqueID then return end
+        if sClassID ~= CIVIL_PROTECTION.id then return end
         local lClassID = listener.PlayerClassName or "default"
 
         if ALLOWED_CLASSES[lClassID] == nil then
@@ -168,9 +141,4 @@ function CIVIL_PROTECTION:Off(player)
     end
 
     self:Super("Off", player)
-end
-
----@warning This is a leaf class, and as such, no new object can be instantiated.
-CIVIL_PROTECTION.new = function()
-    error(string.format("The class object %s is a leaf class.", self.className))
 end
