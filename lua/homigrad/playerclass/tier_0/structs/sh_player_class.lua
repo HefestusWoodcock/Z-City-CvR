@@ -37,7 +37,7 @@ function PLAYER_CLASS:HasModule(moduleId)
         if isSame then return module.id, i end
 
         local isOfType = module:IsInstanceOf(baseModule)
-        if isOfType then return baseModule.id, i end
+        if isOfType then return module.id, i end
     end 
 
     return false
