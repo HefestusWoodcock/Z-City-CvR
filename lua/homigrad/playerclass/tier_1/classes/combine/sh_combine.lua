@@ -30,12 +30,12 @@ COMBINE.CanUseDefaultPhrase = false
 if CLIENT then
 
     hook.Add("ZC_DisableShootTinnitus", "NoCombineTinnitus", function(lply)
-        if lply.PlayerClassName ~= "Combine" then return end
+        if lply.PlayerClassName ~= "combine" then return end
         return true
     end)
 
     hook.Add("ZC_BodyTemperature", "CombineSuitWarming", function(ply, org, timeValue, changeRate, MaxWarmMul, warmLoseMul)
-        if ply.PlayerClassName ~= "Combine" then return end
+        if ply.PlayerClassName ~= "combine" then return end
         return changeRate, MaxWarmMul + 0.5, warmLoseMul - 0.4
     end)
 
