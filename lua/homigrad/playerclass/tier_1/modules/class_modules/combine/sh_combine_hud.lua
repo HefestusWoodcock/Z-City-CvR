@@ -11,14 +11,19 @@ local MODULE = hg.player_class_module:New(
     CLASS_HUD
 )
 
+MODULE.hooks = table.Copy(CLASS_HUD.hooks)
+
 if CLIENT then
+
+    local TraceLine = util.TraceLine
+    local AddHalo = halo.Add
+    local GetCurrentCharacter = hg.GetCurrentCharacter
+    local DrawText = draw.DrawText
 
     local SCREEN_COL = Color(25, 190, 190, 255)
     local SCREEN_COL_ALT = Color(255, 25, 25, 255)
     local TEXT_COL = Color(0, 220, 220, 230)
     local TEXT_COL_ALT = Color(165,15,15, 230)
-    local TEXT_GLOW_COL = Color(15,165,165,0)
-    local TEXT_GLOW_COL_ALT = Color(165,15,15, 0)
     local TEXT_SILENT_COL   = Color(0, 220, 220, 230)
     local TEXT_SILENT_COL_ALT = Color(165,15,15, 230)
     local DANGER_COL = Color(255, 70, 70, 240)
@@ -27,11 +32,11 @@ if CLIENT then
     local UNIT_COL = Color(0, 220, 220)
     local LEAD_COL = Color(255, 230, 0)
 
-    local hp_txt, pulse_txt, stamina_txt, ammo_txt = 0, 0, 0, 0
-    local ammolerp = 0
-    local old_hp_txt, old_ammo_txt = 0, 0
+    local hpTxt, pulseTxt, staminaTxt, ammoTxt = 0, 0, 0, 0
+    local ammoLerp = 0
+    local oldHpTxt, oldAmmoTxt = 0, 0
 
-    local silentlerp = 0
+    local silentLerp = 0
 
     surface.CreateFont("CMBFontDefault",{
         font = "Roboto Light",
@@ -83,18 +88,6 @@ if CLIENT then
         return (isOfSubclass and color) or default
     end
 
-    local function DrawGlowingText(txt, font, x, y, col, col_glow, col_glow2, align)
-        local col = Color(col.r, col.g, col.b, col.a)
-        local col_glow = Color(col_glow.r, col_glow.g, col_glow.b, col_glow.a)
-
-        draw.DrawText(txt, font, x + 1, y + 1, col_glow, align)
-        if col_glow2 then
-            local col_glow2 = Color(col_glow2.r, col_glow2.g, col_glow2.b, col_glow2.a)
-            draw.DrawText(txt, font, x + 2, y + 2, col_glow2, align)
-        end
-        draw.DrawText(txt, font, x, y, col, align)
-    end
-
     local function DrawBGPanel(pos_x,pos_y,alpha)
         local size_w, size_h = ScrW() * 0.12, ScrH() * 0.075
         local pos_w, pos_h = ScrW() * pos_x, ScrH() * pos_y - size_h
@@ -114,7 +107,6 @@ if CLIENT then
 
         return module:GetPlayerSquad(client)
     end
-    
 
     local function GetBloodPercent(ply)
         local org = ply.organism
@@ -154,8 +146,8 @@ if CLIENT then
         )
     end)
 
-    local function TracePlayers(player, target) 
-        local trace = util.TraceLine({
+    local function TracePlayer(player, target) 
+        local trace = TraceLine({
             start = player:EyePos(),
             endpos = target:EyePos(),
             filter = function(ent)
@@ -170,68 +162,41 @@ if CLIENT then
 
     local haloUpdateInterval = 0.2
     local lastHaloUpdate = 0
-    local memberHalos = {}
+    local entHalos = { }
     ---Adds a halo to squad members that are not visible
-    MODULE:AddHalo("SquadMemberHalo", function()
+    MODULE:AddHalo("CombineUnitHalo", function()
         local client = LocalPlayer()
-        local squad = select(2, GetClientSquad())
-        if not squad then return end
 
-        local time = CurTime()
-        if time - lastHaloUpdate >= haloUpdateInterval then 
-            lastHaloUpdate = time
-            table.Empty(memberHalos)
+        if CurTime() - lastHaloUpdate >= haloUpdateInterval then 
+            lastHaloUpdate = CurTime()
+            entHalos = { } 
 
-            for _, member in ipairs(squad.members) do
-                if client == member then continue end
+            local combineUnits = registry:GetAllAssignees("combine")
+            for _, unit in ipairs(combineUnits) do 
+                if unit == client then continue end
 
-                -- We use this instead of `ent:IsDormant()` as the PVS system
-                -- is not efficient in checking actual visibility between two
-                -- players in real time.
-                local trace = TracePlayers(client, member)
-                if not (trace.Hit and (trace.MatType or 0) ~= 71) then continue end
+                local tr = TracePlayer(client, unit)
+                if not (tr.Hit and (tr.MatType or 0) ~= 71) then continue end
 
-                memberHalos[#memberHalos + 1] = member
+                local chr = GetCurrentCharacter(unit)
+                entHalos[#entHalos + 1] = chr
             end
         end
-        
-        for _, member in ipairs(memberHalos) do 
-            if not member:Alive() then continue end
-            local chr = hg.GetCurrentCharacter(member)
-            
-            if squad.leader and member == squad.leader then 
-                halo.Add(
-                    {chr}, 
-                    LEAD_COL, 
-                    0, 
-                    0, 
-                    1, 
-                    true, 
-                    true)
-            else 
-                halo.Add(
-                    {chr}, 
-                    UNIT_COL, 
-                    0, 
-                    0, 
-                    1, 
-                    true, 
-                    true)
-            end
-        end
+
+        AddHalo(entHalos, UNIT_COL, 0, 0, 1, true, true)
     end)
 
     local HEIGHT_OFFSET = 28  -- above the chest bone
     local function Anchor(ply)
         local bone = ply:LookupBone("ValveBiped.Bip01_Spine2")
         local pos = bone and ply:GetBonePosition(bone) or ply:GetPos() + Vector(0, 0, 48)
-        return pos + Vector(0, 0, HEIGHT_OFFSET)
+        return pos + Vector(3, 0.5, HEIGHT_OFFSET)
     end
 
-    local BASE_SCALE   = 0.0004
-    local MIN_SCALE    = 0.04
-    local MAX_SCALE    = 0.3
-    MODULE:AddTransluscentRenderables("SquadMateTag", function(bDepth, bSkybox, b3DSkybox)
+    local BASE_SCALE   = 0.00045
+    local MIN_SCALE    = 0.06
+    local MAX_SCALE    = 0.4
+    MODULE:AddTransluscentRenderables("CombineUnitTagline", function(_, bSkybox, _)
         if bSkybox then return end
 
         local client = LocalPlayer()
@@ -241,23 +206,22 @@ if CLIENT then
         ang:RotateAroundAxis(ang:Forward(), 90)
         ang:RotateAroundAxis(ang:Right(), 90)
 
-        local squad = select(2, GetClientSquad())
-        if not squad then return end
+        local combineUnits = registry:GetAllAssignees("combine")
+        for _, unit in ipairs(combineUnits) do
+            if unit == client then continue end
 
-        for _, member in ipairs(squad.members) do
-            if member == client then continue end
-            local chr = hg.GetCurrentCharacter(member)
+            local chr = GetCurrentCharacter(unit)
             local pos = Anchor(chr)
             local dist = eye:Distance(pos)
 
-            local name = member:GetNWString("PlayerName", "OVERWATCH-UNIT")
-            local blood = GetBloodPercent(member)
-            local color = squad.leader == member and LEAD_COL or UNIT_COL
-            color = (not member:Alive() or blood < 50) and DANGER_COL or color
-
-            local boxPos = pos
+            local name = unit:GetNWString("PlayerName", "GROUNDWATCH-UNIT")
+            local blood = GetBloodPercent(unit)
+            local color = UNIT_COL
+            color = (not unit:Alive() or blood < 50) and DANGER_COL or color
 
             local scale = math.Clamp(dist * BASE_SCALE * (1080 / ScrH()), MIN_SCALE, MAX_SCALE)
+            local distHeight = math.Clamp(12 * dist * 0.001, 0, 12)
+            local boxPos = pos + Vector(0, 0, distHeight)
             local bg = ColorAlpha(BG_COL, 170)
             local edge = ColorAlpha(color, 120)
             surface.SetFont("CMBUnitBox")
@@ -278,24 +242,24 @@ if CLIENT then
     
     MODULE:AddHUDElement("UnitInfo", function()
         local client = LocalPlayer()
-        local name = client:GetNWString("PlayerName")
-        local callSign = GetClientSquad() or "AUTONOMOUS-UNIT"
+        local name = client:GetNWString("PlayerName", "GROUNDWATCH-UNIT")
+        local callSign = "AUTONOMOUS-UNIT"
         
         local pos, size = DrawBGPanel(0.5, 0.9)
-        surface.SetFont("CMBFontDefault")
 
-        local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
+        local bgColor = ColorAlpha(BG_COL, 255)
+        local txtColor = GetSubclassColor(TEXT_COL_ALT, TEXT_COL)
 
-        draw.DrawText(name .. " | " .. string.upper(callSign) , "CMBFontSmall",
+        DrawText(name .. " | " .. string.upper(callSign) , "CMBFontSmall",
             pos[1] + 1,
             pos[2] + (size[2] / 2) + 1,
-            BG_COL,
+            bgColor,
             TEXT_ALIGN_CENTER
         )
-        draw.DrawText(name .. " | " .. string.upper(callSign), "CMBFontSmall",
+        DrawText(name .. " | " .. string.upper(callSign), "CMBFontSmall",
             pos[1],
             pos[2] + (size[2] / 2),
-            GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
+            txtColor,
             TEXT_ALIGN_CENTER
         )
     end)
@@ -398,6 +362,7 @@ if CLIENT then
         end
     end
     
+    --[[ Deprecated until Squad module rewrite
     MODULE:AddHUDElement("SquadInfo", function()
         local client = LocalPlayer()
         local squad = select(2, GetClientSquad())
@@ -413,47 +378,44 @@ if CLIENT then
 
         DrawSquadHUD(client, others, squad.leader)
     end)
+    ]]
 
     MODULE:AddHUDElement("HPDisplay", function()
         local client = LocalPlayer()
         local pos, size = DrawBGPanel(0.065,0.98)
-        surface.SetFont("CMBFontDefault")
-        local bloodcount = tostring(GetBloodPercent(client))
-        local _, txt_size_y = surface.GetTextSize(bloodcount)
-        hp_txt = math.min(hp_txt + 1, tonumber(bloodcount))
 
-        local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
-        draw.DrawText("000","CMBFontDefaultBG",
+        local bgCol = ColorAlpha(BG_COL, 255)
+        local txtColor = GetSubclassColor(TEXT_COL_ALT, TEXT_COL)
+
+        local bloodcount = GetBloodPercent(client)
+        surface.SetFont("CMBFontDefault")
+        local _, txtSizeY = surface.GetTextSize(tostring(bloodcount))
+        hpTxt = math.min(hpTxt + 1, bloodcount)
+       
+        DrawText("000","CMBFontDefaultBG",
             pos[1] + size[1] * 0.08 + 1,
-            pos[2] + (size[2] / 2) - txt_size_y / 2 + 1,
-            BG_COL,
+            pos[2] + (size[2] / 2) - txtSizeY / 2 + 1,
+            bgCol,
             TEXT_ALIGN_RIGHT
         )
+        DrawText(hpTxt, "CMBFontDefault", 
+            pos[1] + size[1] * 0.08, 
+            pos[2] + (size[2] / 2) - txtSizeY / 2, 
+            txtColor, 
+            TEXT_ALIGN_RIGHT)
 
-        local TEXT_GLOW_COL 
-            = GetSubclassColor(TEXT_GLOW_COL_ALT, TEXT_GLOW_COL)
-        TEXT_GLOW_COL.a 
-            = math.Round(Lerp(self.frt, TEXT_GLOW_COL.a, (old_hp_txt ~= hp_txt and 255) or 0))
-        DrawGlowingText(hp_txt,
-                        "CMBFontDefault",
-                        pos[1] + size[1] * 0.08,
-                        pos[2] + (size[2] / 2) - txt_size_y / 2,
-                        GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
-                        TEXT_GLOW_COL,
-                        nil,
-                        TEXT_ALIGN_RIGHT)
-        old_hp_txt = hp_txt
+        oldHpTxt = hpTxt
 
-        draw.DrawText("% | BLOOD","CMBFontSmall",
+        DrawText("% | BLOOD","CMBFontSmall",
             pos[1] + size[1] * 0.085 + 1,
             pos[2] + (size[2] / 1.8) + 1,
-            BG_COL,
+            bgCol,
             TEXT_ALIGN_LEFT
         )
-        draw.DrawText("% | BLOOD","CMBFontSmall",
+        DrawText("% | BLOOD","CMBFontSmall",
             pos[1] + size[1] * 0.085,
             pos[2] + (size[2] / 1.8),
-            GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
+            txtColor,
             TEXT_ALIGN_LEFT
         )
     end)
@@ -461,35 +423,36 @@ if CLIENT then
     MODULE:AddHUDElement("PulseDisplay", function()
         local client = LocalPlayer()
         local pos, size = DrawBGPanel(0.035,0.925)
-        surface.SetFont("CMBFontSmall")
 
         local pulse = GetPulse(client)
-        pulse_txt = math.Round(math.min(pulse_txt + 1, pulse))
+        pulseTxt = math.Round(math.min(pulseTxt + 1, pulse))
 
-        local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
-        draw.DrawText(pulse_txt,"CMBFontSmall",
+        local bgColor = ColorAlpha(BG_COL, 255)
+        local txtColor = GetSubclassColor(TEXT_COL_ALT, TEXT_COL)
+
+        DrawText(pulseTxt,"CMBFontSmall",
             pos[1] + size[1] * -0.09,
             pos[2] + (size[2] / 2),
-            BG_COL,
+            bgColor,
             TEXT_ALIGN_LEFT
         )
-        draw.DrawText(pulse_txt,"CMBFontSmall",
+        DrawText(pulseTxt,"CMBFontSmall",
             pos[1] + size[1] * -0.095,
             pos[2] + (size[2] / 2),
-            GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
+            txtColor,
             TEXT_ALIGN_LEFT
         )
 
-        draw.DrawText("| HEART.B/MIN","CMBFontSmall",
+        DrawText("| HEART.B/MIN","CMBFontSmall",
             pos[1] + size[1] * 0.06 + 1 + 10,
             pos[2] + (size[2] / 2) + 1,
-            BG_COL,
+            bgColor,
             TEXT_ALIGN_LEFT
         )
-        draw.DrawText("| HEART.B/MIN","CMBFontSmall",
+        DrawText("| HEART.B/MIN","CMBFontSmall",
             pos[1] + size[1] * 0.06 + 12,
             pos[2] + (size[2] / 2),
-            GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
+            txtColor,
             TEXT_ALIGN_LEFT
         )
     end)
@@ -497,36 +460,36 @@ if CLIENT then
     MODULE:AddHUDElement("StaminaDisplay", function()
         local client = LocalPlayer()
         local pos, size = DrawBGPanel(0.035,0.895)
-        surface.SetFont("CMBFontSmall")
 
         local stamina = GetStamina(client)
-        stamina_txt = math.Round(math.min(stamina_txt + 1, stamina))
+        staminaTxt = math.Round(math.min(staminaTxt + 1, stamina))
 
-        local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
+        local bgColor = ColorAlpha(BG_COL, 255)
+        local txtColor = GetSubclassColor(TEXT_COL_ALT, TEXT_COL)
 
-        draw.DrawText(stamina_txt,"CMBFontSmall",
+        DrawText(staminaTxt,"CMBFontSmall",
             pos[1] + size[1] * -0.09,
             pos[2] + (size[2] / 2),
-            BG_COL,
+            bgColor,
             TEXT_ALIGN_LEFT
         )
-        draw.DrawText(stamina_txt,"CMBFontSmall",
+        DrawText(staminaTxt,"CMBFontSmall",
             pos[1] + size[1] * -0.095,
             pos[2] + (size[2] / 2),
-            GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
+            txtColor,
             TEXT_ALIGN_LEFT
         )
 
-        draw.DrawText("| STAMINA","CMBFontSmall",
+        DrawText("| STAMINA","CMBFontSmall",
             pos[1] + size[1] * 0.065 + 1 + 10,
             pos[2] + (size[2] / 2) + 1,
-            BG_COL,
+            bgColor,
             TEXT_ALIGN_LEFT
         )
-        draw.DrawText("| STAMINA","CMBFontSmall",
+        DrawText("| STAMINA","CMBFontSmall",
             pos[1] + size[1] * 0.065 + 12,
             pos[2] + (size[2] / 2),
-            GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
+            txtColor,
             TEXT_ALIGN_LEFT
         )
     end)
@@ -534,24 +497,22 @@ if CLIENT then
     MODULE:AddHUDElement("SilentMode", function()
         local client = LocalPlayer()
         local pos, size = DrawBGPanel(0.5,0.99)
-        surface.SetFont("CMBFontSmall") 
-        silentlerp = LerpFT(0.1,silentlerp,(client:KeyDown(IN_DUCK) or client:KeyDown(IN_WALK)) and 1 or 0)
+        silentLerp = LerpFT(0.1,silentLerp,(client:KeyDown(IN_DUCK) or client:KeyDown(IN_WALK)) and 1 or 0)
         
-        local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
-        BG_COL.a = 225 * silentlerp
-        local SILENT_COL = GetSubclassColor(TEXT_SILENT_COL_ALT, TEXT_SILENT_COL)
-        SILENT_COL.a = 225 * silentlerp
+        local bgColor = ColorAlpha(BG_COL, 225 * silentLerp)
+        local txtColor = GetSubclassColor(TEXT_SILENT_COL_ALT, TEXT_SILENT_COL)
+        txtColor = ColorAlpha(txtColor, 225 * silentLerp)
 
-        draw.DrawText("SNEAK MODE", "CMBFontSmall",
+        DrawText("SNEAK MODE", "CMBFontSmall",
             pos[1],
             pos[2] + (size[2] / 2),
-            BG_COL,
+            bgColor,
             TEXT_ALIGN_CENTER
         )
-        draw.DrawText("SNEAK MODE", "CMBFontSmall",
+        DrawText("SNEAK MODE", "CMBFontSmall",
             pos[1],
             pos[2] + (size[2] / 2),
-            SILENT_COL,
+            txtColor,
             TEXT_ALIGN_CENTER
         )
     end)
@@ -561,43 +522,37 @@ if CLIENT then
         local wep = client:GetActiveWeapon()
 
         if IsValid(wep) and wep.Clip1 then
-            ammolerp = Lerp(self.frt,ammolerp,(wep:Clip1() < 0) and 0 or 1)
+            ammoLerp = Lerp(MODULE.frt, ammoLerp, (wep:Clip1() < 0) and 0 or 1)
             local pos, size = DrawBGPanel(0.93,0.98)
             surface.SetFont("CMBFontDefault")
-            local _,txt_size_y = surface.GetTextSize(client:Armor())
+            local _, txtSizeY = surface.GetTextSize(client:Armor())
 
-            local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
-            BG_COL.a = 225 * ammolerp
+            local bgCol = ColorAlpha(BG_COL, 255 * ammoLerp)
+            local txtCol = GetSubclassColor(TEXT_COL_ALT, TEXT_COL)
 
-            draw.DrawText("000","CMBFontDefaultBG",
+            ammoTxt = math.min(ammoTxt + 1, wep:Clip1())
+
+            DrawText("000","CMBFontDefaultBG",
                 pos[1] + size[1] * 0.08 + 1,
-                pos[2] + (size[2] / 2) - txt_size_y / 2 + 1,
-                BG_COL,
+                pos[2] + (size[2] / 2) - txtSizeY / 2 + 1,
+                bgCol,
                 TEXT_ALIGN_RIGHT
             )
+            DrawText(ammoTxt, "CMBFontDefault", 
+                pos[1] + size[1] * 0.08, 
+                pos[2] + (size[2] / 2) - txtSizeY / 2, 
+                txtCol, 
+                TEXT_ALIGN_RIGHT)
 
-            ammo_txt = math.min(ammo_txt + 1, wep:Clip1())
-            local TEXT_GLOW_COL 
-                = GetSubclassColor(TEXT_GLOW_COL_ALT, TEXT_GLOW_COL)
-            TEXT_GLOW_COL.a 
-                = math.Round(Lerp(self.frt, TEXT_GLOW_COL.a, (old_ammo_txt ~= ammo_txt and 255) or 0))
-            DrawGlowingText(ammo_txt,
-                            "CMBFontDefault",
-                            pos[1] + size[1] * 0.08,
-                            pos[2] + (size[2] / 2) - txt_size_y / 2,
-                            GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
-                            TEXT_GLOW_COL,
-                            nil,
-                            TEXT_ALIGN_RIGHT)
-            old_ammo_txt = ammo_txt
+            oldAmmoTxt = ammoTxt
 
-            draw.DrawText("AMMO","CMBFontSmall",
+            DrawText("AMMO","CMBFontSmall",
                 pos[1] + size[1] * 0.085 + 1,
                 pos[2] + (size[2] / 1.8) + 1,
                 BG_COL,
                 TEXT_ALIGN_LEFT
             )
-            draw.DrawText("AMMO","CMBFontSmall",
+            DrawText("AMMO","CMBFontSmall",
                 pos[1] + size[1] * 0.085,
                 pos[2] + (size[2] / 1.8),
                 GetSubclassColor(TEXT_COL_ALT, TEXT_COL),
@@ -617,13 +572,13 @@ if CLIENT then
 
         local text = string.format("Directive: %s", directive)
 
-        draw.DrawText(text, "CMBFontSmall",
+        DrawText(text, "CMBFontSmall",
             pos[1],
             pos[2] + (size[2] / 2),
             bgCol,
             TEXT_ALIGN_CENTER
         )
-        draw.DrawText(text, "CMBFontSmall",
+        DrawText(text, "CMBFontSmall",
             pos[1],
             pos[2] + (size[2] / 2),
             textCol,

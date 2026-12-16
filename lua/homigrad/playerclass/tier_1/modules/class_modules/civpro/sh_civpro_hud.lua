@@ -11,7 +11,11 @@ local MODULE = hg.player_class_module:New(
     CLASS_HUD
 )
 
+MODULE.hooks = table.Copy(CLASS_HUD.hooks)
+
 if CLIENT then
+
+    local DrawText = draw.DrawText
 
     local SCREEN_COL = Color(200, 200, 200, 255)
     local TEXT_COL = Color(0, 220, 220, 230)
@@ -105,17 +109,16 @@ if CLIENT then
         local text = name .. " | " .. string.upper(callSign)
         
         local pos, size = DrawBGPanel(0.5, 0.9)
-        surface.SetFont("CMBFontDefault")
 
-        local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
+        local bgColor = ColorAlpha(BG_COL, 255)
 
-        draw.DrawText(text , "CMBFontSmall",
+        DrawText(text , "CMBFontSmall",
             pos[1] + 1,
             pos[2] + (size[2] / 2) + 1,
-            BG_COL,
+            bgColor,
             TEXT_ALIGN_CENTER
         )
-        draw.DrawText(text, "CMBFontSmall",
+        DrawText(text, "CMBFontSmall",
             pos[1],
             pos[2] + (size[2] / 2),
             TEXT_COL,

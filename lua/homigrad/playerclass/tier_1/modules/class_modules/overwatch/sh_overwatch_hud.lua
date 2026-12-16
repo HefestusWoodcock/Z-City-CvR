@@ -11,6 +11,8 @@ local MODULE = hg.player_class_module:New(
     CLASS_HUD
 )
 
+MODULE.hooks = table.Copy(CLASS_HUD.hooks)
+
 if CLIENT then
 
     local COMBINE_CLASSES = {
@@ -18,18 +20,21 @@ if CLIENT then
         civpro = true
     }
 
+    local AddHalo = halo.Add
+    local GetCurrentCharacter = hg.GetCurrentCharacter
+    local DrawText = draw.DrawText
+
     local SHOW_DIST = 400
     local FULL_DIST = 300
     local FADE_RANGE = SHOW_DIST - FULL_DIST
     local SIDE_OFFSET = 22
-    local TAG_OFFSET = 30
+    local TAG_OFFSET = 28
     local HEIGHT_OFFSET = 8
 
     local SCREEN_COL = Color(25, 190, 190, 255)
     local TEXT_COL = Color(0, 220, 220, 230)
     local DANGER_COL = Color(255, 70, 70, 240)
     local BG_COL = Color(0, 0, 0, 140)
-    local EDGE_COL = Color(0, 220, 220, 90)
 
     local UNIT_COL = Color(0, 220, 220, 255)
     local LEAD_COL = Color(255, 230, 0)
@@ -135,41 +140,33 @@ if CLIENT then
     end)
 
     MODULE:AddHalo("ActiveUnitHalo", function()
-        for _, ply in ipairs(player.GetAll()) do 
-            if not ply:Alive() then continue end
+        local unitHalos = { }
+        for _, ply in player.Iterator() do 
+            if not IsValid(ply) and not ply:Alive() then continue end
             
             local class = ply:GetPlayerClass()
             if COMBINE_CLASSES[class.id] then 
-                local chr = hg.GetCurrentCharacter(ply)
+                local chr = GetCurrentCharacter(ply)
 
-                local squad = select(2, GetPlayerSquad(ply))
-                local color = ((squad and squad.leader == ply) and LEAD_COL) or UNIT_COL
-
-                halo.Add(
-                    {chr}, 
-                    color, 
-                    0, 
-                    0, 
-                    1, 
-                    true, 
-                    true)
+                unitHalos[#unitHalos + 1] = chr
             end
         end
+
+        AddHalo(unitHalos, UNIT_COL, 0, 0, 1, true, true)
     end)
     
     MODULE:AddHUDElement("OverwatchDesignation", function()
         local pos, size = DrawBGPanel(0.5, 0.9)
-        surface.SetFont("CMBFontDefault")
 
-        local BG_COL = Color(BG_COL.r, BG_COL.g, BG_COL.b, 255)
+        local bgColor = ColorAlpha(BG_COL, 255)
 
-        draw.DrawText("DISPATCH", "CMBFontSmall",
+        DrawText("DISPATCH", "CMBFontSmall",
             pos[1] + 1,
             pos[2] + (size[2] / 2) + 1,
-            BG_COL,
+            bgColor,
             TEXT_ALIGN_CENTER
         )
-        draw.DrawText("DISPATCH", "CMBFontSmall",
+        DrawText("DISPATCH", "CMBFontSmall",
             pos[1],
             pos[2] + (size[2] / 2),
             TEXT_COL,
@@ -183,8 +180,8 @@ if CLIENT then
         return pos + Vector(0, 0, TAG_OFFSET)
     end
 
-    local BASE_SCALE   = 0.0004
-    local MIN_SCALE    = 0.05
+    local BASE_SCALE   = 0.00045
+    local MIN_SCALE    = 0.06
     local MAX_SCALE    = 0.5
     MODULE:AddTransluscentRenderables("UnitTag", function(bDepth, bSkybox, b3DSkybox)
         if bSkybox then return end
@@ -196,25 +193,23 @@ if CLIENT then
         ang:RotateAroundAxis(ang:Forward(), 90)
         ang:RotateAroundAxis(ang:Right(), 90)
 
-        for _, ply in ipairs(player.GetAll()) do
-            local classID = ply.PlayerClassName
-            if not COMBINE_CLASSES[classID] then continue end
-            local chr = hg.GetCurrentCharacter(ply)
-            local squad = select(2, GetPlayerSquad(ply))
+        for _, ply in player.Iterator() do
+            local classId = ply.PlayerClassName
+            if not COMBINE_CLASSES[classId] then continue end
+            local chr = GetCurrentCharacter(ply)
             local pos = TagAnchor(chr)
             local dist = eye:Distance(pos)
 
             if dist < FULL_DIST then continue end
 
             local name = ply:GetNWString("PlayerName", "OVERWATCH-UNIT")
-            local color = ( (squad and squad.leader == ply) and LEAD_COL ) or UNIT_COL
             local blood = GetBloodPercent(ply)
-            color = (not ply:Alive() or blood < 50) and DANGER_COL or color
+            color = (not ply:Alive() or blood < 50) and DANGER_COL or UNIT_COL
             local alpha = math.Clamp((dist - FULL_DIST) / FADE_RANGE, 0, 1)
 
-            local boxPos = pos
-
             local scale = math.Clamp(dist * BASE_SCALE * (1080 / ScrH()), MIN_SCALE, MAX_SCALE)
+            local distHeight = math.Clamp(15 * dist * 0.001, 0, 15)
+            local boxPos = pos + Vector(0, 0, distHeight)
             color = ColorAlpha(color, color.a * alpha)
             local bg = ColorAlpha(BG_COL, 170 * alpha)
             local edge = ColorAlpha(color, 120 * alpha)
@@ -240,7 +235,6 @@ if CLIENT then
         return pos + Vector(0, 0, HEIGHT_OFFSET)
     end
 
-    local nextDbg = 0
     MODULE:AddTransluscentRenderables("UnitInfo", function(bDepth, bSkybox, b3DSkybox)
         if bSkybox then return end
 
@@ -255,7 +249,7 @@ if CLIENT then
             local class = ply:GetPlayerClass()
             if ply == client or not COMBINE_CLASSES[class.id] then continue end
 
-            local chr = hg.GetCurrentCharacter(ply)
+            local chr = GetCurrentCharacter(ply)
             local pos = Anchor(chr)
             local dist = eye:Distance(pos)
             if dist > SHOW_DIST then continue end
