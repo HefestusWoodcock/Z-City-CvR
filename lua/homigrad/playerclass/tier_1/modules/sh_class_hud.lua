@@ -1,7 +1,7 @@
 ---@class CLASS_HUD : PLAYER_CLASS_MODULE
 ---@field frt number
----@field colors table<string, Color>
----@field screenspaceEffects table<string, function>
+---@alias FuncTable table<string, function>
+---@field hooks { screenspace: FuncTable, halo: FuncTable, element: FuncTable, translucent: FuncTable }
 local MODULE = hg.player_class_module:New(
     "class_hud",
     "Class Hud",
@@ -9,6 +9,12 @@ local MODULE = hg.player_class_module:New(
 )
 
 MODULE.frt = FrameTime() * 5
+MODULE.hooks = {
+    screenspace = { },
+    halo = { },
+    element = { },
+    translucent = { }
+}
 
 MODULE.EFFECT_TYPE = {
     SCREENSPACE = "screenspace",
@@ -28,15 +34,6 @@ local REMOVE_FUNCS = {
     [MODULE.EFFECT_TYPE.HUD_ELEMENT] = "RemoveHUDElement",
     [MODULE.EFFECT_TYPE.TRANSLUCENT] = "RemoveTransluscentRenderables"
 }
-
-MODULE.colors = {}
-
-MODULE.screenspace = {}
-MODULE.halos = {}
-MODULE.elements = {}
-MODULE.translucent = {}
-
-MODULE.toggles = {}
 
 if CLIENT then
 
