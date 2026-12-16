@@ -96,6 +96,33 @@ if CLIENT then
         end
     end
 
+    ---@param category "screenspace" | "halo" | "element" | "translucent"
+    ---@param identifier string
+    ---@param func function
+    function MODULE:AddHookFunc(category, identifier, func)
+        local hookFuncs = self.hooks[category]
+
+        hookFuncs[identifier] = self:WrapClassValidationTo(func) 
+    end
+
+    ---@param category "screenspace" | "halo" | "element" | "translucent"
+    ---@param identifier string
+    function MODULE:RemoveHookFunc(category, identifier)
+        local hookFuncs = self.hooks[category]
+
+        hookFuncs[identifier] = nil
+    end
+
+    ---@param category "screenspace" | "halo" | "element" | "translucent"
+    ---@param identifier string
+    function MODULE:GetHookFunc(category, identifier)
+        local hookFuncs = self.hooks[category]
+
+        local func = hookFuncs[identifier]
+
+        return func
+    end
+
     ---Adds a new screenspace effect to be rendered.
     ---@param identifier string Name of the effect.
     ---@param func function The rendering function to be passed over.
