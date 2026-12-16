@@ -206,8 +206,6 @@ function PLAYER_CLASS:On(ply, data)
     end
 
     RunModuleMethod(self.modules, "On", ply, data)
-
-    registry:AddAssignee(self.id, ply)
 end
 
 ---Player class event method that runs when player is deassigned from the class.
@@ -222,8 +220,6 @@ function PLAYER_CLASS:Off(ply)
     end
 
     RunModuleMethod(self.modules, "Off", ply)
-
-    registry:RemoveAssignee(self.id, ply)
 end
 
 ---Player class event method that runs when a player kills another player of the same class.

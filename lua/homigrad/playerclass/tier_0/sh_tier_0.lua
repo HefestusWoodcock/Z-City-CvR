@@ -58,6 +58,9 @@ if CLIENT then
 		local class = registry:GetPlayerClass(classId)
 		if not class then return end
 
+		registry:RemoveAssignee(class.id, ply)
+		registry:AddAssignee(classId, ply)
+
 		local subClass = net.ReadString()
 		local data = net.ReadTable()
 		
