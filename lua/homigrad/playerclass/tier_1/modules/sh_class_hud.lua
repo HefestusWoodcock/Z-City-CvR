@@ -60,7 +60,10 @@ if CLIENT then
     ---@param onToggle fun(enabled: boolean) A function that runs on change.
     ---@param default boolean The default state of the toggle.
     ---@return ConVar convar
+    ---@deprecated Needs a rewrite as old implementation would encounter issues with toggled states.
     function MODULE:CreateToggleEffect(identifier, effects, onToggle, default)
+        if true then error("Method is deprecated; marked for rewrite.") end
+
         for _, e in ipairs(effects) do 
             if not ADD_FUNCS[e.flag] then 
                 error(string.format(
@@ -85,7 +88,7 @@ if CLIENT then
             applied = enabled
         end
 
-        self.toggles[identifier] = { effects = effects, apply = ApplyState }
+        -- self.toggles[identifier] = { effects = effects, apply = ApplyState }
 
         ApplyState(default or false)
 
