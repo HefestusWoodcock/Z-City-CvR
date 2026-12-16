@@ -51,18 +51,14 @@ end
 ---@overload fun(configName: string, subClass: string)
 ---@param configName string
 ---@param subClass string
----@return table config
+---@return table? config Returns `nil` if no config exists.
 function PLAYER_CLASS:GetConfig(configName, subClass)
     local configs = self.configs
 
-    local config
-    if not subClass then 
-        config = configs[configName]
-        if config["default"] then config = config["default"] end
-    else 
-        config = configs[configName]
-        config = config[subClass] or config["default"]
-    end
+    local config = configs[configName]
+    if not config then return nil end
+
+    config = config[subClass or "default"] or config["default"] or config
 
     return config
 end
