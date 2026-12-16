@@ -44,12 +44,10 @@ if CLIENT then
     ---a player class validation to it.
     ---@param func function
     ---@return function wrappedFunc
-    function MODULE:ValidateHUD(func, ...)
-        return function(...)
-            local bVal = self:ValidatePlayer(LocalPlayer())
-
-            if bVal == true then 
-                func(...)
+    function MODULE:WrapClassValidationTo(func)
+        return function()
+            if self:ValidatePlayer(LocalPlayer()) then 
+                func()
             end
         end
     end
