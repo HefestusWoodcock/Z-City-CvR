@@ -5,7 +5,7 @@ local CLASS_TAGLINE = registry:GetPlayerClassModule("class_tagline")
 
 ---@class CIVPRO_TAGLINE : CLASS_TAGLINE
 local MODULE = hg.player_class_module:New(
-    "civpro_taglines",
+    "civpro_tagline",
     "Civil Protection Taglines",  
     "This module generates taglines for Civil Protection units.",
     CLASS_TAGLINE
