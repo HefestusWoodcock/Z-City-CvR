@@ -35,6 +35,21 @@ end
 
 if SERVER then 
 
+    ---@param ply Player
+    ---@param name string
+    function MODULE:SetPlayerName(ply, name)
+        local oldName = ply:GetNWString("PlayerName", ply:Nick())
+        ply:SetNWString("PlayerName", name)
+        ply.oldName = oldName
+    end
+
+    ---@param ply Player
+    function MODULE:ResetPlayerName(ply)
+        local oldName = ply.oldName or ply:Nick()
+        ply.oldName = nil
+        ply:SetNWString("PlayerName", oldName)
+    end
+
     ---Assigns a newly generated tagline as the player's name.
     ---
     ---Stores the old name in `player.oldName` for when it should be called again.
@@ -51,17 +66,14 @@ if SERVER then
         local data = data.tagline or self:GetTags(class, subClass)
         local tagline = self:GenerateTagline(data)
 
-        ply.oldName = ply:GetNWString("PlayerName", ply:Nick())
-        ply:SetNWString("PlayerName", tagline)
+        self:SetPlayerName(ply, tagline)
     end
 
     ---Returns the old name to the player on class deassign;
     ---or using `player:Nick()` when none is found.
     ---@param ply Player
     function MODULE:Off(ply)
-        local name = ply.oldName or ply:Nick()
-        ply.oldName = nil
-        ply:SetNWString("PlayerName", name)
+        self:ResetPlayerName(ply)
     end
 
 end
