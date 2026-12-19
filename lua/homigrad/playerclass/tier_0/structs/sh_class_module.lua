@@ -55,35 +55,35 @@ function MODULE:ValidatePlayer(ply)
 end
 
 ---Player class module method called when the class is assigned.
----@param player? Player Player on which the module method is called on. 
+---@param ply? Player Player on which the module method is called on. 
 ---@param data? any A table of module-specific data to be processed.
-function MODULE:On(player, data)
+function MODULE:On(ply, data)
     return
 end
 
 ---Player class module method called when the class is removed.
----@param player? Player Player on which the module method is called on. 
-function MODULE:Off(player)
+---@param ply? Player Player on which the module method is called on. 
+function MODULE:Off(ply)
     return
 end
 
 ---Player class event that runs when the player has spawned.
----@param player? Player Player on which the module method is called on.
-function MODULE:PlayerSpawn(player)
+---@param ply? Player Player on which the module method is called on.
+function MODULE:PlayerSpawn(ply)
     return
 end
 
 ---Player class event that runs when the player has spawned.
----@param player? Player Player on which the module method is called on.
-function MODULE:PlayerDeath(player)
+---@param ply? Player Player on which the module method is called on.
+function MODULE:PlayerDeath(ply)
     return
 end
 
 ---Player class event that runs every think tick.
----@param player Player
+---@param ply Player
 ---@param time number
 ---@param dTime number
-function MODULE:Think(player, time, dTime)
+function MODULE:Think(ply, time, dTime)
     return
 end
 
