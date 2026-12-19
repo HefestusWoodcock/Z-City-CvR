@@ -27,20 +27,12 @@ function MODULE:GetConfig(class, subClass)
     return config
 end
 
----Generates a random tagline from a `tags` table;
----or uses the provided `tag` string.
----@overload fun(tag: string): string
----@overload fun(tags: string[]): string
-function MODULE:GenerateTagline(data)
-    local tagline
-
-    if type(data) == "string" then 
-        tagline = data
-    elseif type(data) == "table" then 
-        local tag = data[math.random(#data)]
-
-        tagline = tag
-    end
+---Transforms `tag` string into a class `tagline`.
+---@param tag string
+---@param config TagsConfig
+---@return string tagline
+function MODULE:GenerateTagline(tag, config)
+    local tagline = tag
 
     return tagline
 end
