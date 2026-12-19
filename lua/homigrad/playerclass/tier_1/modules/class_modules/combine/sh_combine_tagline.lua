@@ -11,8 +11,6 @@ local MODULE = hg.player_class_module:New(
     CLASS_TAGLINE
 )
 
----@alias CombineTags { prefix: string, tags: string[] }
-
 ---Returns a random number string.
 ---@param max number
 ---@return string number
@@ -23,22 +21,11 @@ local function RandomNumber(max)
     return (isSingle and "0" or "") .. number
 end
 
-function MODULE:On(ply, data)
-    local class = ply:GetPlayerClass()
-    local subClass = ply.subClass
+function MODULE:GenerateTagline(tag, config)
+    local prefix = config.prefix
+    local serial = RandomNumber(20)
 
-    ---@type CombineTags
-    local combineTags = self:GetTags(class, subClass)
+    local tagline = string.format("%s:%s-%s", prefix, string.upper(tag), serial)
 
-    local prefix = combineTags.prefix
-    local tags = combineTags.tags
-
-    local tag = data.tagLine or self:GenerateTagline(tags)
-    local tagLine = string.format(
-        "%s.%s-%s", 
-        prefix,
-        string.upper(tag),
-        RandomNumber(20))
-
-    self:Super("On", ply, { tagLine = tagLine })
+    return tagline
 end
