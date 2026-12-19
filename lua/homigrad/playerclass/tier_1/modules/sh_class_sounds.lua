@@ -59,20 +59,18 @@ function MODULE:Init(classConfigs)
     return true
 end
 
----Goes through a player's class configs and returns the sound table
----for the wanteds sound type.
----@param player Player The player whose class is being accessed for sound files.
----@param soundType string The type of sounds.
----@return string[] sounds
-function MODULE:GetSounds(player, soundType)
-    local class = player:GetPlayerClass()
-    local subClass = player.subClass
 
-    ---@diagnostic disable-next-line:unchecked-nil-access
-    local sounds = class.configs.sounds[subClass] or class.configs.sounds["default"]
-    sounds = sounds[soundType] or nil
 
-    return sounds
+---@see PLAYER_CLASS.GetConfig For calling sounds paths from a player's class.
+---@param ply Player
+---@return SoundConfig config
+function MODULE:GetSoundConfig(ply)
+    local class = ply:GetPlayerClass()
+    local subClass = ply.subClass
+
+    local config = class:GetConfig("sounds", subClass)
+
+    return config
 end
 
 if CLIENT then 
