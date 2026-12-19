@@ -1,31 +1,11 @@
 ---@class CLASS_SOUNDS : PLAYER_CLASS_MODULE
----@field sounds table<string, string>
----@field phrases table
----@field contextPhrases table
 local MODULE = hg.player_class_module:New(
     "class_sounds", 
     "Class Sounds", 
     "A module used to set-up custom phrases and sound-effects for specific classes."
 )
 
-MODULE.sounds = {}
-MODULE.phrases = {}
-MODULE.contextPhrases = {}
-
----@enum HOOK_TYPE
-MODULE.HOOK_TYPE = {
-    FOOTSTEPS = "footsteps",
-    PAIN = "pain",
-    RELOAD = "reload",
-    DEATH = "death"
-}
-MODULE.HOOKS = {
-    [MODULE.HOOK_TYPE.FOOTSTEPS] = "HG_PlayerFootstep",
-    [MODULE.HOOK_TYPE.PAIN] = "HomigradDamage",
-    [MODULE.HOOK_TYPE.RELOAD] = "HGReloading",
-    [MODULE.HOOK_TYPE.DEATH] = "PlayerClassDeath"
-}
-
+--[[
 function MODULE:Init(classConfigs)
     util.AddNetworkString("PlayCharacterPhrase")
     net.Receive("PlayCharacterPhrase", function(len, player)
@@ -58,7 +38,7 @@ function MODULE:Init(classConfigs)
 
     return true
 end
-
+]]
 
 
 ---@see PLAYER_CLASS.GetConfig For calling sounds paths from a player's class.
@@ -154,20 +134,6 @@ if CLIENT then
     ]]
 
 else 
-
-    ---This method allows us to add sound hooks to play during an event. 
-    ---By wrapping it in a method function, we can access other methods 
-    ---within the module, like `PlaySequentialSounds`
-    ---
-    ---@warning Make sure to call this method inside `Init` to use `self`.
-    ---@warning The callbacks of some hooks have different parameters
-    ---and may return different values.
-    ---@realm server
-    ---@param hookType HOOK_TYPE The event we are attaching to.
-    ---@param func function The callback function for the event running.
-    function MODULE:AddSoundHookToClass(hookType, func)
-        hook.Add(self.HOOKS[hookType], self.id .. "_" .. hookType, func)
-    end
 
     ---This method allows for a sequence of sounds to be played.
     ---
