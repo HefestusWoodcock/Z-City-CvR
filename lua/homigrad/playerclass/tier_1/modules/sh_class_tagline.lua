@@ -5,14 +5,26 @@ local MODULE = hg.player_class_module:New(
     "A module used to generate custom tagline and assign it to a player, on class assign."
 )
 
+---@alias TagsConfig { prefix: string, tags: string[] }
+
+---@param config TagsConfig
+---@return string tag
+local function GetRandomTag(config) 
+    local tags = config.tags
+
+    local tag = tags[math.random(#tags)]
+
+    return tag
+end
+
 ---Calls and returns all loaded `tags` data from the provided class.
 ---@see PLAYER_CLASS:GetConfig Calls the config category from the class.
 ---@param class PLAYER_CLASS
----@return string[] tags
-function MODULE:GetTags(class, subClass)
-    local tags = class:GetConfig("tags", subClass)
+---@return TagsConfig config
+function MODULE:GetConfig(class, subClass)
+    local config = class:GetConfig("tags", subClass)
 
-    return tags
+    return config
 end
 
 ---Generates a random tagline from a `tags` table;
@@ -57,14 +69,16 @@ if SERVER then
     ---@see GetTags For getting the tags from a player's class.
     ---@see GenerateTagline For generating new taglines from given tag(s).
     ---@param ply Player
-    ---@param data { tagline?: string }
+    ---@param data { tag?: string }
     function MODULE:On(ply, data)
         if not self:ValidatePlayer(ply) then return end
 
         local class = ply:GetPlayerClass()
         local subClass = ply.subClass
-        local data = data.tagline or self:GetTags(class, subClass)
-        local tagline = self:GenerateTagline(data)
+
+        local config = self:GetConfig(class, subClass)
+        local tag = data.tag or GetRandomTag(config)
+        local tagline = self:GenerateTagline(tag, config)
 
         self:SetPlayerName(ply, tagline)
     end
