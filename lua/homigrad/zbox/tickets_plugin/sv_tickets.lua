@@ -266,6 +266,20 @@ local function IsValidDeath(kind, victim, attacker)
     if CurTime() - state > period then return true end
 end
 
+local function NotifyPlayers(classId, amount)
+    local shouldNotify = amount % 10 == 0
+    if not shouldNotify then return end
+
+    for _, ply in ipairs(player:GetAll()) do 
+        if ply.PlayerClassName ~= classId then continue end
+
+        local msg = string.format("Careful! The ticket count for your class has reached %d.", amount)
+        ply:zChatPrint(
+            Color(0, 220, 220), "[NOTICE] ", 
+            color_white, msg)
+    end
+end
+
 ---Reduces the class tickets on death.
 ---@see If the second wind system is enabled, will run `IsValidDeath()` to see if the tickets should be reduced.
 ---@param kind "player"|"suicide"|"other"
@@ -283,7 +297,10 @@ function Hook.DeathClassify(kind, victim, attacker)
 
     local classId = victim.PlayerClassName
     local reduceAmount = ConVars.reduce_amount:GetInt()
-    SubtractClassTickets(classId, reduceAmount)
+    local amount = SubtractClassTickets(classId, reduceAmount)
+    if not amount then return end
+
+    NotifyPlayers(classId, amount)
 end
 
 ---If there are no more class tickets left, and the ticket system 
