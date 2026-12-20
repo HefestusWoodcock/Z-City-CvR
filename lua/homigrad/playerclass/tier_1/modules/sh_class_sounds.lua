@@ -1,9 +1,88 @@
 ---@class CLASS_SOUNDS : PLAYER_CLASS_MODULE
+---@alias SoundCategories "footsteps"|"pain"|"reload"|"death"
+---@alias HookTable { hookName: string, func: fun(sounds, ...) }
+---@field hooks table<SoundCategories, HookTable>
 local MODULE = hg.player_class_module:New(
     "class_sounds", 
     "Class Sounds", 
     "A module used to set-up custom phrases and sound-effects for specific classes."
 )
+
+---@alias SoundConfig { footsteps: string[], pain: string[], reload: string[], death: string[] }
+
+local VALID_HITGROUPS = {
+    [HITGROUP_HEAD] = true,
+    [HITGROUP_CHEST] = true,
+    [HITGROUP_STOMACH] = true
+}
+
+MODULE.hooks = {
+    footsteps = {
+        hookName = "HG_PlayerFootstep",
+        func = function(sounds, ply)
+            local chr = hg.GetCurrentCharacter(ply)
+
+            if ply:Alive() then
+                if IsValid(ply.FakeRagdoll) and ply:GetNetVar("lastFake") == 0 then return end
+
+                local sound = sounds[math.random(#sounds)]
+
+                local isSneaking = not ply:IsSprinting() and ( ply:KeyDown(IN_DUCK) or ply:KeyDown(IN_WALK) )
+                ply.lerpFootstep = LerpFT(0.5, ply.lerpFootstep or 60, isSneaking and 20 or 60)
+
+                chr:EmitSound(sound, ply.lerpFootstep)
+            end
+        end
+    },
+    pain = {
+        hookName = "HomigradDamage",
+        func = function(sounds, ply, _, hitgroup)
+            local chr = hg.GetCurrentCharacter(ply)
+            local org = ply.organism
+
+            local isResponsive = org and not org.otrub and ply:Alive()
+            if isResponsive then
+                local sound = sounds[math.random(#sounds)]
+
+                local cooldown = ply.painCooldown or 0
+                if VALID_HITGROUPS[hitgroup] and cooldown <= CurTime() then 
+                    chr:EmitSound(sound, 100)
+                    ply.painCooldown = CurTime() + SoundDuration(sound) + math.random(3)
+                    ply.lastPhr = sound
+                end
+            end
+        end
+    },
+    reload = {
+        hookName = "HGReloading",
+        ---@param weapon homigrad_base
+        func = function(sounds, ply, wep)
+            local chr = hg.GetCurrentCharacter(ply)
+            local org = ply.organism
+
+            local isResponsive = org and not org.otrub and ply:Alive()
+            if isResponsive and wep.ShellEject ~= "ShotgunShellEject" then 
+                local sound = sounds[math.random(#sounds)]
+
+                chr:EmitSound(sound, 100)
+                ply.phrCld = CurTime() + (SoundDuration(sound) or 0)
+                ply.lastPhr = sound
+                ply:Say("Reloading!")
+            end
+        end
+    },
+    death = {
+        hookName = "PlayerDeath",
+        func = function(sounds, ply, ply2)
+            local chr = hg.GetCurrentCharacter(ply)
+            local sound = sounds[math.random(#sounds)]
+
+            if math.random() >= 0.7 then 
+                chr:EmitSound(sound, 100)
+            end
+        end
+    },
+}
 
 --[[
 function MODULE:Init(classConfigs)
@@ -166,9 +245,32 @@ else
                     dsp, 
                     filter)
             end)
-            accumulator = accumulator + SoundDuration(phrase) * 1.1
+            accumulator = accumulator + SoundDuration(phrase) + 0.1
 
         end
+    end
+
+    function MODULE:Init(class)
+        
+        for category, hookTable in pairs(self.hooks) do 
+            local classId = class.id
+            local eventName = hookTable.hookName
+            local identifier = eventName .. "_" .. classId
+            local func = hookTable.func
+
+            hook.Add(eventName, identifier, function(ply, ...)
+                local isOfAssignedClass = class.id == ply.PlayerClassName 
+                if not (self:ValidatePlayer(ply) and isOfAssignedClass) then return end
+
+                local config = self:GetSoundConfig(ply)
+                local sounds = config[category]
+                if not sounds then return end
+
+                local args = table.Pack(...)
+                func(sounds, ply, unpack(args))
+            end)
+        end
+
     end
 
 end
