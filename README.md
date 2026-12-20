@@ -1,44 +1,39 @@
 <div align="center">
 
-# Z-City
+# Z-City CvR
 
-[![GitHub License](https://img.shields.io/github/license/uzelezz123/Z-City)](LICENSE)
-[![Steam Subscriptions](https://img.shields.io/steam/subscriptions/3657285193)](https://steamcommunity.com/sharedfiles/filedetails/?id=3657285193)
-[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/uzelezz123/Z-City)]()
-[![GitHub Repo stars](https://img.shields.io/github/stars/uzelezz123/Z-City?style=flat)](https://github.com/uzelezz123/Z-City)
-![Discord](https://img.shields.io/discord/1271789595125743727)
+[![GitHub License](https://img.shields.io/github/license/HefestusWoodcock/Z-City-CvR)](LICENSE)
 
-*Z-City is a GMod addon which modifies character damage and controls. It also features its own custom weapon base and a dedicated gamemode.*
+*A modified version of Z-City, a GMod addon and gamemode for character damage, controls and its own weapon base, extended into a custom HL2RP gamemode.*
 
 </div>
 
 ---
 
-## 🔗 Resources & Links
+## 🔗 Original project
 
-- **[🎮 Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3657285193)** - Stable version
-- **[⚙️ 8bit module](https://github.com/uzelezz123/8bit_zcity)** - Compiled version is located in `lua/bin` directory of **this** repository
+This repository is based on **[Z-City](https://github.com/uzelezz123/Z-City)** by uzelezz123 and its contributors. All credit for the original work, which this version builds on, goes to them.
 
-### 🧩 Optional RPC Modules (for clients):
-- **[⚙️ Steam Rich Presence](https://github.com/YuRaNnNzZZ/gmcl_steamrichpresencer/releases/tag/2023.07.20)**
-- **[⚙️ Discord Rich Presence](https://github.com/fluffy-servers/gmod-discord-rpc/releases/tag/1.2.1)**
+- **[🎮 Original on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3657285193)**
+- **[⚙️ 8bit module](https://github.com/uzelezz123/8bit_zcity)** - used by the original project
 
 ---
 
-## 📦 Versioning
+## 🛠️ What's different
 
-**Current version:** `1.4.2`
+This is a modified version, and it has diverged substantially from the original. Changes made here (2026 onwards) are recorded in this repository's commit history. They include:
 
-Our versioning system follows the **`A.B.cc`** format:
-* **`A`** - Global updates
-* **`B`** - New mechanics and gameplay changes
-* **`cc`** - Fixes and other minor improvements
+- A plugin system (`ZBox`) with ConVar-driven plugins, such as ticket-based respawns, kill credit, and map cleanup.
+- A registry-based architecture for player classes and class modules.
+- Class loadouts, squads, and Combine/Overwatch HUD systems.
+
+Anything not listed here is probably still the original's work.
 
 ---
 
-## 💖 Support Us
+## 💖 Support the original authors
 
-If you want to support the development, you can use the links below:
+If you find this project useful, please support the people who made Z-City. **These donation links belong to the original authors, not to this fork**:
 
 **Donations:**
 - [💳 YooMoney](https://yoomoney.ru/fundraise/17GFEQH326Q.250101) 
@@ -55,4 +50,4 @@ If you want to support the development, you can use the links below:
 
 ## 📜 License
 
-This project is open-source and shared under the **GNU AGPL-3** license. Head over to the [License](LICENSE) file for more information.
+Like the original, this project is open-source and shared under the **GNU AGPL-3** license. See the [License](LICENSE) file for the full text.
