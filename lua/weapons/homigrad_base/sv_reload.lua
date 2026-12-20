@@ -29,8 +29,9 @@ function SWEP:OnCantReload()
 end
 
 function SWEP:ReloadStart()
+	if not self or not IsValid(self:GetOwner()) then return end
 	self:SetHold(self.ReloadHold or self.HoldType)
-	hook.Run("HGReloading", self)
+	hook.Run("HGReloading", self:GetOwner(), self)
 	--if self.ReloadSound then self:GetOwner():EmitSound(self.ReloadSound, 60, 100, 0.8, CHAN_AUTO) end
 end
 
