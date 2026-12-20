@@ -49,6 +49,7 @@ end
 ---Runs the `ZBoxEnd` hook event.
 function ZBox.Disable()
     for _id, plugin in pairs(ZBox.Plugins) do 
+        --[[
         for name, conVar in pairs(plugin.ConVars) do
             local params = {}
 
@@ -59,6 +60,7 @@ function ZBox.Disable()
 
             plugin.ConVars[name] = params
         end
+        ]]
 
         for eventName, _ in pairs(plugin.Hooks) do 
             local identifier = eventName .. plugin.Name
