@@ -1,19 +1,93 @@
 {
     "default": {
         "models": {
-            "models/wststr/hlvr/metrocop/metrocop_update_pm.mdl": {
-                "name": "Standard Issue Civil Protection Uniform",
-                "bodygroups": [0, 0, 0, 1, 0, 0, 0, 0, 0]
+            "models/wststr/urban_metropolice/male_": {
+                "count": 16,
+                "ignoreCount": { "13": true, "14": true},
+                "name": "Male",
+                "bodygroups": [2, 0, false, false, 0, 0, false, false, false]
+            },
+            "models/wststr/urban_metropolice/female_": {
+                "count": 25,
+                "ignoreCount": {
+                    "5": true,
+                    "8": true,
+                    "9": true,
+                    "10": true,
+                    "12": true,
+                    "13": true,
+                    "14": true,
+                    "15": true,
+                    "16": true,
+                    "20": true,
+                    "21": true,
+                    "22": true,
+                    "23": true
+                },
+                "name": "Female",
+                "bodygroups": [2, 0, false, false, 0, 0, false, false, false]
+            }
+        },
+        "color": { "r": 0, "g": 140, "b": 155 }
+    },
+    "sgt": {
+        "models": {
+            "models/wststr/urban_metropolice/male_": {
+                "count": 16,
+                "ignoreCount": { "13": true, "14": true},
+                "name": "Male",
+                "bodygroups": [2, 1, false, false, 0, 0, false, false, false]
+            },
+            "models/wststr/urban_metropolice/female_": {
+                "count": 25,
+                "ignoreCount": {
+                    "5": true,
+                    "8": true,
+                    "9": true,
+                    "10": true,
+                    "12": true,
+                    "13": true,
+                    "14": true,
+                    "15": true,
+                    "16": true,
+                    "20": true,
+                    "21": true,
+                    "22": true,
+                    "23": true
+                },
+                "name": "Female",
+                "bodygroups": [2, 1, false, false, 0, 0, false, false, false]
             }
         },
         "color": { "r": 0, "g": 140, "b": 155 }
     },
     "lt": {
         "models": {
-            "models/wststr/hlvr/metrocop/metrocop_update_pm.mdl": {
-                "name": "Elite Issue Civil Protection Uniform",
-                "skin": 5,
-                "bodygroups": [0, 0, 3, 9, 0, 0, 0, 0, 0]
+            "models/wststr/urban_metropolice/male_": {
+                "count": 16,
+                "ignoreCount": { "13": true, "14": true},
+                "name": "Male",
+                "bodygroups": [2, 1, false, false, 0, 0, false, false, false]
+            },
+            "models/wststr/urban_metropolice/female_": {
+                "count": 25,
+                "ignoreCount": {
+                    "5": true,
+                    "8": true,
+                    "9": true,
+                    "10": true,
+                    "12": true,
+                    "13": true,
+                    "14": true,
+                    "15": true,
+                    "16": true,
+                    "20": true,
+                    "21": true,
+                    "22": true,
+                    "23": true
+                },
+                "name": "Female",
+                "bodygroups": [2, 1, false, false, 0, 0, false, false, false]
             }
         },
         "color": { "r": 0, "g": 140, "b": 155 }
