@@ -1,7 +1,7 @@
 ---@class CLASS_HUD : PLAYER_CLASS_MODULE
 ---@field frt number
----@field colors table<string, Color>
----@field screenspaceEffects table<string, function>
+---@alias FuncTable table<string, function>
+---@field hooks { screenspace: FuncTable, halo: FuncTable, element: FuncTable, translucent: FuncTable }
 local MODULE = hg.player_class_module:New(
     "class_hud",
     "Class Hud",
@@ -9,6 +9,12 @@ local MODULE = hg.player_class_module:New(
 )
 
 MODULE.frt = FrameTime() * 5
+MODULE.hooks = {
+    screenspace = { },
+    halo = { },
+    element = { },
+    translucent = { }
+}
 
 MODULE.EFFECT_TYPE = {
     SCREENSPACE = "screenspace",
@@ -29,27 +35,16 @@ local REMOVE_FUNCS = {
     [MODULE.EFFECT_TYPE.TRANSLUCENT] = "RemoveTransluscentRenderables"
 }
 
-MODULE.colors = {}
-
-MODULE.screenspace = {}
-MODULE.halos = {}
-MODULE.elements = {}
-MODULE.translucent = {}
-
-MODULE.toggles = {}
-
 if CLIENT then
 
     ---Takes a given client-side render function, and wraps
     ---a player class validation to it.
     ---@param func function
     ---@return function wrappedFunc
-    function MODULE:ValidateHUD(func, ...)
-        return function(...)
-            local bVal = self:ValidatePlayer(LocalPlayer())
-
-            if bVal == true then 
-                func(...)
+    function MODULE:WrapClassValidationTo(func)
+        return function()
+            if self:ValidatePlayer(LocalPlayer()) then 
+                func()
             end
         end
     end
@@ -60,7 +55,10 @@ if CLIENT then
     ---@param onToggle fun(enabled: boolean) A function that runs on change.
     ---@param default boolean The default state of the toggle.
     ---@return ConVar convar
+    ---@deprecated Needs a rewrite as old implementation would encounter issues with toggled states.
     function MODULE:CreateToggleEffect(identifier, effects, onToggle, default)
+        if true then error("Method is deprecated; marked for rewrite.") end
+
         for _, e in ipairs(effects) do 
             if not ADD_FUNCS[e.flag] then 
                 error(string.format(
@@ -85,7 +83,7 @@ if CLIENT then
             applied = enabled
         end
 
-        self.toggles[identifier] = { effects = effects, apply = ApplyState }
+        -- self.toggles[identifier] = { effects = effects, apply = ApplyState }
 
         ApplyState(default or false)
 
@@ -98,137 +96,175 @@ if CLIENT then
         end
     end
 
+    ---@param category "screenspace" | "halo" | "element" | "translucent"
+    ---@param identifier string
+    ---@param func function
+    function MODULE:AddHookFunc(category, identifier, func)
+        local hookFuncs = self.hooks[category]
+
+        hookFuncs[identifier] = self:WrapClassValidationTo(func) 
+    end
+
+    ---@param category "screenspace" | "halo" | "element" | "translucent"
+    ---@param identifier string
+    function MODULE:RemoveHookFunc(category, identifier)
+        local hookFuncs = self.hooks[category]
+
+        hookFuncs[identifier] = nil
+    end
+
+    ---@param category "screenspace" | "halo" | "element" | "translucent"
+    ---@param identifier string
+    function MODULE:GetHookFunc(category, identifier)
+        local hookFuncs = self.hooks[category]
+
+        local func = hookFuncs[identifier]
+
+        return func
+    end
+
     ---Adds a new screenspace effect to be rendered.
     ---@param identifier string Name of the effect.
     ---@param func function The rendering function to be passed over.
     function MODULE:AddScreenspaceEffect(identifier, func)
-        if self.screenspace[identifier] then 
+        if self:GetHookFunc("screenspace", identifier) then 
             error(string.format(
                 "Screenspace effect with name %s already exist for %s.", 
                 identifier, 
                 self.name))
         end
 
-        self.screenspace[identifier] = self:ValidateHUD(func)
+        self:AddHookFunc("screenspace", identifier, func)
     end
 
     ---Removes a screenspace effect from the render pool.
     ---@param identifier string Name of the effect.
     function MODULE:RemoveScreenspaceEffect(identifier)
-        if not self.screenspace[identifier] then 
+        if not self:GetHookFunc("screenspace", identifier) then 
             error(string.format(
                 "Screenspace effect with name %s could not be found for %s.", 
                 identifier, 
                 self.name))
         end
 
-        self.screenspace[identifier] = nil
+        self:RemoveHookFunc("screenspace", identifier)
     end
 
     ---Adds a new screenspace effect to be rendered.
     ---@param identifier string Name of the effect.
     ---@param func function The rendering function to be passed over.
     function MODULE:AddHalo(identifier, func)
-        if self.halos[identifier] then 
+        if self:GetHookFunc("halo", identifier) then 
             error(string.format(
                 "Screenspace effect with name %s already exist for %s.", 
                 identifier, 
                 self.name))
         end
 
-        self.halos[identifier] = self:ValidateHUD(func)
+        self:AddHookFunc("halo", identifier, func)
     end
 
     ---Removes a screenspace effect from the render pool.
     ---@param identifier string Name of the effect.
     function MODULE:RemoveHalo(identifier)
-        if not self.halos[identifier] then 
+        if not self:GetHookFunc("halo", identifier) then 
             error(string.format(
                 "Screenspace effect with name %s could not be found for %s.", 
                 identifier, 
                 self.name))
         end
 
-        self.halos[identifier] = nil
+        self:RemoveHookFunc("halo", identifier)
     end
 
     ---Adds a new HUD element to be rendered.
     ---@param identifier string Name of the element.
     ---@param func function The rendering function to be passed over.
     function MODULE:AddHUDElement(identifier, func) 
-        if self.elements[identifier] then 
+        if self:GetHookFunc("element", identifier) then 
             error(string.format(
                 "Screenspace effect with name %s already exist for %s.", 
                 identifier, 
                 self.name))
         end
 
-        self.elements[identifier] = self:ValidateHUD(func)
+        self:AddHookFunc("element", identifier, func)
     end
 
     ---Removes a hud element from the HUD render pool.
     ---@param identifier string Name of the element
     function MODULE:RemoveHUDElement(identifier)
-        if not self.elements[identifier] then 
+        if not self:GetHookFunc("element", identifier) then 
             error(string.format(
                 "Screenspace effect with name %s could not be found for %s.", 
                 identifier, 
                 self.name))
         end
 
-        self.elements[identifier] = nil
+        self:RemoveHookFunc("element", identifier)
     end
 
+    ---@param identifier string
+    ---@param func fun( bDrawingDepth: boolean, bDrawingSkybox: boolean, isDraw3DSkybox: boolean)
     function MODULE:AddTransluscentRenderables(identifier, func)
-        if self.elements[identifier] then 
+        if self:GetHookFunc("translucent", identifier) then 
             error(string.format(
                 "Screenspace effect with name %s already exist for %s.", 
                 identifier, 
                 self.name))
         end
 
-        self.translucent[identifier] = self:ValidateHUD(func)
+        self:AddHookFunc("translucent", identifier, func)
     end
 
     function MODULE:RemoveTransluscentRenderables(identifier)
-        if not self.elements[identifier] then 
+        if not self:GetHookFunc("translucent", identifier) then 
             error(string.format(
                 "Screenspace effect with name %s could not be found for %s.", 
                 identifier, 
                 self.name))
         end
 
-        self.translucent[identifier] = nil
+        self:RemoveHookFunc("translucent", identifier)
     end
 
     function MODULE:On(player)
         local client = LocalPlayer()
-        
-        local idScreenspace = string.format("%s Screenspace", self.name)
-        local idHalo = string.format("%s Halos", self.name)
-        local idHUD = string.format("%s HUD", self.name)
-        local idTransluscent = string.format("%s Translucent", self.name)
 
-        hook.Add("RenderScreenspaceEffects", idScreenspace, function()
+        local screenspace = self.hooks.screenspace
+        local halos = self.hooks.halo
+        local elements = self.hooks.element
+        local transluscent = self.hooks.translucent
+        
+        local screenspaceId = self.name .. "Screenspace"
+        local haloId = self.name .. "Halo"
+        local elementId = self.name .. "Element"
+        local transluscentId = self.name .. "Transluscent"
+
+        hook.Add("RenderScreenspaceEffects", screenspaceId, function()
             if not client:Alive() then return end
-            for _, effect in pairs(self.screenspace) do
+
+            for _, effect in pairs(screenspace) do
                 if not isfunction(effect) then continue end
                 effect()
             end
         end)
 
-        hook.Add("PreDrawHalos", idHalo, function()
+        hook.Add("PreDrawHalos", haloId, function()
             if not client:Alive() then return end
-            for _, halo in pairs(self.halos) do 
+
+            for _, halo in pairs(halos) do 
                 if not isfunction(halo) then continue end
                 halo()
             end
         end)
 
-        hook.Add("HUDPaint", idHUD, function()
+        hook.Add("HUDPaint", elementId, function()
+            if not client:Alive() then return end
+
             render.PushFilterMag(TEXFILTER.ANISOTROPIC)
             render.PushFilterMin(TEXFILTER.ANISOTROPIC)
-            for _, element in pairs(self.elements) do
+            for _, element in pairs(elements) do
                 if not isfunction(element) then continue end
                 element()
             end
@@ -236,8 +272,10 @@ if CLIENT then
             render.PopFilterMin()
         end)
 
-        hook.Add("PostDrawTranslucentRenderables", idTransluscent, function( bDepth, bSkybox, isDraw3DSkybox)
-            for _, renderFunc in pairs(self.translucent) do 
+        hook.Add("PostDrawTranslucentRenderables", transluscentId, function( bDepth, bSkybox, isDraw3DSkybox)
+            if not client:Alive() then return end
+
+            for _, renderFunc in pairs(transluscent) do 
                 if not isfunction(renderFunc) then continue end
                 renderFunc(bDepth, bSkybox, isDraw3DSkybox)
             end
@@ -245,19 +283,15 @@ if CLIENT then
     end
 
     function MODULE:Off(player)
-        local idScreenspace = string.format("%s Screenspace", self.name)
-        local idHalo = string.format("%s Halos", self.name)
-        local idHUD = string.format("%s HUD", self.name)
-        local idTransluscent = string.format("%s Translucent", self.name)
+        local screenspaceId = self.name .. "Screenspace"
+        local haloId = self.name .. "Halo"
+        local elementId = self.name .. "Element"
+        local transluscentId = self.name .. "Transluscent"
 
-        for _, toggle in pairs(self.toggles) do 
-            toggle.apply(false)
-        end
-
-        hook.Remove("RenderScreenspaceEffects", idScreenspace)
-        hook.Remove("PreDrawHalos", idHalo)
-        hook.Remove("HUDPaint", idHUD)
-        hook.Remove("PostDrawTranslucentRenderables", idTransluscent)
+        hook.Remove("RenderScreenspaceEffects", screenspaceId)
+        hook.Remove("PreDrawHalos", haloId)
+        hook.Remove("HUDPaint", elementId)
+        hook.Remove("PostDrawTranslucentRenderables", transluscentId)
     end
 
 end

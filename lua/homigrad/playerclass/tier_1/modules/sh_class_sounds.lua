@@ -1,31 +1,90 @@
 ---@class CLASS_SOUNDS : PLAYER_CLASS_MODULE
----@field sounds table<string, string>
----@field phrases table
----@field contextPhrases table
+---@alias SoundCategories "footsteps"|"pain"|"reload"|"death"
+---@alias HookTable { hookName: string, func: fun(sounds, ...) }
+---@field hooks table<SoundCategories, HookTable>
 local MODULE = hg.player_class_module:New(
     "class_sounds", 
     "Class Sounds", 
     "A module used to set-up custom phrases and sound-effects for specific classes."
 )
 
-MODULE.sounds = {}
-MODULE.phrases = {}
-MODULE.contextPhrases = {}
+---@alias SoundConfig { footsteps: string[], pain: string[], reload: string[], death: string[] }
 
----@enum HOOK_TYPE
-MODULE.HOOK_TYPE = {
-    FOOTSTEPS = "footsteps",
-    PAIN = "pain",
-    RELOAD = "reload",
-    DEATH = "death"
-}
-MODULE.HOOKS = {
-    [MODULE.HOOK_TYPE.FOOTSTEPS] = "HG_PlayerFootstep",
-    [MODULE.HOOK_TYPE.PAIN] = "HomigradDamage",
-    [MODULE.HOOK_TYPE.RELOAD] = "HGReloading",
-    [MODULE.HOOK_TYPE.DEATH] = "PlayerClassDeath"
+local VALID_HITGROUPS = {
+    [HITGROUP_HEAD] = true,
+    [HITGROUP_CHEST] = true,
+    [HITGROUP_STOMACH] = true
 }
 
+MODULE.hooks = {
+    footsteps = {
+        hookName = "HG_PlayerFootstep",
+        func = function(sounds, ply)
+            local chr = hg.GetCurrentCharacter(ply)
+
+            if ply:Alive() then
+                if IsValid(ply.FakeRagdoll) and ply:GetNetVar("lastFake") == 0 then return end
+
+                local sound = sounds[math.random(#sounds)]
+
+                local isSneaking = not ply:IsSprinting() and ( ply:KeyDown(IN_DUCK) or ply:KeyDown(IN_WALK) )
+                ply.lerpFootstep = LerpFT(0.5, ply.lerpFootstep or 60, isSneaking and 20 or 60)
+
+                chr:EmitSound(sound, ply.lerpFootstep)
+            end
+        end
+    },
+    pain = {
+        hookName = "HomigradDamage",
+        func = function(sounds, ply, _, hitgroup)
+            local chr = hg.GetCurrentCharacter(ply)
+            local org = ply.organism
+
+            local isResponsive = org and not org.otrub and ply:Alive()
+            if isResponsive then
+                local sound = sounds[math.random(#sounds)]
+
+                local cooldown = ply.painCooldown or 0
+                if VALID_HITGROUPS[hitgroup] and cooldown <= CurTime() then 
+                    chr:EmitSound(sound, 100)
+                    ply.painCooldown = CurTime() + SoundDuration(sound) + math.random(3)
+                    ply.lastPhr = sound
+                end
+            end
+        end
+    },
+    reload = {
+        hookName = "HGReloading",
+        ---@param weapon homigrad_base
+        func = function(sounds, ply, wep)
+            local chr = hg.GetCurrentCharacter(ply)
+            local org = ply.organism
+
+            local isResponsive = org and not org.otrub and ply:Alive()
+            if isResponsive and wep.ShellEject ~= "ShotgunShellEject" then 
+                local sound = sounds[math.random(#sounds)]
+
+                chr:EmitSound(sound, 100)
+                ply.phrCld = CurTime() + (SoundDuration(sound) or 0)
+                ply.lastPhr = sound
+                ply:Say("Reloading!")
+            end
+        end
+    },
+    death = {
+        hookName = "PlayerDeath",
+        func = function(sounds, ply, ply2)
+            local chr = hg.GetCurrentCharacter(ply)
+            local sound = sounds[math.random(#sounds)]
+
+            if math.random() >= 0.7 then 
+                chr:EmitSound(sound, 100)
+            end
+        end
+    },
+}
+
+--[[
 function MODULE:Init(classConfigs)
     util.AddNetworkString("PlayCharacterPhrase")
     net.Receive("PlayCharacterPhrase", function(len, player)
@@ -58,21 +117,19 @@ function MODULE:Init(classConfigs)
 
     return true
 end
+]]
 
----Goes through a player's class configs and returns the sound table
----for the wanteds sound type.
----@param player Player The player whose class is being accessed for sound files.
----@param soundType string The type of sounds.
----@return string[] sounds
-function MODULE:GetSounds(player, soundType)
-    local class = player:GetPlayerClass()
-    local subClass = player.subClass
 
-    ---@diagnostic disable-next-line:unchecked-nil-access
-    local sounds = class.configs.sounds[subClass] or class.configs.sounds["default"]
-    sounds = sounds[soundType] or nil
+---@see PLAYER_CLASS.GetConfig For calling sounds paths from a player's class.
+---@param ply Player
+---@return SoundConfig config
+function MODULE:GetSoundConfig(ply)
+    local class = ply:GetPlayerClass()
+    local subClass = ply.subClass
 
-    return sounds
+    local config = class:GetConfig("sounds", subClass)
+
+    return config
 end
 
 if CLIENT then 
@@ -157,20 +214,6 @@ if CLIENT then
 
 else 
 
-    ---This method allows us to add sound hooks to play during an event. 
-    ---By wrapping it in a method function, we can access other methods 
-    ---within the module, like `PlaySequentialSounds`
-    ---
-    ---@warning Make sure to call this method inside `Init` to use `self`.
-    ---@warning The callbacks of some hooks have different parameters
-    ---and may return different values.
-    ---@realm server
-    ---@param hookType HOOK_TYPE The event we are attaching to.
-    ---@param func function The callback function for the event running.
-    function MODULE:AddSoundHookToClass(hookType, func)
-        hook.Add(self.HOOKS[hookType], self.id .. "_" .. hookType, func)
-    end
-
     ---This method allows for a sequence of sounds to be played.
     ---
     ---The parameters sent over match the internal `EmitSound()`.
@@ -202,9 +245,32 @@ else
                     dsp, 
                     filter)
             end)
-            accumulator = accumulator + SoundDuration(phrase) * 1.1
+            accumulator = accumulator + SoundDuration(phrase) + 0.1
 
         end
+    end
+
+    function MODULE:Init(class)
+        
+        for category, hookTable in pairs(self.hooks) do 
+            local classId = class.id
+            local eventName = hookTable.hookName
+            local identifier = eventName .. "_" .. classId
+            local func = hookTable.func
+
+            hook.Add(eventName, identifier, function(ply, ...)
+                local isOfAssignedClass = class.id == ply.PlayerClassName 
+                if not (self:ValidatePlayer(ply) and isOfAssignedClass) then return end
+
+                local config = self:GetSoundConfig(ply)
+                local sounds = config[category]
+                if not sounds then return end
+
+                local args = table.Pack(...)
+                func(sounds, ply, unpack(args))
+            end)
+        end
+
     end
 
 end

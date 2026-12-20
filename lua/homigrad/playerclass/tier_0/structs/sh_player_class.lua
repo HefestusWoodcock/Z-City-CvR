@@ -51,18 +51,14 @@ end
 ---@overload fun(configName: string, subClass: string)
 ---@param configName string
 ---@param subClass string
----@return table config
+---@return table? config Returns `nil` if no config exists.
 function PLAYER_CLASS:GetConfig(configName, subClass)
     local configs = self.configs
 
-    local config
-    if not subClass then 
-        config = configs[configName]
-        if config["default"] then config = config["default"] end
-    else 
-        config = configs[configName]
-        config = config[subClass] or config["default"]
-    end
+    local config = configs[configName]
+    if not config then return nil end
+
+    config = config[subClass or "default"] or config["default"] or config
 
     return config
 end
@@ -206,8 +202,6 @@ function PLAYER_CLASS:On(ply, data)
     end
 
     RunModuleMethod(self.modules, "On", ply, data)
-
-    registry:AddAssignee(self.id, ply)
 end
 
 ---Player class event method that runs when player is deassigned from the class.
@@ -222,8 +216,6 @@ function PLAYER_CLASS:Off(ply)
     end
 
     RunModuleMethod(self.modules, "Off", ply)
-
-    registry:RemoveAssignee(self.id, ply)
 end
 
 ---Player class event method that runs when a player kills another player of the same class.

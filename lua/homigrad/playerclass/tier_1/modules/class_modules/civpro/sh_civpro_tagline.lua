@@ -5,7 +5,7 @@ local CLASS_TAGLINE = registry:GetPlayerClassModule("class_tagline")
 
 ---@class CIVPRO_TAGLINE : CLASS_TAGLINE
 local MODULE = hg.player_class_module:New(
-    "civpro_taglines",
+    "civpro_tagline",
     "Civil Protection Taglines",  
     "This module generates taglines for Civil Protection units.",
     CLASS_TAGLINE
@@ -21,61 +21,53 @@ local PREFIX_CONVERSIONS = {
     ["LT"] = "Lieutenant"
 }
 
-local HELMETS = {
-    ["models/dannio/pmcitizen/urbanmetrocop/male_merged.mdl"] = {
-        [3] = { [0] = true, [6] = true }
-    },
-    ["models/dannio/pmcitizen/urbanmetrocop/female_merged.mdl"] = {
-        [3] = { [0] = true, [6] = true }
-    }
-}
-
 ---Returns a random number string.
 ---@param max number
 ---@return string number
 local function RandomNumber(max) 
     local number = math.random(max)
     local isSingle = number / 10 < 1
+    local isDouble = number / 100 < 1
 
-    return (isSingle and "0" or "") .. number
+    number = (isSingle and "00") or (isDouble and "0") or "" .. number
+
+    return number
 end
 
-local function IsMasked(ply) 
-    local model = ply:GetModel()
-    local bodyGroups = HELMETS[model]
-    if not bodyGroups then return true end 
+local isMasked = false
+local name = ""
+local function IsMasked(ply)
+    local helmet = ply.armors["head"]
 
-    for bodyGroupId, subModels in pairs(bodyGroups) do 
-        local subModelId = ply:GetBodygroup(bodyGroupId)
-        
-        return subModels[subModelId]
-    end
+    local isMasked = helmet or false
+
+    return isMasked
 end
 
-function MODULE:On(ply, data)
-    local class = ply:GetPlayerClass()
-    local subClass = ply.subClass
+function MODULE:GenerateTagline(tag, config)
+    local prefix = config.prefix
 
-    ---@type CombineTags
-    local civproTags = self:GetTags(class, subClass)
+    print("ran")
 
-    local prefix = civproTags.prefix
-    local tags = civproTags.tags
-    local isMasked = IsMasked(ply)
-
-    local tagLine
+    local tagline
     if isMasked then 
-        local tag = data.tagLine or self:GenerateTagline(tags)
-        tagLine = string.format(
-            "%s:%s-%s", 
-            prefix,
-            string.upper(tag),
-            RandomNumber(99))
-    else
-        local name = ply:GetNWString("PlayerName")
+        local serial = RandomNumber(999)
+        tagline = string.format("%s:%s-%s", prefix, string.upper(tag), serial)
+    else 
         local title = PREFIX_CONVERSIONS[prefix]
-        tagLine = title .. " " .. name
+        tagline = string.format("%s %s", title, name)
     end
 
-    self:Super("On", ply, { tagLine = tagLine })
+    return tagline
+end
+
+if SERVER then 
+
+    function MODULE:On(ply, data)
+        isMasked = IsMasked(ply)
+        name = ply:GetNWString("PlayerName", ply:Nick())
+
+        self:Super("On", ply, data)
+    end
+
 end

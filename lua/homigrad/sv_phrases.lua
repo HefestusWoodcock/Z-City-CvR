@@ -562,11 +562,10 @@ hook.Add("HarmDone", "MateDead", function(attacker, victim, amt)
 	end
 end)
 
-hook.Add("HGReloading", "Perezaryad", function(wep)
+hook.Add("HGReloading", "Perezaryad", function(ply, wep)
 	if CLIENT then return end
-	local ply = wep:GetOwner()
-	if !IsValid(ply) then return end
-	
+	if not ply:IsPlayer() then return end
+
 	local playerClass = ply.PlayerClassName
 	if !(playerClass == "terrorist" or playerClass == "nationalguard" or playerClass == "swat") then return end
 	

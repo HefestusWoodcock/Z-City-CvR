@@ -12,62 +12,72 @@ local MODULE = hg.player_class_module:New(
 )
 
 local HELMETS = {
-    ["models/dannio/pmcitizen/urbanmetrocop/male_merged.mdl"] = {
-        ["default"] = { [1] = 9, [3] = 4 },
-        ["lt"] = { [1] = 9, [3] = 5 }
-    },
-    ["models/dannio/pmcitizen/urbanmetrocop/female_merged.mdl"] = {
-        ["default"] = { [1] = 5, [3] = 4 },
-        ["lt"] = { [1] = 5, [3] = 5 }
-    }
+    metrocop_helmet = { [2] = 5 }
 }
 
-local GOOGLES = {
-    ["models/wststr/hlvr/metrocop/metrocop_update_pm.mdl"] = 4
+local ARMORS = {
+    none = { [1] = 2, [5] = 0 },
+    metrocop_armor = { [1] = 0, [5] = 0},
+    metrocop_heavy_armor = { [1] = 2, [5] = 1 }
 }
 
-function MODULE:On(player, data)
-    self:Super("On", player, data)
+---Generates a table of models based on the data given.
+---@param modelData RebelModelTable
+---@return ModelTable models
+local function GenerateModelsTable(modelData)
+    local models = {}
 
-    local subClass = player.subClass
-    local model = player:GetModel()
-    local bodyGroupsTbl = HELMETS[model]
-    local helmet = player.armors["head"]
-    if helmet and bodyGroupsTbl then 
-        local bodyGroups = bodyGroupsTbl[subClass] or bodyGroupsTbl["default"]
+    for model, data in pairs(modelData) do 
+        for i = 1, data.count do
+            -- Have to do this ugly thing cause modelers skip numbers.
+            if data.ignoreCount and data.ignoreCount[i] then continue end
+            local isSingle = i / 10 < 1
+            local number = (isSingle and "0" or "") .. i
+            local postFix = data.postFix or ""
+
+            local modelPath 
+                = string.format("%s%s%s.mdl", model, number, postFix)
+
+            models[modelPath] = {
+                name = data.name .. number,
+                skin = data.skin or nil,
+                bodygroups = data.bodygroups or nil,
+                mats = data.mats or nil
+            }
+        end
+    end
+
+    return models
+end
+
+function MODULE:GetAppearances(class, subClass)
+    ---@type RebelAppearances
+    local appearances = self:Super("GetAppearances", class, subClass)
+
+    local newAppearances = { }
+
+    newAppearances.models = GenerateModelsTable(appearances.models)
+    newAppearances.color = appearances.color
+
+    return newAppearances
+end
+
+function MODULE:On(ply, data)
+    self:Super("On", ply, data)
+
+    local helmet = ply.armors["head"]
+    if helmet then 
+        local bodyGroups = HELMETS[helmet]
         for bodyGroupId, subModelId in pairs(bodyGroups) do 
-            player:SetBodygroup(bodyGroupId, subModelId)
+            ply:SetBodygroup(bodyGroupId, subModelId)
+        end
+    end
+
+    local armor = ply.armors["torso"] or "none"
+    if armor then 
+        local bodyGroups = ARMORS[armor]
+        for bodyGroupId, subModelId in pairs(bodyGroups) do 
+            ply:SetBodygroup(bodyGroupId, subModelId)
         end
     end
 end
-
-if SERVER then 
-    function MODULE:PlayerDeath(player)
-        local chr = hg.GetCurrentCharacter(player)
-        local model = chr:GetModel()
-        local subModelId = chr:GetBodygroup(GOOGLES[model])
-        if not subModelId then return end
-
-        if subModelId % 2 == 1 then
-            subModelId = subModelId - 1
-            chr:SetBodygroup(GOOGLES[model], subModelId)
-        end
-    end
-end
-
---[[
-function CIVPRO_APPEARANCE:Think(player)
-    local model = player:GetModel()
-    local subModelId = player:GetBodygroup(GOOGLES[model])
-    if not subModelId then return end
-
-    local nvg = LocalPlayer():GetNWBool("NVG", false)
-    if nvg and subModelId % 2 == 0 then 
-        subModelId = subModelId + 1
-        player:SetBodygroup(GOOGLES[model], subModelId)
-    elseif subModelId % 2 == 1 then
-        subModelId = subModelId - 1
-        player:SetBodygroup(GOOGLES[model], subModelId)
-    end
-end
-]]

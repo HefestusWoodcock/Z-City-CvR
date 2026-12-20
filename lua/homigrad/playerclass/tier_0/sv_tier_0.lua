@@ -22,10 +22,12 @@ function Player:SetPlayerClass(classId, subClass, data)
 	end
 
 	self:PlayerClassEvent("Off")
+	registry:RemoveAssignee(class.id, self)
 
 	self.PlayerClassName = classId
 	self.subClass = class.subClasses[subClass] or "default"
 	self:PlayerClassEvent("On", data)
+	registry:AddAssignee(classId, self)
 
 	net.Start("SetupClass")
 		net.WritePlayer(self)
