@@ -16,7 +16,7 @@ COMBINE.subClasses = {
     suppressor = true
 }
 COMBINE.modules = {
-    "combine_sounds",
+    "class_sounds",
     "class_loadout",
     "class_appearance",
     "combine_tagline",
