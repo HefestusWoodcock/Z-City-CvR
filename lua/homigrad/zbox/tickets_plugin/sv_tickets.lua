@@ -69,6 +69,12 @@ local ConVars = PLUGIN.ConVars
 PLUGIN.Hooks = {}
 local Hook = PLUGIN.Hooks
 
+local DISABLED_CLASSES = {
+    gamemaster = true,
+    overwatch = true,
+    default = true
+}
+
 local tickets = {}
 ---Used to record when a player entity has entered the second wind state
 ---and be compared later to see if they are still under its effect.
@@ -334,12 +340,6 @@ function Hook.Think()
     end
 end
 
-
-local DISABLED_CLASSES = {
-    gamemaster = true,
-    overwatch = true,
-    default = true
-}
 ---Generates the base ticket amount for all classes, with a few exceptions in `DISABLED_CLASSES`.
 ---
 ---Creates two new CVarChangeCallback functions for `enabled` and `base_amount` to update the
