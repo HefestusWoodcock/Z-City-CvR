@@ -1,3 +1,6 @@
+if true then return end
+---@diagnostic disable
+
 ---@type CLASS_SOUNDS
 local CLASS_SOUNDS = hg.module:GetType("class_module"):GetRegistered("class_sounds")
 
