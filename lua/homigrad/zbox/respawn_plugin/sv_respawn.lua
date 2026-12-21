@@ -11,7 +11,7 @@ PLUGIN.Name = "Respawn"
 PLUGIN.ConVars = {
     enabled = {
         value = 1,
-        helptext = "Enables disabling respawn when ticket count is at 0 (or lower).",
+        helptext = "Enables the respawn plugin for players with assigned classes.",
         min = 0,
         max = 1
     },
