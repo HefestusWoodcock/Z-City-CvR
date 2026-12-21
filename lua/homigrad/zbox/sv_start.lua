@@ -79,6 +79,15 @@ hook.Add("InitPostEntity", "InitZBox", function()
     end
 end)
 
+hook.Add("ShutDown", "ShutDownZBox", function()
+    if engine.ActiveGamemode() == "sandbox" and enabled:GetBool() then
+        ZBox.Disable()
+        -- Has to be called here due to timers not running after the Lua environment has ended.
+        local shutdown = true
+        hook.Run("ZBoxEnd", shutdown)
+    end
+end)
+
 ---Disables or enables the ZBox system on `zbox_enabled` ConVar change.
 cvars.AddChangeCallback(enabled:GetName(), function(_, oldValue, newValue)
     if oldValue == newValue then return end

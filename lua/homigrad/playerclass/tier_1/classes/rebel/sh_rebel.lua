@@ -14,7 +14,6 @@ REBEL.subClasses = {
     medic = true
 }
 REBEL.modules = {
-    "class_loadout",
     "rebel_appearance"
 }
 

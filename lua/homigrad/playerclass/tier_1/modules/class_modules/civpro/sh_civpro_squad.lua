@@ -1,4 +1,5 @@
--- no
+if true then return end
+---@diagnostic disable
 
 ---@type CLASS_SQUADS
 local CLASS_SQUADS = hg.module:GetType("class_module"):GetRegistered("class_squads")

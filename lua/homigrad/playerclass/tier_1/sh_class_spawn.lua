@@ -1,3 +1,5 @@
+if true then return end
+
 ---Disable diagnostics as this module will be turned into a Z-Box plugin.
 ---@diagnostic disable
 

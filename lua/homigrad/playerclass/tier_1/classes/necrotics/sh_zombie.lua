@@ -1,3 +1,6 @@
+if true then return end
+---@diagnostic disable
+
 ---@type PLAYER_CLASS
 local PLAYER_CLASS = hg.player_class
 ---@type CLASS_MODULE
