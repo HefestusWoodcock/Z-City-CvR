@@ -81,10 +81,16 @@ local function GetPlayerRespawnTime(ply)
 end
 
 function Hook.PlayerDeath(ply)
+    local enabled = ConVars.enabled:GetBool()
+    if not enabled then return end
+
     SetPlayerRespawnTime(ply)
 end
 
 function Hook.PlayerDeathThink(ply)
+    local enabled = ConVars.enabled:GetBool()
+    if not enabled then return end
+
     local respawnTime = GetPlayerRespawnTime(ply)
     if not respawnTime or CurTime() >= respawnTime then 
         return
@@ -94,10 +100,16 @@ function Hook.PlayerDeathThink(ply)
 end
 
 function Hook.PlayerSpawn(ply)
+    local enabled = ConVars.enabled:GetBool()
+    if not enabled then return end
+
     ClearPlayerRespawnTime(ply)
 end
 
 function Hook.ZBoxStart()
+    local enabled = ConVars.enabled:GetBool()
+    if not enabled then return end
+
     ---@type PLAYER_CLASS_REGISTRY
     local registry = hg.registry:GetInstance("player_class")
     local classes = registry:GetAllPlayerClasses()
@@ -120,7 +132,8 @@ function Hook.ZBoxStart()
 end
 
 function Hook.ZBoxEnd()
-    classTimers = { }
+    local enabled = ConVars.enabled:GetBool()
+    if not enabled then return end
 
     SetGlobalBool("zbox_respawn_enabled", false)
 
