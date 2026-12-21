@@ -1,3 +1,6 @@
+if true then return end
+---@diagnostic disable
+
 ---@type PLAYER_CLASS_REGISTRY
 local registry = hg.registry:GetInstance("player_class")
 ---@type CLASS_LOADOUTS

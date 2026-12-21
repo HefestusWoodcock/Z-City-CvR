@@ -1,3 +1,6 @@
+if true then return end
+---@diagnostic disable
+
 ---@class CLASS_LOADOUTS : PLAYER_CLASS_MODULE
 ---@field cache table<Player, table>
 local MODULE = hg.player_class_module:New(
