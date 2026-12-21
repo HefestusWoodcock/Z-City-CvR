@@ -27,6 +27,9 @@ local ConVars = PLUGIN.ConVars
 PLUGIN.Hooks = {}
 local Hook = PLUGIN.Hooks
 
+---@type PLAYER_CLASS_REGISTRY
+local registry = hg.registry:GetInstance("player_class")
+
 local DISABLED_CLASSES = {
     gamemaster = true,
     overwatch = true,
@@ -110,10 +113,7 @@ function Hook.ZBoxStart()
     local enabled = ConVars.enabled:GetBool()
     if not enabled then return end
 
-    ---@type PLAYER_CLASS_REGISTRY
-    local registry = hg.registry:GetInstance("player_class")
     local classes = registry:GetAllPlayerClasses()
-
     for classId, _ in pairs(classes) do 
         ResetClassRespawnTime(classId)
     end
