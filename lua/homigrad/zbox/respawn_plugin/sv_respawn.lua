@@ -139,3 +139,90 @@ function Hook.ZBoxEnd()
 
     cvars.RemoveChangeCallback(ConVars.enabled:GetName(), ConVars.enabled:GetName() .. "_callback")
 end
+
+COMMANDS.setrespawntime = {
+    function(ply, args)
+        local baseTime = ConVars.time
+        local min, max = baseTime:GetMin(), baseTime:GetMax()
+        local time = tonumber(args[1])
+        if not time then 
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ", 
+                color_white, "No <time : number> argument given.")
+            return
+        elseif time < min or time > max then 
+            local postfix =  time < min and "low"  or "high"
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ",
+                color_white, "Given timer is too ", postfix, ".")
+            return
+        end
+
+        baseTime:SetInt(time)
+        ply:zChatPrint(
+            Color(0, 200, 0), "[SUCCESS] ", 
+            color_white, "The base time for respawning has been set to ", time, ".")
+    end,
+    1
+}
+
+COMMANDS.setclassrespawntime = {
+    function(ply, args) 
+        local classId = string.lower(args[1] or "")
+        if classId == "" then 
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ", 
+                color_white, "No <classID : string> argument given.")
+            return
+        end
+        
+        local class = registry:GetPlayerClass(classId)
+        if not class then 
+            ply:zChatPrint(
+                Color(255, 0, 0), "[ERROR] ", 
+                color_white, "Class `", classId, "` does not exist.")
+            return 
+        elseif DISABLED_CLASSES[classId] then
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ", 
+                color_white, "Cannot set a respawn time for this class.")
+            return
+        end
+
+        local baseTime = ConVars.time
+        local min, max = baseTime:GetMin(), baseTime:GetMax()
+        local time = tonumber(args[2])
+        if not time then 
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ", 
+                color_white, "No <time : number> argument given.")
+            return
+        elseif time < min or time > max then 
+            local postfix =  time < min and "low"  or "high"
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ",
+                color_white, "Given timer is too ", postfix, ".")
+            return
+        end
+
+        SetClassRespawnTime(classId, time)
+        ply:zChatPrint(
+            Color(0, 200, 0), "[SUCCESS] ", 
+            color_white, "The respawn time for `", classId, "` has been set to ", time, ".")
+    end,
+    1
+}
+
+COMMANDS.resetrespawntimes = {
+    function(ply, args) 
+        for classId, _ in pairs(classRespawnTimes) do 
+            ResetClassRespawnTime(classId)
+        end
+
+        local baseTime = ConVars.time:GetInt()
+        ply:zChatPrint(
+            Color(0, 200, 0), "[SUCCESS] ", 
+            color_white, "The respawn times for all classes has been set to the base amount (", baseTime, ").")
+    end,
+    1
+}
