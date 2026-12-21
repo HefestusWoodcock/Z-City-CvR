@@ -66,7 +66,7 @@ end
 
 local function SetPlayerRespawnTime(ply) 
     local classId = ply.PlayerClassName
-    local classTime = classTimers[classId]
+    local classTime = GetClassRespawnTime(classId)
     if not classTime then return end
     local respawnTime = CurTime() + classTime
     
@@ -102,14 +102,9 @@ function Hook.ZBoxStart()
     local registry = hg.registry:GetInstance("player_class")
     local classes = registry:GetAllPlayerClasses()
 
-    local time = ConVars.time:GetInt()
     for classId, _ in pairs(classes) do 
-        if DISABLED_CLASSES[classId] then continue end
-
-        classTimers[classId] = time
+        ResetClassRespawnTime(classId)
     end
-
-    PrintTable(classTimers)
 
     SetGlobalBool("zbox_respawn_enabled", true)
     cvars.AddChangeCallback(ConVars.enabled:GetName(), function(_, oldValue, newValue)
