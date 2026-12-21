@@ -6,7 +6,6 @@ local REFUGEE = hg.player_class:New(
 )
 
 REFUGEE.modules = {
-    "class_loadout",
     "rebel_appearance"
 }
 

@@ -17,7 +17,6 @@ CIVIL_PROTECTION.subClasses = {
 }
 CIVIL_PROTECTION.modules = {
     "class_sounds",
-    "class_loadout",
     "civpro_appearance",
     "civpro_tagline",
     "civpro_hud"

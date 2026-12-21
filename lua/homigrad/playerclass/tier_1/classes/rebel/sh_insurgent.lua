@@ -14,7 +14,6 @@ INSURGENT.subClasses = {
     medic = true
 }
 INSURGENT.modules = {
-    "class_loadout",
     "rebel_appearance"
 }
 
