@@ -35,6 +35,31 @@ local DISABLED_CLASSES = {
 
 local classRespawnTimes = { }
 
+local function ResetClassRespawnTime(classId) 
+    if DISABLED_CLASSES[classId] then return end
+
+    local baseTime = ConVars.time:GetInt()
+    classRespawnTimes[classId] = baseTime
+
+    return baseTime
+end
+
+local function SetClassRespawnTime(classId, time)
+    if DISABLED_CLASSES[classId] then return end
+
+    classRespawnTimes[classId] = time
+
+    return time
+end
+
+local function GetClassRespawnTime(classId) 
+    if DISABLED_CLASSES[classId] then return end
+
+    local time = classRespawnTimes[classId]
+
+    return time
+end
+
 local function ClearPlayerRespawnTime(ply) 
     ply.respawnAt = nil
 end
