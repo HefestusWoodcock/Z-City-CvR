@@ -1,3 +1,6 @@
+if true then return end
+---@diagnostic disable
+
 ---@class CLASS_SQUADS : PLAYER_CLASS_MODULE
 ---@field activeSquads table<string, Squad>
 ---@field defaultSize number
