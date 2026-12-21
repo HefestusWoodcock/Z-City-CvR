@@ -33,10 +33,10 @@ local DISABLED_CLASSES = {
     default = true
 }
 
-local classTimers = { }
+local classRespawnTimes = { }
 
 local function ClearPlayerRespawnTime(ply) 
-    ply.respawnOn = nil
+    ply.respawnAt = nil
 end
 
 local function SetPlayerRespawnTime(ply) 
@@ -46,11 +46,11 @@ local function SetPlayerRespawnTime(ply)
     local respawnTime = CurTime() + classTime
     
 
-    ply.respawnOn = respawnTime
+    ply.respawnAt = respawnTime
 end
 
 local function GetPlayerRespawnTime(ply) 
-    local respawnTime = ply.respawnOn
+    local respawnTime = ply.respawnAt
 
     return respawnTime
 end
