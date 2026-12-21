@@ -138,5 +138,4 @@ function Hook.ZBoxEnd()
     SetGlobalBool("zbox_respawn_enabled", false)
 
     cvars.RemoveChangeCallback(ConVars.enabled:GetName(), ConVars.enabled:GetName() .. "_callback")
-    PrintTable(classTimers)
 end
