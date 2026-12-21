@@ -3,6 +3,7 @@ if true then return end
 
 ---@type CLASS_HUD
 local CLASS_HUD = hg.module:GetType("class_module"):GetRegistered("class_hud")
+---@diagnostic disable
 
 ---@class ZOMBIE_HUD : CLASS_HUD
 local ZOMBIE_HUD 
