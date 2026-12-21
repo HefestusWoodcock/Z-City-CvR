@@ -16,7 +16,7 @@ PLUGIN.ConVars = {
         max = 1
     },
     time = {
-        value = 30,
+        value = 10,
         helptext = "The amount of time that needs to pass before a player can respawn.",
         min = 0,
         max = 300
