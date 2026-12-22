@@ -1,6 +1,7 @@
 ZUI = ZUI or { }
 ---@class ZUI.LoadoutMenu
 ---@field Theme ZUI.LoadoutMenu.Theme
+---@field Model ZUI.LoadoutMenu.Model
 ZUI.LoadoutMenu = ZUI.LoadoutMenu or { }
 local LoadoutMenu = ZUI.LoadoutMenu
 
