@@ -167,3 +167,53 @@ function Theme:Font(key)
     local fontName = key .. "_" .. paletteId
     return fontName
 end
+
+---@param key Color|string
+function Theme:DrawBox(w, h, key)
+    local color = IsColor(key) and key or self:Color(key)
+    local r = self:Radius()
+
+    if r == 0 then
+        surface.SetDrawColor(color)
+        surface.DrawRect(0, 0, w, h)
+    else 
+        draw.RoundedBox(r, 0, 0, w, h, color)
+    end
+end
+
+---@param t? number
+---@param bKey Color|string
+---@param fKey? Color|string
+function Theme:DrawBorder(w, h, t, bKey, fKey)
+    local bCol = IsColor(bKey) and bKey or self:Color(bKey)
+    local fCol = IsColor(fKey) and fKey or self:Color(fKey)
+    local t = self.Scale(t or 1)
+    local r = self:Radius()
+
+    if r == 0 then 
+        surface.SetDrawColor(bCol)
+        surface.DrawOutlinedRect(0, 0, w, h, t)
+    else 
+        if fCol and t > 0 then 
+            draw.RoundedBox(r, 0, 0, w, h, bCol)
+            r = math.max(r - t, 0)
+            draw.RoundedBox(r, t, t, w - 2 * t, h - 2 * t, fCol)
+        else 
+            draw.RoundedBox(r, 0, 0, w, h, bCol)
+        end
+    end
+end
+
+---@param colorKey Color|string
+---@param xAlign? TEXT_ALIGN
+---@param yAlign? TEXT_ALIGN
+function Theme:DrawLabel(text, fontKey, x, y, colorKey, xAlign, yAlign)
+    local font = Theme:Font(fontKey)
+    local color = IsColor(colorKey) and colorKey or self:Color(colorKey)
+    xAlign = xAlign or TEXT_ALIGN_LEFT
+    yAlign = yAlign or TEXT_ALIGN_TOP
+
+    local w, h = draw.SimpleText(text, font, x, y, color, xAlign, yAlign)
+
+    return w, h
+end
