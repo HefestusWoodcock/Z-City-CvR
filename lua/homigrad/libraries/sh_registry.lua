@@ -16,6 +16,8 @@ REGISTRY_BASE.registryInstances = {}
 ---@return table|nil registry
 ---@return string? key
 function REGISTRY_BASE:ParseKey(key)
+    if not key then return end
+
     return self.registry, key
 end
 
