@@ -14,6 +14,7 @@ REGISTRY.registry = { class = { }, module = { }, assignee = { } }
 ---@return table|nil registry
 ---@return string? key
 function REGISTRY:ParseKey(key)
+    if not key then return end
     local categories = string.Split(key, "/")
 
     local registry, key = self.registry[categories[1]], categories[2]
@@ -23,6 +24,7 @@ function REGISTRY:ParseKey(key)
         local category = categories[i]
         registry = registry[category]
         if not registry then return end
+        
         key = categories[i + 1]
     end
 
