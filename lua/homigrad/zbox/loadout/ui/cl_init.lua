@@ -1,6 +1,8 @@
-ZC_UI = ZC_UI or { }
-ZC_UI.LoadoutMenu = ZC_UI.LoadoutMenu or { }
-local LoadoutMenu = ZC_UI.LoadoutMenu
+ZUI = ZUI or { }
+---@class ZUI.LoadoutMenu
+---@field Theme ZUI.LoadoutMenu.Theme
+ZUI.LoadoutMenu = ZUI.LoadoutMenu or { }
+local LoadoutMenu = ZUI.LoadoutMenu
 
 LoadoutMenu.frame = nil
 
