@@ -76,6 +76,10 @@ function Theme:SetActivePalette(paletteId)
     self.active = palette
 end
 
+function Theme:ResetActivePalette() 
+    self:SetActivePalette("default")
+end
+
 Theme:SetActivePalette("default")
 
 function Theme:GetActivePalette()
