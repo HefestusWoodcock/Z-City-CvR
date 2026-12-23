@@ -86,7 +86,7 @@ end
 ---@param model ZUI.LoadoutMenu.Model
 function LIST:Refresh(model)
     local selection = model:GetSelection()
-    local selection = selection[self.category]
+    local selection = selection[self.category] or { }
 
     for id, card in pairs(self.cards) do
         local count = selection[id]
