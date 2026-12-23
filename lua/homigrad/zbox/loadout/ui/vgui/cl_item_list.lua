@@ -91,7 +91,7 @@ function LIST:Refresh(model)
     for id, card in pairs(self.cards) do
         local count = selection[id]
         
-        if not count or count > 0 then 
+        if count and count > 0 then 
             card:SetSelected(true)
             card:SetCount(count)
         else 
