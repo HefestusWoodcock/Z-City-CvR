@@ -27,9 +27,7 @@ end
 function LoadoutMenu:Open(loadout, limit, classId)
     if self.frame then self:Close() end
 
-    local frame = vgui.Create("DFrame")
-    frame:SetSize(ScrW() / 2, ScrH() / 2)
-    frame:Center()
+    local frame = vgui.Create("ZUI_LoadoutFrame")
     frame:MakePopup()
     self.frame = frame
     --[[
