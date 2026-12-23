@@ -29,7 +29,6 @@ function CARD:Init()
     self.reason = nil
 
     self.count = 0
-    self.max = 0
 
     -- self.hoverFrac = 0
     self:SetText("")
