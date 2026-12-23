@@ -37,18 +37,17 @@ function FRAME:Init()
 end
 
 function FRAME:UpdateSize()
-    local width = math.min(Theme.Scale(1100), ScrW() * 0.9)
-    local height = math.min(Theme.Scale(700), ScrH() * 0.9)
+    local w, h = Theme:Size("frame")
+    local width = math.min(w, ScrW() * 0.9)
+    local height = math.min(h, ScrH() * 0.9)
+    
     self:SetSize(width, height)
     self:Center()
 end
 
 function FRAME:Paint(w, h)
-    local fCol = Color(50, 50, 50, 255)
-    local bCol = Color(255, 0, 0, 255)
-
-    Theme:DrawBox(w, h, fCol)
-    Theme:DrawBorder(w, h, 1, bCol)
+    Theme:DrawBox(w, h, "bgFrame")
+    Theme:DrawBorder(w, h, 1, "border")
 end
 
 function FRAME:OnRemove()
