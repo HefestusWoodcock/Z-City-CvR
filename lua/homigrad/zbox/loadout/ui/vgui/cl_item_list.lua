@@ -39,7 +39,8 @@ end
 
 function LIST:SetItems(items)
     self.layout:Clear()
-    
+
+    local items = items[self.category]
     local cards, order = { }, { } 
     for id, itemData in pairs(items) do 
         local card = self.layout:Add("ZUI_LoadoutItemCard")
