@@ -12,7 +12,7 @@ Theme.activeId = nil
 Theme.active = nil
 
 ---@class ZUI.LoadoutMenu.Theme.Palette
----@field sizes table<string, { w: number, h: number }>
+---@field sizes table<string, { w: number?, h: number? }>
 ---@field spacing table<string, number>
 ---@field radius number
 ---@field colors table<string, Color>
@@ -164,6 +164,12 @@ function Theme:Size(key)
     local sizes = palette.sizes
     local size = sizes[key]
     if not size then return end
+
+    local w = size.w and self.Scale(size.w)
+    local h = size.h and self.Scale(size.h)
+
+    return w, h
+end
 
 function Theme:Stroke(key)
     local t = self:Size(key)
