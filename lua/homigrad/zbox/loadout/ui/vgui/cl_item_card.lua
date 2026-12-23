@@ -86,12 +86,12 @@ end
 
 function CARD:OnCursorEntered()
     if self.itemId then 
-        self:OnItemHovered(self.item)
+        self:OnItemHovered(self.itemData)
     end
 end
 
 function CARD:OnCursorExited()
-    self:OnItemHovered(nil)
+    self:OnItemHovered(self.itemData)
 end
 
 function CARD:OnItemSelected(itemData) end
