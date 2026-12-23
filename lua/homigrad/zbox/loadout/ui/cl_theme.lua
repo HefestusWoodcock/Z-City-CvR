@@ -98,6 +98,8 @@ local palettes = {
     }
 }
 
+local ELLIPSIS = "..."
+
 ---@param id string
 ---@param overrides ZUI.LoadoutMenu.Theme.Palette
 ---@param baseId? string
@@ -320,3 +322,57 @@ function Theme:DrawButton(w, h, disabled, selected, hovered)
         self:DrawBorder(w, h, 1, border)
     end
 end
+
+function Theme:TextSize(text, font)
+    local fontName = self:Font(font)
+
+    surface.SetFont(fontName)
+    local w, h = surface.GetTextSize(text)
+
+    return self.Scale(w), self.Scale(h)
+end
+
+local function Prefix(text, k, isUtf8) 
+    if not isUtf8 then
+        return string.sub(text, 1, k)
+    end
+
+    local nextStart = utf8.offset(text, k + 1) or (#text + 1)
+    return string.sub(text, 1, nextStart - 1)
+end
+
+function Theme:FitText(text, font, maxWidth, withEllipsis)
+    if not isstring(text) then return tostring(text or "") end
+    if text == "" or maxWidth <= 0 then return "" end
+
+    local fullWidth = self:TextSize(text, font)
+    if fullWidth <= maxWidth then return text end
+
+    local dotsWidth = withEllipsis and self:TextSize(ELLIPSIS, font) or 0
+    if dotsWidth > maxWidth then return "" end
+
+    local budget = maxWidth - dotsWidth
+
+    local n = utf8.len(text)
+    local isUtf8 = n ~= nil
+    n = n or #text
+
+    local lo, hi = 0, n
+    while lo < hi do 
+        local mid = math.ceil((lo + hi) / 2)
+        local w = self:TextSize(Prefix(text, mid, isUtf8), font)
+
+        if w <= budget then 
+            lo = mid
+        else 
+            hi = mid - 1
+        end
+    end
+    local cut = string.match(Prefix(text, lo, isUtf8), "^(.-)%s*$")
+
+    return cut .. (withEllipsis and ELLIPSIS or "")
+end
+
+hook.Add("OnScreenSizeChanged", "LoadoutScreenChange", function()
+    hook.Run("LoadoutThemeChange")
+end)
