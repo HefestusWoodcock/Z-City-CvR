@@ -54,6 +54,12 @@ function CARD:SetSelected(selected)
     self.selected = selected
 end
 
+function CARD:SetCount(count)
+    if count == self.count then return end
+
+    self.count = count
+end
+
 function CARD:SetUnavailable(bool, reason)
     if bool == self.disabled and reason == self.reason then return end
 
