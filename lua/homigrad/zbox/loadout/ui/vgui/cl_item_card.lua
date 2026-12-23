@@ -57,7 +57,7 @@ end
 function CARD:SetCount(count)
     if count == self.count then return end
 
-    self.count = count
+    self.count = count or 0
 end
 
 function CARD:SetUnavailable(bool, reason)
