@@ -21,24 +21,79 @@ Theme.active = nil
 ---@type table<string, ZUI.LoadoutMenu.Theme.Palette>
 local palettes = {
     default = {
-        sizes = { 
-            test = { w = 100, h = 200 },
-            test_screen = { w = ScrW() / 2, h = ScrH() / 2 }
+        sizes = {
+            -- Frame
+            frame = { w = 1100, h = 700 },
+            
+            -- Frame Regions
+            header = { h = 56 },
+            footer = { h = 64 },
+            viewer = { w = 380 },
+            confirm = { w = 200 },
+
+            -- Grid and Cards
+            card = { w = 150, h = 110 },
+            scrollbar = { w = 8 },
+
+            -- Strokes
+            border = { w = 1 },
+            outline = { w = 2 }
         },
         spacing = {
-            test = 8
+            xs = 4,
+            sm = 8,
+            md = 16,
+            lg = 32,
+            xl = 48,
         },
         radius = 0,
         colors = {
-            test = Color(100, 100, 100, 100)
+            -- surfaces: one hue (215), lighter = closer to the viewer
+            bg            = Color(13, 17, 23),     -- hsl(215, 28%,  7%)
+            bgFrame       = Color(13, 17, 23, 240),
+            panelDisabled = Color(17, 22, 28),     -- hsl(215, 24%,  9%)
+            panel         = Color(23, 29, 38),     -- hsl(215, 24%, 12%)
+            panelHover    = Color(34, 42, 53),     -- hsl(215, 22%, 17%)
+            panelActive   = Color(28, 59, 74),     -- hsl(200, 45%, 20%)  selected, tinted by the accent
+            border        = Color(50, 59, 72),     -- hsl(215, 18%, 24%)
+
+            -- text: three levels
+            text          = Color(236, 239, 244),  -- hsl(215, 25%, 94%)
+            textDim       = Color(156, 166, 180),  -- hsl(215, 14%, 66%)
+            textFaint     = Color(101, 112, 129),  -- hsl(215, 12%, 45%)
+
+            -- accent: a bright shade and a darker shade
+            accent        = Color(43, 189, 238),   -- hsl(195, 85%, 55%)
+            accentDim     = Color(37, 130, 177),   -- hsl(200, 65%, 42%)
+
+            -- semantic
+            danger        = Color(236, 86, 81),    -- hsl(2, 80%, 62%)
+            ok            = Color(81, 205, 139),   -- hsl(148, 55%, 56%)
+
+            -- effects
+            shadow        = Color(3, 6, 10, 170),
+            ambient       = Color(60, 70, 86),     -- viewer lighting
+            light         = Color(205, 220, 240),
         },
         fontDefs = {
-            test = {
+            Title = {
+                font = "Arial",
+                size = 24,
+                weight = 700,
+                antialias = true
+            },
+            Body = {
                 font = "Arial",
                 size = 14,
                 weight = 500,
                 antialias = true
             },
+            Small = {
+                font = "Arial",
+                size = 12,
+                weight = 400,
+                antialias = true
+            }
         }
     }
 }
