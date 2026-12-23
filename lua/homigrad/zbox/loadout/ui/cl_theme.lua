@@ -276,3 +276,47 @@ function Theme:DrawLabel(text, fontKey, x, y, colorKey, xAlign, yAlign)
 
     return w, h
 end
+
+function Theme:ButtonColor(disabled, selected, hovered) 
+    local active = self:GetActivePalette()
+    local colors = active.colors
+    local color = colors.panel
+
+    if disabled then 
+        return colors.panelDisabled or color
+    elseif selected then 
+        return colors.panelActive or color
+    elseif hovered then 
+        return colors.panelHover or color
+    end
+
+    return color
+end
+
+function Theme:ButtonTextColor(selected, disabled)
+    local active = self:GetActivePalette()
+    local colors = active.colors
+    local color = colors.text
+
+    if disabled then 
+        return colors.textDim or color
+    elseif selected then 
+        return colors.textActive or color
+    end
+
+    return color
+end
+
+function Theme:DrawButton(w, h, disabled, selected, hovered)
+    local color = self:ButtonColor(disabled, selected, hovered)
+
+    self:DrawBox(w, h, color)
+
+    if selected then 
+        local accent = self:Color("accent")
+        self:DrawBorder(w, h, 2, accent)
+    elseif hovered and not disabled then 
+        local border = self:Color("border")
+        self:DrawBorder(w, h, 1, border)
+    end
+end
