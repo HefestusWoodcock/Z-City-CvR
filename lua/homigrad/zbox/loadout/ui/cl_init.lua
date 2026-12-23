@@ -7,19 +7,8 @@ local LoadoutMenu = ZUI.LoadoutMenu
 
 LoadoutMenu.frame = nil
 
-local BASE = "ui/"
-local FILES = { }
-
-function LoadoutMenu:Load()
-    for _, path in ipairs(FILES) do 
-        AddCSLuaFile(BASE .. path)
-    end
-end
-
 function LoadoutMenu:Close()
-    if IsValid(self.frame) then 
-        self.frame:Remove()
-    end
+    if IsValid(self.frame) then self.frame:Remove() end
 
     self.frame = nil
 end
@@ -57,11 +46,3 @@ local testLimit = 20
 concommand.Add("test_selector", function()
    LoadoutMenu:Open(testItems, testLimit, "default") 
 end)
-
-concommand.Add("test_selector_reload", function() 
-    LoadoutMenu:Close()
-    LoadoutMenu:Load()
-    LoadoutMenu:Open(testItems, testLimit, "default")
-end)
-
-LoadoutMenu:Load()
