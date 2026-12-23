@@ -35,6 +35,9 @@ local palettes = {
             card = { w = 150, h = 110 },
             scrollbar = { w = 8 },
 
+            -- Points
+            bar = { h = 6 },
+
             -- Strokes
             border = { w = 1 },
             outline = { w = 2 }
