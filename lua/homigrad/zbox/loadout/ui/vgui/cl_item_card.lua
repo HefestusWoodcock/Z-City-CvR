@@ -75,20 +75,12 @@ end
 function CARD:DoClick()
     if not self.itemId then return end
 
-    local atMax = self.count >= self.max
-    if atMax then return end
-
-    self.count = self.count + 1
     self:OnItemSelected(self.itemData)
 end
 
 function CARD:DoRightClick()
     if not self.itemId then return end
 
-    local atMin = self.count <= 0
-    if atMin then return end
-
-    self.count = self.count - 1
     self:OnItemSelected(self.itemData)
 end
 
@@ -102,15 +94,7 @@ function CARD:OnCursorExited()
     self:OnItemHovered(nil)
 end
 
-function CARD:OnItemSelected(itemData) 
-    if self.count > 0 then 
-        self:SetSelected(true)
-        self:SetUnavailable(false)
-    else 
-        self:SetSelected(false)
-        self:SetUnavailable(true, "test")
-    end
-end
+function CARD:OnItemSelected(itemData) end
 function CARD:OnItemHovered(itemData) end
 
 function CARD:Paint(w, h)
