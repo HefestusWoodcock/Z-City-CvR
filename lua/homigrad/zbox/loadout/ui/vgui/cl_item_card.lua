@@ -80,27 +80,27 @@ end
 function CARD:DoClick()
     if not self.itemId then return end
 
-    self:OnItemSelected(self.itemData)
+    self.OnItemSelected(self.itemData)
 end
 
 function CARD:DoRightClick()
     if not self.itemId then return end
 
-    self:OnItemSelected(self.itemData)
+    self.OnItemSelected(self.itemData)
 end
 
 function CARD:OnCursorEntered()
     if self.itemId then 
-        self:OnItemHovered(self.itemData)
+        self.OnItemHovered(self.itemData)
     end
 end
 
 function CARD:OnCursorExited()
-    self:OnItemHovered(self.itemData)
+    self.OnItemHovered(self.itemData)
 end
 
-function CARD:OnItemSelected(itemData) end
-function CARD:OnItemHovered(itemData) end
+function CARD.OnItemSelected(itemData) end
+function CARD.OnItemHovered(itemData) end
 
 function CARD:Paint(w, h)
     local disabled = self.disabled
