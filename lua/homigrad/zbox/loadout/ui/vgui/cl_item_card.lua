@@ -72,7 +72,8 @@ function CARD:PerformLayout(w, h)
     
     local itemData = self.itemData
     local pad = Theme:Space("sm")
-    self.costText = "Points: " .. self.itemData.cost
+
+    self.costText = "Points: " .. itemData.cost
     local costW = Theme:TextSize(self.costText, "Small")
     self.nameText = Theme:FitText(self.nameText, "Body", w - pad * 3 - costW, true)
 end
@@ -80,27 +81,28 @@ end
 function CARD:DoClick()
     if not self.itemId then return end
 
-    self.OnItemSelected(self.itemId, self.itemData)
+    self.OnItemLeftPress(self.itemId)
 end
 
 function CARD:DoRightClick()
     if not self.itemId then return end
 
-    self.OnItemSelected(self.itemId, self.itemData)
+    self.OnItemRightPress(self.itemId)
 end
 
 function CARD:OnCursorEntered()
     if self.itemId then 
-        self.OnItemHovered(self.itemId, self.itemData)
+        self.OnItemHovered(self.itemId)
     end
 end
 
 function CARD:OnCursorExited()
-    self.OnItemHovered(self.itemId, self.itemData)
+    self.OnItemHovered(self.itemId)
 end
 
-function CARD.OnItemSelected(itemId, itemData) end
-function CARD.OnItemHovered(itemId, itemData) end
+function CARD.OnItemLeftPress(itemId) end
+function CARD.OnItemRightPress(itemId) end
+function CARD.OnItemHovered(itemId) end
 
 function CARD:Paint(w, h)
     local disabled = self.disabled

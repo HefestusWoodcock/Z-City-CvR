@@ -45,11 +45,14 @@ function LIST:SetItems(items)
         local card = self.layout:Add("ZUI_LoadoutItemCard")
         card:SetItem(id, itemData)
 
-        card.OnItemSelected = function(itemId, itemData) 
-            self:OnItemSelected(itemId, itemData)
+        card.OnItemLeftPress = function(itemId) 
+            self:OnItemLeftPress(itemId, self.category)
         end
-        card.OnItemHovered = function(itemId, itemData) 
-            self:OnItemHovered(itemId, itemData)
+        card.OnItemRightPress = function(itemId) 
+            self:OnItemRightPress(itemId, self.category)
+        end
+        card.OnItemHovered = function(itemId) 
+            self:OnItemHovered(itemId, self.category)
         end
 
         cards[id] = card
@@ -97,8 +100,9 @@ function LIST:Refresh(model)
     end
 end
 
-function LIST:OnItemSelected(itemId, itemData) end
-function LIST:OnItemHovered(itemId, itemData) end
+function LIST:OnItemLeftPress(itemId, category) end
+function LIST:OnItemRightPress(itemId, category) end
+function LIST:OnItemHovered(itemId, category) end
 
 function LIST:Paint(width, height)
     if #self.order == 0 then 
