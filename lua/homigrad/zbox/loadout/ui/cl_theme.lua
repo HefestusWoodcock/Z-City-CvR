@@ -165,7 +165,10 @@ function Theme:Size(key)
     local size = sizes[key]
     if not size then return end
 
-    return self.Scale(size.w), self.Scale(size.h)
+function Theme:Stroke(key)
+    local t = self:Size(key)
+
+    return math.max(1, t)
 end
 
 function Theme:SizeWidth(key)
