@@ -133,13 +133,11 @@ function FRAME:SetModel(model)
         local list = self.lists[cat.id]
         list:SetItems(items)
 
-        list.OnItemLeftPress = function(target)
-            target.kind = cat.kind
-            self:HandleItem(target, 1)
+        list.OnItemLeftPress = function(target, delta)
+            self:HandleItem(target, delta)
         end
-        list.OnItemRightPress = function(target)
-            target.kind = cat.kind
-            self:HandleItem(target, -1)
+        list.OnItemRightPress = function(target, delta)
+            self:HandleItem(target, delta)
         end
     end
 

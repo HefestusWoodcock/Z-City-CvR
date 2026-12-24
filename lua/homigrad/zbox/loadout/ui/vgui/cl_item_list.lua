@@ -46,13 +46,13 @@ function LIST:SetItems(items)
         local card = self.layout:Add("ZUI_LoadoutItemCard")
         card:SetItem(id, itemData)
 
-        card.OnItemLeftPress = function(target)
+        card.OnItemLeftPress = function(target, delta)
             target.category = self.category
-            self.OnItemLeftPress(target)
+            self.OnItemLeftPress(target, delta)
         end
-        card.OnItemRightPress = function(target) 
+        card.OnItemRightPress = function(target, delta) 
             target.category = self.category
-            self.OnItemRightPress(target)
+            self.OnItemRightPress(target, delta)
         end
         card.OnItemHovered = function(target)
             target.category = self.category 
