@@ -21,6 +21,7 @@ local CATEGORIES = {
 local DENY_TEXT = {
     points = "You have exceed your point limit.",
     no_weapon = "Now weapon is selected.",
+    same = "Item is already selected.",
     max = "Maximum amount has been reached.",
     min = "Minimum amount has been reached.",
     unknown = "An error has occurred."
