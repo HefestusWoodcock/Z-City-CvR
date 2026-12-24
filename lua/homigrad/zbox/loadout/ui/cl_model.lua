@@ -11,7 +11,7 @@ LoadoutMenu.Model = Model
 local registry = hg.registry:GetInstance("player_class")
 local WEAPON_SLOT = { primary = true, secondary = true }
 local ITEM_CATEGORIES = { armor = true, utility = true, items = true }
-local ATTACHMENT_SLOTS = { sight = true, barrel = true, underbarrel = true }
+local ATTACHMENT_SLOTS = { sight = true, muzzle = true, underbarrel = true }
 
 function Model:New(loadouts, limit)
     local new = setmetatable({ }, self)
@@ -230,109 +230,204 @@ local function UpdateTotal(self)
     self.total = total
 end
 
+---@alias ResolveTarget { kind: string, category: string, id: string, attSlot?: string, placement?: string }
+---@type table<string, fun(self: ZUI.LoadoutMenu.Model, t: ResolveTarget)>
+local Resolver = { }
+
+Resolver.armor = function(self, t)
+    local placement = t.placement
+    if self.armorOptions and self.armorOptions.selectable == false then 
+        return nil, "locked"
+    end
+
+    local armor = self:GetItems("armor")
+    local bySlot = armor and armor[placement]
+    local data = bySlot and bySlot[t.id]
+    if not data then return nil, "unknown" end
+
+    return {
+        data = data,
+        max = 1,
+        get = function(selection) 
+            local worn = selection.armor
+            return (worn and worn[placement] == t.id) and 1 or 0
+        end,
+        set = function(selection, n)
+            local worn = selection.armor
+
+            if n > 0 then
+                if not worn then worn = { }; selection.armor = worn end
+                worn[placement] = t.id                 -- replaces the piece in this body slot
+            elseif worn and worn[placement] == t.id then
+                worn[placement] = nil
+                if next(worn) == nil then selection.armor = nil end
+            end
+        end
+    }
+end
+
+Resolver.weapon = function(self, t) 
+    local slot = t.category
+    if not WEAPON_SLOT[slot] then return nil, "unknown" end
+
+    local data = self:GetItem(slot, t.id)
+    if not data then return nil, "unknown" end
+
+    return {
+        data = data,
+        max = 1,
+        get = function(selection) 
+            local weapon = selection[slot]
+            return (weapon and weapon.id == t.id) and 1 or 0
+        end,
+        set = function(selection, n)
+            local weapon = { id = t.id, ammo = { }, attach = { } }
+            selection[slot] = n > 0 and weapon or nil
+        end
+    }
+end
+
+Resolver.ammo = function(self, t)
+    local slot = t.category
+    local weapon = self:GetSelection()[slot]
+    if not weapon then return nil, "no_weapon" end
+
     local weaponData = self:GetItem(slot, weapon.id)
+    local data = weaponData.ammoTypes[t.id]
+    if not data then return nil, "unknown" end
 
-    return weapon, weaponData
+    return {
+        data = data[t.id],
+        max = 10,
+        get = function(selection) 
+            local weapon = selection[slot]
+            local ammo = weapon and weapon.ammo
+            return (ammo and ammo.id == t.id) and (ammo.count or 0) or 0
+        end,
+        set = function(selection) 
+            local weapon = selection[slot]
+            if not weapon then return end
+
+            local ammo = weapon.ammo
+            if not ammo then ammo = { }; w.ammo = ammo end
+
+            if n > 0 then 
+                if ammo.id ~= t.id then n = math.max(n, ammo.count or 0) end
+
+                ammo.id = t.id
+                ammo.count = math.min(n, 10)
+            elseif ammo.id == t.id then 
+                weapon.ammo = { }
+            end
+        end
+    }
 end
 
-function Model:SelectWeapon(slot, id)
-    if not WEAPON_SLOT[slot] then return end
+Resolver.attachment = function(self, t)
+    local slot = t.category
+    if not WEAPON_SLOT[slot] then return nil, "unknown" end
+
+    local weapon = self:GetSelection()[slot]
+    local data = self:GetItem(slot, weapon.id)
+    if not data then return nil, "unknown" end
+
+    return {
+        data = data,
+        max = 1,
+        get = function(selection) 
+            local weapon = selection[slot]
+            local attach = weapon and weapon.attach
+            return (attach and attach[t.attSlot] == t.id) and 1 or 0
+        end,
+        set = function(selection) 
+            local weapon = selection[slot]
+            if not weapon then return end
+
+            local attach = weapon.attach
+            if not attach then attach = { }; weapon.attach = attach end
+
+            if n > 0 then
+                attach[t.attSlot] = t.id            -- replaces whatever was in this slot
+            elseif attach[t.attSlot] == t.id then
+                attach[t.attSlot] = nil
+            end
+        end
+    }
+end
+
+Resolver.item = function(self, t)
+    local category = t.category
+    if not ITEM_CATEGORIES[category] then return nil, "unknown" end
+
+    local data = self:GetItem(category, t.id)
+    if not data then return nil, "unknown" end
+
+    return {
+        data = data,
+        max = data.max or 1,
+        get = function(selection) 
+            local bucket = selection[category]
+            return (bucket and bucket[t.id]) or 0
+        end,
+        set = function(selection, n)
+            local bucket = selection[category]
+
+            if n > 0 then 
+                if not bucket then bucket = { }; selection[category] = bucket end
+                bucket[t.id] = n
+            elseif bucket then 
+                bucket[t.id] = nil
+                if next(bucket) == nil then selection[category] = nil end
+            end
+        end
+    }
+end
+
+---@param self ZUI.LoadoutMenu.Model
+---@param target ResolveTarget
+local function Resolve(self, target)
+    local resolver = target and Resolver[target.kind]
+    if not resolver then return nil, "unknown" end
+
+    return resolver(self, target)
+end
+
+local function Plan(self, target, want)
+    local node, reason = Resolve(self, target)
+    if not node then return nil, reason end
+
+    local current = node.get(self.selected)
+    if want == current then return nil, "same" end
+
+    local n = math.Clamp(want, 0, node.max)
+    if n == current then return nil, (want > current) and "max" or "min" end
+
+    local candidate = table.Copy(self.selected)
+    node.set(candidate, n)
+
+    local total = CostOf(self, candidate)
+    if total > self.limit and total > self.total then return nil, "points" end
+
+    return { selection = candidate, total = total }
+end
+
+function Model:SetCount(target, n)
+    local plan, reason = Plan(self, target, n)
+    if not plan then return false, reason end
+
+    self.selected, self.total = plan.selection, plan.total
+
+    Notify(self)
+
+    return true
+end
+
+function Model:Adjust(target, delta)
+    local node, reason = Resolve(self, target)
+    if not node then return false, reason end
 
     local selection = self:GetSelection()
-    local weapon = selection[slot]
-    local isSelected = weapon and weapon.id == id
-    if isSelected then return end
-
-    local weaponData = self:GetItem(slot, id)
-    if not weaponData then return end
-
-    selection[slot] = { id = id, ammo = { }, attach = { } }
-
-    CalculateTotal(self)
-    Notify(self)
-end
-
-function Model:GetAmmo(slot)
-    local weapon, weaponData = self:GetWeapon(slot)
-    if not weapon then return end
-
-    local ammo = weapon.ammo
-    local ammoTypes = weaponData.ammoTypes
-
-    return ammo, ammoTypes
-end
-
-function Model:SelectAmmo(slot, id)
-    local ammo, ammoTypes = self:GetAmmo(slot)
-    if not ammo then return end
-
-    local isSelected = ammo.id == id
-    if isSelected then return end
-
-    local ammoData = ammoTypes[id]
-    if not ammoData then return end
-
-    ammo.id = id
-    ammo.count = 0
-
-    CalculateTotal(self)
-    Notify(self)
-end
-
-function Model:SetAmmoCount(slot, count) 
-    local ammo, ammoTypes = self:GetAmmo(slot)
-    if not ammo or not ammo.id then return end
-
-    local isSameCount = ammo.count == count
-    if isSameCount then return end
-
-    ammo.count = count
-
-    CalculateTotal(self)
-    Notify(self)
-end
-
-function Model:GetAttachments(slot)
-    local weapon, weaponData = self:GetWeapon(slot)
-    if not weapon then return end
-
-    local attach = weapon.attach
-    local attachments = weaponData.attachments
-
-    return attach, attachments
-end
-
-function Model:SelectAttachment(slot, attSlot, id) 
-    local attach = self:GetAttachments(slot)
-    if not attach then return end
-
-    local att = attach[attSlot]
-    local isSelected = att and att.id == id
-    if isSelected then return end
-
-    attach[attSlot] = id
-
-    CalculateTotal(self)
-    Notify(self)
-end
-
-function Model:SetItemCount(category, id, count) 
-    if not ITEM_CATEGORIES[category] then return end
-
-    local itemData = self:GetItem(category, id)
-    if not itemData then return end
-
-    local max = itemData.max or 1
-    if count > max then return end
-
-    local selection = self:GetSelection()
-    if not selection[category] then selection[category] = { } end
-    selection = selection[category]
-
-    selection[id] = count
-
-    CalculateTotal(self)
-    Notify(self)
+    return self:SetCount(target, node.get(selection) + delta)
 end
 
 function Model:ClearSlot(slot, notify)
