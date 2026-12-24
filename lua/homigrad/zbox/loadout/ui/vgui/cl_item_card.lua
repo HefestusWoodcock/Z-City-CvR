@@ -29,6 +29,7 @@ function CARD:Init()
     self.reason = nil
 
     self.count = 0
+    self.max = 0
 
     -- self.hoverFrac = 0
     self:SetText("")
@@ -54,10 +55,11 @@ function CARD:SetSelected(selected)
     self.selected = selected
 end
 
-function CARD:SetCount(count)
+function CARD:SetCount(count, max)
     if count == self.count then return end
 
     self.count = count or 0
+    self.max = max or 1
 end
 
 function CARD:SetUnavailable(bool, reason)
@@ -132,18 +134,13 @@ function CARD:Paint(w, h)
         textColor, 
         TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
 
-    local text = self.count > 1 and "Count: " .. self.count or ""
-    local centerDiff = Theme:TextSize(text, "Small") / 2
-    Theme:DrawLabel(
-        text, 
-        "Small", 
-        w * 0.5 - centerDiff, h - pad, 
-        textColor,
-        TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
+    if self.max > 1 then
+        local text = string.format("Picked %d out of %d.", self.count, self.max)
+        Theme:DrawLabel(text, "Small", w * 0.5, h - pad, "textDim", TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
+    end
 
     local size = Theme:TextSize(self.removeText, "Small") * 2
     if w - pad < size then return end
-
     Theme:DrawLabel(
         self.addText, 
         "Small", 
