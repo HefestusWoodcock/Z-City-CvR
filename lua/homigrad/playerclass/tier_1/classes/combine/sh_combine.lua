@@ -6,14 +6,14 @@ local COMBINE = hg.player_class:New(
 )
 
 COMBINE.subClasses = {
-    default = true,
-    shotgunner = true,
-    elite = true,
-    sniper = true,
-    ordinal = true,
-    grunt = true,
-    wallhammer = true,
-    suppressor = true
+    default = "OWS - Rifleman",
+    shotgunner = "OWS - Breacher",
+    elite = "EOW - Command",
+    sniper = "OWM - Marksman",
+    ordinal = "OWC - Ordinal",
+    grunt = "OWP - Grunt",
+    wallhammer = "OWR - Wallhammer",
+    suppressor = "OWR - A.P.F."
 }
 COMBINE.modules = {
     "class_sounds",
