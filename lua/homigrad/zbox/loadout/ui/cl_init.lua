@@ -13,21 +13,17 @@ function LoadoutMenu:Close()
     self.frame = nil
 end
 
-function LoadoutMenu:Open(loadout, limit, classId)
+function LoadoutMenu:Open(loadouts, limit, classId)
     if self.frame then self:Close() end
 
-    local frame = vgui.Create("ZUI_LoadoutFrame")
-    frame:MakePopup()
-    self.frame = frame
-    --[[
-    local model = self.Model:New(items, limit)
-    model:SetClass(startClass)
+    local model = self.Model:New(loadouts, limit)
+    model:SetClass(classId)
+    model:SetSubClass("default")
 
-    local frame = vgui.Create("ZC_LoadoutFrame")
+    local frame = vgui.Create("ZUI_LoadoutFrame")
     frame:SetModel(model)
     frame:MakePopup()
     self.frame = frame
-    ]]
 
     return frame
 end
