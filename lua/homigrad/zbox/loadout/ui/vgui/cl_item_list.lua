@@ -46,14 +46,17 @@ function LIST:SetItems(items)
         local card = self.layout:Add("ZUI_LoadoutItemCard")
         card:SetItem(id, itemData)
 
-        card.OnItemLeftPress = function(itemId) 
-            self:OnItemLeftPress(itemId, self.category)
+        card.OnItemLeftPress = function(target)
+            target.category = self.category
+            self.OnItemLeftPress(target)
         end
-        card.OnItemRightPress = function(itemId) 
-            self:OnItemRightPress(itemId, self.category)
+        card.OnItemRightPress = function(target) 
+            target.category = self.category
+            self.OnItemRightPress(target)
         end
-        card.OnItemHovered = function(itemId) 
-            self:OnItemHovered(itemId, self.category)
+        card.OnItemHovered = function(target)
+            target.category = self.category 
+            self.OnItemHovered(target)
         end
 
         cards[id] = card
@@ -86,24 +89,22 @@ end
 ---@param model ZUI.LoadoutMenu.Model
 function LIST:Refresh(model)
     local selection = model:GetSelection()
-    local selection = selection[self.category] or { }
+    selection = selection[self.category] or { }
 
     for id, card in pairs(self.cards) do
-        local count = selection[id]
-        
-        if count and count > 0 then 
+        if selection.id == id then 
             card:SetSelected(true)
-            card:SetCount(count)
+            --card:SetCount(count)
         else 
             card:SetSelected(false)
-            card:SetCount(count)
+            --card:SetCount(count)
         end
     end
 end
 
-function LIST:OnItemLeftPress(itemId, category) end
-function LIST:OnItemRightPress(itemId, category) end
-function LIST:OnItemHovered(itemId, category) end
+function LIST.OnItemLeftPress(target) end
+function LIST.OnItemRightPress(target) end
+function LIST.OnItemHovered(target) end
 
 function LIST:Paint(width, height)
     if #self.order == 0 then 
