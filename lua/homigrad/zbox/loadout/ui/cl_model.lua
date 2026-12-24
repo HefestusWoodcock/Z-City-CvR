@@ -222,12 +222,13 @@ local function CostOf(self, selection)
     return total
 end
 
-function Model:GetWeapon(slot)
-    if not WEAPON_SLOT[slot] then return end
-
+---@param self ZUI.LoadoutMenu.Model
+local function UpdateTotal(self) 
     local selection = self:GetSelection()
-    local weapon = selection[slot]
-    if not weapon or not weapon.id then return end
+    local total = CostOf(self, selection)
+
+    self.total = total
+end
 
     local weaponData = self:GetItem(slot, weapon.id)
 
