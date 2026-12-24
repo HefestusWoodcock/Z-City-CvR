@@ -69,6 +69,15 @@ function LIST:SetItems(items)
     self:InvalidateLayout(true)
 end
 
+---@param model ZUI.LoadoutMenu.Model
+function LIST:Refresh(model)
+    local target = { category = self.category } ---@type ResolveTarget
+
+    for id, card in pairs(self.cards) do
+        card:Refresh(model, target)
+    end
+end
+
 function LIST:PerformLayout(width, height)
     local gap = Theme:Space("sm")
     local _, cardH = Theme:Size("card")
@@ -86,24 +95,8 @@ function LIST:PerformLayout(width, height)
     self.BaseClass.PerformLayout(self, width, height)
 end
 
----@param model ZUI.LoadoutMenu.Model
-function LIST:Refresh(model)
-    local selection = model:GetSelection()
-    selection = selection[self.category] or { }
-
-    for id, card in pairs(self.cards) do
-        if selection.id == id then 
-            card:SetSelected(true)
-            --card:SetCount(count)
-        else 
-            card:SetSelected(false)
-            --card:SetCount(count)
-        end
-    end
-end
-
-function LIST.OnItemLeftPress(target) end
-function LIST.OnItemRightPress(target) end
+function LIST.OnItemLeftPress(target, delta) end
+function LIST.OnItemRightPress(target, delta) end
 function LIST.OnItemHovered(target) end
 
 function LIST:Paint(width, height)
