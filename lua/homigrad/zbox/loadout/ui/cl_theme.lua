@@ -31,6 +31,9 @@ local palettes = {
             sidebar = { w = 380 },
             confirm = { w = 200 },
 
+            --- Category Sheet
+            tab = { h = 32 },
+
             -- List and Cards
             card = { w = 150, h = 110 },
             scrollbar = { w = 8 },
