@@ -202,9 +202,9 @@ end
 function FRAME:PerformLayout(width, height)
     self.BaseClass.PerformLayout(self, width, height)
 
-    local headerH = select(2, Theme:Size("header"))
+    local headerH = Theme:SizeHeight("header")
     local sidebarW = Theme:Size("sidebar")
-    local footerH = select(2, Theme:Size("footer"))
+    local footerH = Theme:SizeHeight("footer")
     local sm, md = Theme:Space("xs"), Theme:Space("md")
     self:DockPadding(md, md, md, md)
 

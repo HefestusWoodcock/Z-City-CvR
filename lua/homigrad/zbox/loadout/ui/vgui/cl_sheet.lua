@@ -46,7 +46,7 @@ end
 function SHEET:PerformLayout(w, h)
     self.BaseClass.PerformLayout(self, w, h)
 
-    local tabH = select(2, Theme:Size("tab"))
+    local tabH = Theme:SizeHeight("tab")
     local gap = Theme:Space("sm")
     local n = #self.order
     if n == 0 then return end
@@ -72,7 +72,7 @@ function SHEET:PerformLayout(w, h)
 end
 
 function SHEET:Paint(w, h)
-    local tabH = select(2, Theme:Size("tab"))
+    local tabH = Theme:SizeHeight("tab")
     local sm = Theme:Space("sm")
     local top = tabH + sm
     Theme:DrawBox(w, h, "panel")

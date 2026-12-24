@@ -57,7 +57,7 @@ end
 
 function POINTS:PerformLayout(width, height)
     local pad = Theme:Space("sm")
-    local barH = select(2, Theme:Size("bar"))
+    local barH = Theme:SizeHeight("bar")
 
     self.barRect.x = pad
     self.barRect.w = width - pad * 2
