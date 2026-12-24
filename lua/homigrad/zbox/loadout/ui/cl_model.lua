@@ -341,7 +341,7 @@ function Model:ClearSlot(slot, notify)
     local selection = self:GetSelection()
     selection[slot] = nil
 
-    CalculateTotal(self)
+    UpdateTotal(self)
     if notify then Notify(self) end
 end
 
@@ -351,18 +351,13 @@ function Model:ClearItems(category, notify)
     local selection = self:GetSelection()
     selection[category] = nil
 
-    CalculateTotal(self)
+    UpdateTotal(self)
     if notify then Notify(self) end
 end
 
 function Model:ClearSelection(notify)
-    for slot, _ in pairs(WEAPON_SLOT) do
-        self:ClearSlot(slot)
-    end
+    self.selected = { }
 
-    for category, _ in pairs(ITEM_CATEGORIES) do 
-        self:ClearItems(category)
-    end
-
+    UpdateTotal(self)
     if notify then Notify(self) end
 end
