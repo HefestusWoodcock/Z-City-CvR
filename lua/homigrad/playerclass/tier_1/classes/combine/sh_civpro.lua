@@ -6,14 +6,14 @@ local CIVIL_PROTECTION = hg.player_class:New(
 )
 
 CIVIL_PROTECTION.subClasses = {
-    default = true,
-    po = true,
-    ci = true,
-    so = true,
-    pm = true,
-    sgt = true,
-    hi = true,
-    lt = true
+    default = "Recruit",
+    po = "Patrol Officer",
+    ci = "Civil Investigator",
+    so = "Supply Officer",
+    pm = "Paramedic",
+    sgt = "Sergeant",
+    hi = "Head Investigator",
+    lt = "Lieutenant"
 }
 CIVIL_PROTECTION.modules = {
     "class_sounds",

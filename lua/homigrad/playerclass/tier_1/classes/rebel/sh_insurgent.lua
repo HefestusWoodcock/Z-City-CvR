@@ -6,12 +6,12 @@ local INSURGENT = hg.player_class:New(
 )
 
 INSURGENT.subClasses = {
-    default = true,
-    breacher = true,
-    grenadier = true,
-    heavy = true,
-    sniper = true,
-    medic = true
+    default = "Rifleman",
+    breacher = "Breacher",
+    grenadier = "Grenadier",
+    heavy = "Heavy Support",
+    sniper = "Marksman",
+    medic = "Medic"
 }
 INSURGENT.modules = {
     "rebel_appearance"

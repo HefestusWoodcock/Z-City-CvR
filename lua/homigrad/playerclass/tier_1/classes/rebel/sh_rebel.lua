@@ -6,12 +6,12 @@ local REBEL = hg.player_class:New(
 )
 
 REBEL.subClasses = {
-    default = true,
-    breacher = true,
-    grenadier = true,
-    heavy = true,
-    sniper = true,
-    medic = true
+    default = "Rifleman",
+    breacher = "Breacher",
+    grenadier = "Grenadier",
+    heavy = "Heavy Support",
+    sniper = "Marksman",
+    medic = "Medic"
 }
 REBEL.modules = {
     "rebel_appearance"

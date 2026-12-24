@@ -1,7 +1,7 @@
 ---@class PLAYER_CLASS : CLASS_BASE
 ---@field id string
 ---@field name string
----@field subClasses table<string, true> A table to check what subclasses a class object contains.
+---@field subClasses table<string, string> A table to check what subclasses a class object contains.
 ---@field configs table<string, table> Configurations and data of the class instance.
 ---@alias moduleId string
 ---@field modules moduleId[] An ordered array of module IDs, in-case their load ordering matters.
@@ -9,7 +9,7 @@ local PLAYER_CLASS = hg.class:CreateClass("player_class")
 PLAYER_CLASS.id = "player_class"
 PLAYER_CLASS.name = "Player Class"
 PLAYER_CLASS.description = "An instance object used to apply class configurations to a player."
-PLAYER_CLASS.subClasses = { default = true }
+PLAYER_CLASS.subClasses = { default = "Default" }
 PLAYER_CLASS.configs = { }
 PLAYER_CLASS.modules = { }
 
