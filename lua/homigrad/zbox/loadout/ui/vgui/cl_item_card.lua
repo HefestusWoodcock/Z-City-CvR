@@ -19,6 +19,10 @@ function CARD:Init()
     self.itemId = nil
     self.itemData = nil
 
+    self.cost = 0
+    self.count = 0
+    self.max = 0
+
     self.nameText = ""
     self.costText = ""
     self.addText = "Left-Click to Add"
@@ -28,23 +32,22 @@ function CARD:Init()
     self.selected = false
     self.reason = nil
 
-    self.count = 0
-    self.max = 0
-
     -- self.hoverFrac = 0
     self:SetText("")
     self:SetCursor("hand")
 end
 
-function CARD:SetItem(id, itemData)
+function CARD:SetItem(id, data)
     if id == self.itemId then return end
 
-    self.itemId = id
-    self.itemData = itemData
-    self.nameText = itemData.name
-    self.costText = tostring(itemData.cost)
+    self.cost = data.cost
+    self.count = 0
+    self.max = data.max or 1
 
-    self.max = itemData.max or 1
+    self.itemId = id
+    self.itemData = data
+    self.nameText = data.name
+    self.costText = tostring(data.cost)
 
     self:InvalidateLayout()
 end
