@@ -432,6 +432,14 @@ function Model:Adjust(target, delta)
     return self:SetCount(target, node.get(selection) + delta)
 end
 
+function Model:GetCount(target)
+    local node, reason = Resolve(self, target)
+    if not node then return 0, 0 end
+
+    local selection = self:GetSelection()
+    return node.get(selection), node.max
+end
+
 function Model:ClearSlot(slot, notify)
     if not WEAPON_SLOT[slot] then return end
 
