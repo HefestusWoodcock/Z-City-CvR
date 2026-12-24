@@ -150,26 +150,36 @@ function Model:SetSubClass(subClass)
 end
 
 ---@param self ZUI.LoadoutMenu.Model
-local function GetWeaponTotal(self, slot)
+local function CostOfWeapon(self, slot, selection) 
     local total = 0
 
-    local weapon, weaponData = self:GetWeapon(slot)
-    if not weapon then return total end
-    local cost = weaponData.cost
+    local data = self:GetItem(slot, selection.id)
+    if not data then return total end
+
+    local cost = data.cost
     total = total + cost
 
-    local ammo, ammoTypes = self:GetAmmo(slot)
-    local ammoData = ammoTypes[ammo.id]
+    local ammo = selection.ammo
     if not ammo or not ammo.id then return total end
-    local cost = ammoData.cost * ammo.count
+    
+    local ammoData = data.ammoTypes[ammo.id]
+    if not ammoData then return total end
+
+    local cost = ammoData.cost * (ammo.count or 0)
     total = total + cost
 
-    local attach, attachments = self:GetAttachments(slot)
-    for attSlot, _ in pairs(ATTACHMENT_SLOTS) do 
-        local att = attach[attSlot]
+    local attach = selection.attach
+    local attachments = data.attachments
+    for slot, _ in pairs(ATTACHMENT_SLOTS) do 
+        local att = attach[slot]
         if not att then continue end
-        local attList = attachments[attSlot]
+
+        local attList = attachments[slot]
+        if not attList then continue end
+
         local attData = attList[att]
+        if not attData then continue end
+
         local cost = attData.cost
         total = total + cost
     end
@@ -177,37 +187,39 @@ local function GetWeaponTotal(self, slot)
     return total
 end
 
----@param self ZUI.LoadoutMenu.Model
-local function GetUtilityTotal(self, category)
+local function CostOfItems(self, category, selection) 
     local total = 0
 
-    local selection = self:GetSelection()
-    selection = selection[category]
-    if not selection then return total end
-
     for id, count in pairs(selection) do 
-        local itemData = self:GetItem(category, id)
-        local cost = itemData.cost * count
+        local data = self:GetItem(category, id)
+        if not data then continue end
+
+        local cost = data.cost * (count or 0)
         total = total + cost
     end
 
     return total
 end
 
-local function CalculateTotal(self)
-    self.total = 0
+---@param self ZUI.LoadoutMenu.Model
+local function CostOf(self, selection) 
+    local total = 0
 
     for slot, _ in pairs(WEAPON_SLOT) do
-        local total = GetWeaponTotal(self, slot)
+        local selection = selection[slot]
+        if not selection then continue end
 
-        self.total = self.total + total
+        total = total + CostOfWeapon(self, slot, selection)
     end
 
     for category, _ in pairs(ITEM_CATEGORIES) do 
-        local total = GetUtilityTotal(self, category)
+        local selection = selection[category]
+        if not selection then continue end
         
-        self.total = self.total + total
+        total = total + CostOfItems(self, category, selection)
     end
+
+    return total
 end
 
 function Model:GetWeapon(slot)
