@@ -46,13 +46,9 @@ function LIST:SetItems(items)
         local card = self.layout:Add("ZUI_LoadoutItemCard")
         card:SetItem(id, itemData)
 
-        card.OnItemLeftPress = function(target, delta)
+        card.OnAdjust = function(target, delta)
             target.category = self.category
-            self.OnItemLeftPress(target, delta)
-        end
-        card.OnItemRightPress = function(target, delta) 
-            target.category = self.category
-            self.OnItemRightPress(target, delta)
+            self.OnAdjust(target, delta)
         end
         card.OnItemHovered = function(target)
             target.category = self.category 
@@ -95,8 +91,7 @@ function LIST:PerformLayout(width, height)
     self.BaseClass.PerformLayout(self, width, height)
 end
 
-function LIST.OnItemLeftPress(target, delta) end
-function LIST.OnItemRightPress(target, delta) end
+function LIST.OnAdjust(target, delta) end
 function LIST.OnItemHovered(target) end
 
 function LIST:Paint(width, height)

@@ -132,13 +132,7 @@ function FRAME:SetModel(model)
     for _, cat in ipairs(CATEGORIES) do 
         local list = self.lists[cat.id]
         list:SetItems(items)
-
-        list.OnItemLeftPress = function(target, delta)
-            self:HandleItem(target, delta)
-        end
-        list.OnItemRightPress = function(target, delta)
-            self:HandleItem(target, delta)
-        end
+        list.OnAdjust = function(target, delta) self:HandleItem(target, delta) end
     end
 
     model.OnChanged = function()

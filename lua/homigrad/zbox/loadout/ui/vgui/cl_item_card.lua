@@ -107,14 +107,14 @@ function CARD:DoClick()
     if not self.itemId then return end
 
     local target = self:GetTarget()
-    self.OnItemLeftPress(target, 1)
+    self.OnAdjust(target, 1)
 end
 
 function CARD:DoRightClick()
     if not self.itemId then return end
 
     local target = self:GetTarget()
-    self.OnItemRightPress(target, -1)
+    self.OnAdjust(target, -1)
 end
 
 function CARD:OnCursorEntered()
@@ -124,8 +124,7 @@ function CARD:OnCursorEntered()
     self.OnItemHovered(target)
 end
 
-function CARD.OnItemLeftPress(target, delta) end
-function CARD.OnItemRightPress(target, delta) end
+function CARD.OnAdjust(target, delta) end
 function CARD.OnItemHovered(target) end
 
 function CARD:Paint(w, h)
