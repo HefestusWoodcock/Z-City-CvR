@@ -117,7 +117,7 @@ function Model:GetClass()
     local classId = self.selectedClass
     local class = registry:GetPlayerClass(classId)
 
-    return classId, class
+    return classId, class.name
 end
 
 function Model:SetClass(classId)
@@ -128,21 +128,23 @@ function Model:SetClass(classId)
 end
 
 function Model:GetSubClasses()
-    local class = select(2, self:GetClass())
+    local classId = self:GetClass()
+    local class = registry:GetPlayerClass(classId)
     local subClasses = class.subClasses
 
-    return table.GetKeys(subClasses)
+    return subClasses
 end
 
 function Model:GetSubClass()
+    local subClasses = self:GetSubClasses()
     local subClass = self.selectedSubClass
 
-    return subClass
+    return subClass, subClasses[subClass]
 end
 
 function Model:SetSubClass(subClass)
-    local class = select(2, self:GetClass())
-    if not class.subClasses[subClass] then return end
+    local subClasses = self:GetSubClasses()
+    if not subClasses[subClass] then return end
 
     self.selectedSubClass = subClass
     PopulateItems(self)
