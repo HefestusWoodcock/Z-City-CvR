@@ -26,12 +26,12 @@ local palettes = {
             frame = { w = 1100, h = 700 },
             
             -- Frame Regions
-            header = { h = 56 },
+            header = { h = 64 },
             footer = { h = 64 },
-            viewer = { w = 380 },
+            sidebar = { w = 380 },
             confirm = { w = 200 },
 
-            -- Grid and Cards
+            -- List and Cards
             card = { w = 150, h = 110 },
             scrollbar = { w = 8 },
 
@@ -87,14 +87,14 @@ local palettes = {
             },
             Body = {
                 font = "Arial",
-                size = 14,
-                weight = 500,
+                size = 16,
+                weight = 600,
                 antialias = true
             },
             Small = {
                 font = "Arial",
-                size = 12,
-                weight = 400,
+                size = 14,
+                weight = 500,
                 antialias = true
             }
         }
