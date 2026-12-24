@@ -195,24 +195,26 @@ function FRAME:PerformLayout(width, height)
     local headerH = select(2, Theme:Size("header"))
     local sidebarW = Theme:Size("sidebar")
     local footerH = select(2, Theme:Size("footer"))
-    local sm, md = Theme:Space("sm"), Theme:Space("md")
+    local sm, md = Theme:Space("xs"), Theme:Space("md")
     self:DockPadding(md, md, md, md)
 
     local sidebar = self.sidebar
     sidebar:SetWide(sidebarW)
+    sidebar:DockMargin(0, 0, sm, 0)
     local body = self.body
+    body:DockMargin(sm, 0, 0, 0)
 
     sidebar.header:SetTall(headerH)
     body.header:SetTall(headerH)
 
     sidebar.footer:SetTall(footerH)
-    --body.footer:SetTall(footerH)
+    body.footer:SetTall(footerH)
 
     sidebar.header:DockMargin(0, 0, 0, sm)
     body.header:DockMargin(0, 0, 0, sm)
 
-    sidebar.footer:DockMargin(0, sm, 0, 0)
-    --body.footer:DockMargin(0, sm, 0, 0)
+    sidebar.footer:DockMargin(0, md, 0, 0)
+    body.footer:DockMargin(0, md, 0, 0)
 end
 
 function FRAME:Paint(w, h)
