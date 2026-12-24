@@ -75,6 +75,20 @@ function CARD:GetTarget()
     return target
 end
 
+---@param model ZUI.LoadoutMenu.Model
+---@param target ResolveTarget
+function CARD:Refresh(model, target)
+    local target = table.Merge(target, self:GetTarget())
+
+    local count, max = model:GetCount(target)
+    if count and count > 0 then
+        self:SetSelected(true)
+    else 
+        self:SetSelected(false)
+    end
+    self:SetCount(count, max)
+end
+
 function CARD:PerformLayout(w, h)
     if not self.itemId then return end
     
