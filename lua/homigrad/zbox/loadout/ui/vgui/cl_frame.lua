@@ -7,6 +7,14 @@ local LoadoutMenu = ZUI.LoadoutMenu
 local FRAME = { }
 local Theme = LoadoutMenu.Theme
 
+local DENY_TEXT = {
+    points = "You have exceed your point limit.",
+    no_weapon = "Now weapon is selected.",
+    max = "Maximum amount has been reached.",
+    min = "Minimum amount has been reached.",
+    unknown = "An error has occurred."
+}
+
 function FRAME:Init()
     self.model = nil
 
