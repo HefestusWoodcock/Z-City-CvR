@@ -67,6 +67,12 @@ function CARD:SetUnavailable(bool, reason)
     self.reason = reason
 end
 
+function CARD:GetTarget()
+    local target = { id = self.itemId, kind = "item" }
+
+    return target
+end
+
 function CARD:PerformLayout(w, h)
     if not self.itemId then return end
     
@@ -81,21 +87,21 @@ end
 function CARD:DoClick()
     if not self.itemId then return end
 
-    local target = { id = self.itemId }
+    local target = self:GetTarget()
     self.OnItemLeftPress(target)
 end
 
 function CARD:DoRightClick()
     if not self.itemId then return end
 
-    local target = { id = self.itemId }
+    local target = self:GetTarget()
     self.OnItemRightPress(target)
 end
 
 function CARD:OnCursorEntered()
     if not self.itemId then return end
 
-    local target = { id = self.itemId }
+    local target = self:GetTarget()
     self.OnItemHovered(target)
 end
 
