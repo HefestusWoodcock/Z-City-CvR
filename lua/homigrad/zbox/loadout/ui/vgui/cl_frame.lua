@@ -7,6 +7,12 @@ local LoadoutMenu = ZUI.LoadoutMenu
 local FRAME = { }
 local Theme = LoadoutMenu.Theme
 
+local CATEGORIES = { 
+    { id = "primary", label = "Primary", kind = "weapon" },
+    { id = "secondary", label = "Secondary", kind = "weapon" },
+    { id = "utility", label = "Utility", kind = "item" },
+    { id = "items", label = "Items", kind = "item"}
+}
 local DENY_TEXT = {
     points = "You have exceed your point limit.",
     no_weapon = "Now weapon is selected.",
@@ -17,6 +23,7 @@ local DENY_TEXT = {
 
 function FRAME:Init()
     self.model = nil
+    self.lists = { }
 
     self:SetTitle("")
     self:ShowCloseButton(false)
@@ -54,9 +61,14 @@ function FRAME:BuildBody()
     body:Dock(FILL)
     body.Paint = function() end
 
-    self.list = vgui.Create("ZUI_LoadoutItemList", body)
-    self.list:Dock(FILL)
-    self.list:SetCategory("primary")
+    self.sheet = vgui.Create("ZUI_LoadoutSheet", body)
+    self.sheet:Dock(FILL)
+    for _, cat in ipairs(CATEGORIES) do 
+        local list = vgui.Create("ZUI_LoadoutItemList")
+        list:SetCategory(cat.id)
+        self.lists[cat.id] = list
+        self.sheet:AddCategory(cat.id, cat.label, list)
+    end
 
     return body
 end
@@ -70,6 +82,7 @@ function FRAME:BuildHeader()
     sidebar.header.Paint = function() end
 
     body.header = vgui.Create("ZUI_LoadoutPoints", body)
+    body.header:Dock(TOP)
     self.points = body.header
     body.header:Dock(TOP)
 end
@@ -79,30 +92,46 @@ function FRAME:BuildFooter()
     local body = self.body
 
     sidebar.footer = vgui.Create("DButton", sidebar)
-    self.confirm = sidebar.footer
     sidebar.footer:Dock(BOTTOM)
+    self.confirm = sidebar.footer
+    self.confirm:SetText("")
+    self.confirm.Paint = function(self, w, h)
+        local hovered = self:IsHovered()
+        local selected = self:IsDown()
+        Theme:DrawButton(w, h, false, selected, hovered)
+
+        local x, y = w * 0.5, h * 0.5
+        local color = Theme:ButtonTextColor(selected, false)
+        Theme:DrawLabel("Confirm Loadout", "Title", x, y, color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+    end
+
+    body.footer = vgui.Create("DPanel", body)
+    body.footer:Dock(BOTTOM)
+    body.footer.Paint = function() end
 end
 
 ---@param model ZUI.LoadoutMenu.Model
 function FRAME:SetModel(model)
     self.model = model
 
-    local list = self.list
-    list.OnItemLeftPress = function(target)
-        target.kind = "weapon"
-        self:HandleItem(target, 1)
-    end
-    list.OnItemRightPress = function(target)
-        target.kind = "weapon"
-        self:HandleItem(target, -1)
+    local items = model:GetItems()
+    for _, cat in ipairs(CATEGORIES) do 
+        local list = self.lists[cat.id]
+        list:SetItems(items)
+
+        list.OnItemLeftPress = function(target)
+            target.kind = cat.kind
+            self:HandleItem(target, 1)
+        end
+        list.OnItemRightPress = function(target)
+            target.kind = cat.kind
+            self:HandleItem(target, -1)
+        end
     end
 
     model.OnChanged = function()
         if IsValid(self) then self:Refresh() end
     end
-
-    local items = model:GetItems()
-    self.list:SetItems(items)
 
     self:Refresh()
 end
@@ -112,7 +141,9 @@ function FRAME:Refresh()
     if not model then return end
 
     Theme:SetPaletteForClass(model.selectedClass)
-    self.list:Refresh(model)
+    for _, cat in pairs(CATEGORIES) do 
+        self.lists[cat.id]:Refresh(model)
+    end
     self.points:SetPoints(model:GetTotal(), model:GetLimit())
     self.confirm:SetEnabled(true)
     -- self.header.classBar:SetActive(model.selectedClass)
