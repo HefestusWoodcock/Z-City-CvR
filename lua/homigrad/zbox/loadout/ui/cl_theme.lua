@@ -177,18 +177,18 @@ function Theme:Size(key)
     return w, h
 end
 
-function Theme:Stroke(key)
-    local t = self:Size(key)
-
-    return math.max(1, t)
-end
-
 function Theme:SizeWidth(key)
     return select(1, self:Size(key))
 end
 
 function Theme:SizeHeight(key)
     return select(2, self:Size(key))
+end
+
+function Theme:Stroke(key)
+    local t = self:Size(key)
+
+    return math.max(1, t)
 end
 
 function Theme:Space(key)
