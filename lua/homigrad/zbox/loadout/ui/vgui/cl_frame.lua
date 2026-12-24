@@ -83,6 +83,68 @@ function FRAME:BuildFooter()
     sidebar.footer:Dock(BOTTOM)
 end
 
+---@param model ZUI.LoadoutMenu.Model
+function FRAME:SetModel(model)
+    self.model = model
+
+    local list = self.list
+    list.OnItemLeftPress = function(target)
+        target.kind = "weapon"
+        self:HandleItem(target, 1)
+    end
+    list.OnItemRightPress = function(target)
+        target.kind = "weapon"
+        self:HandleItem(target, -1)
+    end
+
+    model.OnChanged = function()
+        if IsValid(self) then self:Refresh() end
+    end
+
+    local items = model:GetItems()
+    self.list:SetItems(items)
+
+    self:Refresh()
+end
+
+function FRAME:Refresh()
+    local model = self.model
+    if not model then return end
+
+    Theme:SetPaletteForClass(model.selectedClass)
+    self.list:Refresh(model)
+    self.points:SetPoints(model:GetTotal(), model:GetLimit())
+    self.confirm:SetEnabled(true)
+    -- self.header.classBar:SetActive(model.selectedClass)
+end
+
+function FRAME:ShowDenied(reason)
+    local text = DENY_TEXT[reason]
+    if text then 
+        self.points:Flash(text)
+    end
+end
+
+function FRAME:HandleItem(target, delta)
+    local model = self.model
+
+    local changed, reason = model:Adjust(target, delta)
+    if not changed then 
+        self:ShowDenied(reason)
+    end
+end
+
+--[[
+function FRAME:Confirm()
+    if self.model:GetCount() == 0 then return end
+
+    local ids = self.model:GetSelectedIds()
+    self:OnConfirm(ids)
+    self:Remove()
+end
+]]
+
+function FRAME:OnConfirm(ids) end
 
 function FRAME:UpdateSize()
     local w, h = Theme:Size("frame")
