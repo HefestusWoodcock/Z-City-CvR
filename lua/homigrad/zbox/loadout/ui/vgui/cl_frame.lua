@@ -4,6 +4,10 @@ local LoadoutMenu = ZUI.LoadoutMenu
 
 ---@class ZUI_LoadoutFrame : DFrame
 ---@field model ZUI.LoadoutMenu.Model
+---@field sheet ZUI_LoadoutSheet
+---@field lists table<string, ZUI_LoadoutItemList>
+---@field points ZUI_LoadoutPoints
+---@field confirm DButton
 local FRAME = { }
 local Theme = LoadoutMenu.Theme
 
@@ -84,7 +88,6 @@ function FRAME:BuildHeader()
     body.header = vgui.Create("ZUI_LoadoutPoints", body)
     body.header:Dock(TOP)
     self.points = body.header
-    body.header:Dock(TOP)
 end
 
 function FRAME:BuildFooter()
