@@ -6,6 +6,7 @@ local LoadoutMenu = ZUI.LoadoutMenu
 ---@field model ZUI.LoadoutMenu.Model
 ---@field sheet ZUI_LoadoutSheet
 ---@field lists table<string, ZUI_LoadoutItemList>
+---@field classbox ZUI_LoadoutClassBox
 ---@field points ZUI_LoadoutPoints
 ---@field confirm DButton
 local FRAME = { }
@@ -81,9 +82,9 @@ function FRAME:BuildHeader()
     local sidebar = self.sidebar
     local body = self.body
 
-    sidebar.header = vgui.Create("DPanel", sidebar)
+    sidebar.header = vgui.Create("ZUI_LoadoutClassBox", sidebar)
     sidebar.header:Dock(TOP)
-    sidebar.header.Paint = function() end
+    self.classbox = sidebar.header
 
     body.header = vgui.Create("ZUI_LoadoutPoints", body)
     body.header:Dock(TOP)
@@ -117,6 +118,15 @@ end
 function FRAME:SetModel(model)
     self.model = model
 
+    local classId, className = model:GetClass()
+    self.classbox:SetClass(classId, className)
+    local subClasses = model:GetSubClasses()
+    self.classbox:PopulateSubclasses(subClasses)
+
+    self.classbox.OnSubclassChange = function(subClass)
+        model:SetSubClass(subClass)
+    end
+
     local items = model:GetItems()
     for _, cat in ipairs(CATEGORIES) do 
         local list = self.lists[cat.id]
@@ -144,12 +154,12 @@ function FRAME:Refresh()
     if not model then return end
 
     Theme:SetPaletteForClass(model.selectedClass)
+    self.classbox:SetSubclass(model:GetSubClass())
     for _, cat in pairs(CATEGORIES) do 
         self.lists[cat.id]:Refresh(model)
     end
     self.points:SetPoints(model:GetTotal(), model:GetLimit())
     self.confirm:SetEnabled(true)
-    -- self.header.classBar:SetActive(model.selectedClass)
 end
 
 function FRAME:ShowDenied(reason)
