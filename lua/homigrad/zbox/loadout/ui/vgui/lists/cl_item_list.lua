@@ -10,7 +10,6 @@ local LIST = { }
 local Theme = LoadoutMenu.Theme
 
 local CARD_TYPES = {
-    armor = "ZUI_LoadoutArmorCard",
     primary = "ZUI_LoadoutWeaponCard",
     secondary = "ZUI_LoadoutWeaponCard",
     utility = "ZUI_LoadoutItemCard",
