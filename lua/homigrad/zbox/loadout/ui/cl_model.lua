@@ -286,8 +286,18 @@ function Model:GetSubClass()
 end
 
 function Model:SetSubClass(subClass)
+    local classId = self:GetClass()
     local subClasses = self:GetSubClasses()
     if not subClasses[subClass] then return end
+
+    local class = registry:GetPlayerClass(classId)
+    local moduleId = class:HasModule("class_appearance")
+    if moduleId then 
+        ---@type CLASS_APPEARANCE
+        local module = registry:GetPlayerClassModule(moduleId)
+        local appearances = module:GetAppearances(class, subClass)
+        SetAppearances(self, appearances)
+    end
 
     self.selectedSubClass = subClass
     PopulateItems(self)
