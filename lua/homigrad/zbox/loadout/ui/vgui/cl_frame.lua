@@ -65,6 +65,9 @@ function FRAME:BuildSidebar()
     sidebar:Dock(LEFT)
     sidebar.Paint = function() end
 
+    self.viewer = vgui.Create("ZUI_LoadoutViewer", sidebar)
+    self.viewer:Dock(FILL)
+
     return sidebar
 end
 
