@@ -41,7 +41,6 @@ function LIST:SetCategory(category)
 end
 
 function LIST:SetItems(items)
-    local items = items[self.category]
     local cards, order = { }, { }
     local cardType = CARD_TYPES[self.category]
     for id, data in pairs(items) do 

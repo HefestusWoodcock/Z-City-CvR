@@ -129,8 +129,8 @@ function FRAME:SetModel(model)
     end
 
     local items = model:GetItems()
-    for _, cat in ipairs(CATEGORIES) do 
-        local list = self.lists[cat.id]
+    for category, list in pairs(self.lists) do 
+        local items = items[category]
         list:SetItems(items)
         list.OnAdjust = function(target, delta) self:HandleItem(target, delta) end
     end
@@ -148,8 +148,8 @@ function FRAME:Refresh()
 
     Theme:SetPaletteForClass(model.selectedClass)
     self.classbox:SetSubclass(model:GetSubClass())
-    for _, cat in pairs(CATEGORIES) do 
-        self.lists[cat.id]:Refresh(model)
+    for _, list in pairs(self.lists) do 
+        list:Refresh(model)
     end
     self.points:SetPoints(model:GetTotal(), model:GetLimit())
     self.confirm:SetEnabled(true)
