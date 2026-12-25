@@ -23,7 +23,7 @@ end
 
 ---@param self ZUI_LoadoutWeaponPanel
 local function Section(self, title, entries, GetTarget) 
-    if table.IsEmpty(entries) then return end
+    if not entries or table.IsEmpty(entries) then return end
     local rows = self.rows
     local plan = self.plan
 
