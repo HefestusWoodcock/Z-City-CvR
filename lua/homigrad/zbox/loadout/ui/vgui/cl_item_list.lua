@@ -9,6 +9,14 @@ local LoadoutMenu = ZUI.LoadoutMenu
 local LIST = { }
 local Theme = LoadoutMenu.Theme
 
+local CARD_TYPES = {
+    armor = "ZUI_LoadoutArmorCard",
+    primary = "ZUI_LoadoutWeaponCard",
+    secondary = "ZUI_LoadoutWeaponCard",
+    utility = "ZUI_LoadoutItemCard",
+    items = "ZUI_LoadoutItemCard"
+}
+
 function LIST:Init()
     self.category = nil
     self.cards = { }
@@ -33,13 +41,13 @@ function LIST:SetCategory(category)
 end
 
 function LIST:SetItems(items)
-    self.layout:Clear()
-
     local items = items[self.category]
-    local cards, order = { }, { } 
-    for id, itemData in pairs(items) do 
-        local card = self.layout:Add("ZUI_LoadoutItemCard")
-        card:SetItem(id, itemData)
+    local cards, order = { }, { }
+    local cardType = CARD_TYPES[self.category]
+    for id, data in pairs(items) do 
+        ---@type ZUI_LoadoutItemCard
+        local card = vgui.Create(cardType, self)
+        card:SetItem(id, data)
 
         card.OnAdjust = function(target, delta)
             target.category = self.category
@@ -66,6 +74,7 @@ function LIST:Refresh(model)
 
     for id, card in pairs(self.cards) do
         card:Refresh(model, target)
+        if card.RefreshRows then card:RefreshRows(model, target) end
     end
 
     self:InvalidateLayout(true)
