@@ -3,6 +3,8 @@ ZUI.LoadoutMenu = ZUI.LoadoutMenu or { }
 local LoadoutMenu = ZUI.LoadoutMenu
 
 ---@class ZUI.LoadoutMenu.Model
+---@field appearances ModelTable
+---@field appearance Appearance
 local Model = { }
 Model.__index = Model
 LoadoutMenu.Model = Model
@@ -16,8 +18,16 @@ local ATTACHMENT_SLOTS = { sight = true, muzzle = true, underbarrel = true }
 function Model:New(loadouts, limit)
     local new = setmetatable({ }, self)
 
-    new.loadouts = loadouts
+    new.appearances = { }
+    new.appearance = { }
+    new.forceSkin = false
+    new.color = Color(255, 255, 255)
+    new.renderHelm = true
+    new.renderBody = true
 
+    new.loadouts = loadouts
+    new.canSelectArmor = true
+    new.canRender = true
     new.items = { }
     new.selected = { }
 
@@ -30,6 +40,119 @@ function Model:New(loadouts, limit)
     new.OnChanged = nil
 
     return new
+end
+
+---@param self ZUI.LoadoutMenu.Model
+---@param appearances Appearances
+local function SetAppearances(self, appearances) 
+    self.appearances = appearances.models
+    local c = appearances.color
+    self.color = Color(c.r, c.g, c.b)
+end
+
+function Model:GetModelConfig(model)
+    local appearances = self.appearances[model]
+
+    return appearances
+end
+
+function Model:GetAppearance()
+    local appearance = self.appearance    
+
+    return appearance
+end
+
+function Model:SetAppearanceModel(model)
+    local modelConfig = self:GetModelConfig(model)
+    if not modelConfig then return false, "unknown" end
+
+    local appearance = self:GetAppearance()
+    appearance.model = model
+    appearance.skin = 0
+    if modelConfig.skin then
+        appearance.skin = modelConfig.skin
+        self.forceSkin = true
+    else 
+        self.forceSkin = false
+    end
+    appearance.bodygroups = modelConfig.bodygroups or { }
+    appearance.mats = modelConfig.mats or { }
+    appearance.color = self.color
+end
+
+function Model:GetAppearanceModel() 
+    local appearance = self:GetAppearance()
+    local model = appearance.model
+
+    return model
+end
+
+function Model:GetSkinCount()
+    local model = self:GetAppearanceModel()
+    if not model then return end
+
+    local ModelInfo = util.GetModelInfo(model)
+    local skinCount = ModelInfo.SkinCount
+
+    return skinCount
+end
+
+function Model:SetSkin(id)
+    local count = self:GetSkinCount()
+    if not count then return false, "no_model" end
+    if self.forceSkin then return false, "force_skin" end
+    if id > count or id < 0 then return false, "skin" end
+
+    local appearance = self:GetAppearance()
+    appearance.skin = id
+end
+
+function Model:GetSkin()
+    local appearance = self:GetAppearance()
+    local skin = appearance.skin
+
+    return skin
+end
+
+function Model:GetBodyGroups()
+    local appearance = self:GetAppearance()
+    local bodyGroups = appearance.bodygroups
+
+    return bodyGroups
+end
+
+function Model:SetBodyGroup(id, val)
+    local bodyGroups = self:GetBodyGroups()
+    if not bodyGroups then return false, "no_model" end
+
+    local hasVal = bodyGroups[id]
+    if hasVal then return false, "force_bodygroup" end
+
+    bodyGroups[id] = val
+end
+
+---@param placement "head" | "body"
+function Model:GetRender(placement)
+    if placement == "head" then
+        return self.renderHelm
+    elseif placement == "body" then 
+        return self.renderBody
+    end
+
+    return false, "unknown"
+end
+
+---@param placement "head" | "body"
+function Model:SetRender(placement, render)
+    if not self.canRender then return false, "render" end
+
+    if placement == "head" then
+        self.renderHelm = render
+    elseif placement == "body" then 
+        self.renderBody = render
+    end
+
+    return false, "unknown"
 end
 
 function Model:GetLoadout()
@@ -470,6 +593,14 @@ function Model:GetCount(target)
     return node.get(selection), node.max
 end
 
+function Model:ClearAppearance(notify)
+    self.appearance = { }
+    self.renderHelm = true
+    self.renderBody = true
+
+    if notify then Notify(self) end
+end
+
 function Model:ClearArmor(notify)
     local selection = self:GetSelection()
     selection["armor"] = nil
@@ -499,7 +630,12 @@ function Model:ClearItems(category, notify)
 end
 
 function Model:ClearSelection(notify)
+    self.appearance = { }
     self.selected = { }
+    self.canSelectArmor = true
+    self.renderHelm = true
+    self.renderBody = true
+    self.canRender = true
 
     UpdateTotal(self)
     if notify then Notify(self) end
