@@ -10,7 +10,7 @@ LoadoutMenu.Model = Model
 ---@type PLAYER_CLASS_REGISTRY
 local registry = hg.registry:GetInstance("player_class")
 local WEAPON_SLOT = { primary = true, secondary = true }
-local ITEM_CATEGORIES = { armor = true, utility = true, items = true }
+local ITEM_CATEGORIES = { utility = true, items = true }
 local ATTACHMENT_SLOTS = { sight = true, muzzle = true, underbarrel = true }
 
 function Model:New(loadouts, limit)
@@ -65,6 +65,12 @@ local function PopulateItems(self)
     local loadout = self:GetLoadout()
 
     local items = { }
+
+    local armors = loadout["armor"]
+    if armors and not table.IsEmpty(armors) then 
+        items["armor"] = armors
+    end
+
     for category, _ in pairs(WEAPON_SLOT) do 
         local weapons = loadout[category]
         if not weapons or table.IsEmpty(weapons) then continue end
@@ -152,6 +158,26 @@ function Model:SetSubClass(subClass)
 end
 
 ---@param self ZUI.LoadoutMenu.Model
+local function CostOfArmor(self, selection) 
+    local total = 0
+
+    local armors = self:GetItems("armor")
+    for placement, id in pairs(selection) do 
+        if not id then continue end
+
+        local byPlacement = armors and armors[placement]
+        if not byPlacement then continue end
+
+        local data = byPlacement and byPlacement[id]
+        if not data then continue end
+
+        total = total + data.cost or 0
+    end
+
+    return total
+end
+
+---@param self ZUI.LoadoutMenu.Model
 local function CostOfWeapon(self, slot, selection) 
     local total = 0
 
@@ -206,6 +232,11 @@ end
 ---@param self ZUI.LoadoutMenu.Model
 local function CostOf(self, selection) 
     local total = 0
+
+    local aSel = selection["armor"]
+    if aSel then 
+        total = total + CostOfArmor(self, aSel)
+    end
 
     for slot, _ in pairs(WEAPON_SLOT) do
         local selection = selection[slot]
@@ -441,6 +472,14 @@ function Model:GetCount(target)
 
     local selection = self:GetSelection()
     return node.get(selection), node.max
+end
+
+function Model:ClearArmor(notify)
+    local selection = self:GetSelection()
+    selection["armor"] = nil
+
+    UpdateTotal(self)
+    if notify then Notify(self) end
 end
 
 function Model:ClearSlot(slot, notify)
