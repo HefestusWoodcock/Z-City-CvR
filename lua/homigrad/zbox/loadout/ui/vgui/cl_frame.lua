@@ -79,6 +79,10 @@ function FRAME:BuildBody()
     self.sheet = vgui.Create("ZUI_LoadoutSheet", body)
     self.sheet:Dock(FILL)
 
+    local mList = vgui.Create("ZUI_LoadoutAppearanceList")
+    self.lists["appearance"] = mList
+    self.sheet:AddCategory("appearance", "Appearance", mList)
+
     local aList = vgui.Create("ZUI_LoadoutArmorList")
     aList:SetCategory("armor")
     self.lists["armor"] = aList
@@ -143,8 +147,21 @@ function FRAME:SetModel(model)
         model:SetSubClass(subClass)
     end
 
+    ---@type ZUI_LoadoutAppearanceList
+    local mList = self.lists["appearance"]
+    mList:SetAppearances(model)
+    mList.OnModelChosen = function(path)
+        model:SetAppearanceModel(path)
+        local ent = self.viewer:GetEntity()
+        mList:SetEntity(ent)
+    end
+    mList.OnRenderChanged = function(key, enabled) model:SetRender(key, enabled) end
+    mList.OnSkinChanged = function(value) model:SetSkin(value) end
+    mList.OnBodygroupChanged = function(id, value) model:SetBodyGroup(id, value) end
+
     local items = model:GetItems()
     for category, list in pairs(self.lists) do 
+        if category == "appearance" then continue end
         local items = items[category]
         list:SetItems(items)
         list.OnAdjust = function(target, delta) self:HandleItem(target, delta) end
@@ -163,6 +180,7 @@ function FRAME:Refresh()
 
     Theme:SetPaletteForClass(model.selectedClass)
     self.classbox:SetSubclass(model:GetSubClass())
+    self.viewer:Refresh(model)
     for _, list in pairs(self.lists) do 
         list:Refresh(model)
     end
