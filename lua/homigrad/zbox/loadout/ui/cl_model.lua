@@ -179,6 +179,14 @@ function Model:GetItem(category, id)
     return item
 end
 
+local function PresetArmor(self, armors) 
+    for placement, armors in pairs(armors) do 
+        local id, data = next(armors)
+        local target = { id = id, category = "armor", kind = "armor", placement = placement }
+        self:SetCount(target, 1)
+    end
+end
+
 ---@param self ZUI.LoadoutMenu.Model
 local function PopulateItems(self)
     local loadout = self:GetLoadout()
@@ -186,8 +194,18 @@ local function PopulateItems(self)
     local items = { }
 
     local armors = loadout["armor"]
+    local armorOptions = loadout.armorOptions
+    local canSelect = armorOptions.canSelect
+    local canRender = armorOptions.canRender
     if armors and not table.IsEmpty(armors) then 
         items["armor"] = armors
+        if isbool(canSelect) and not canSelect then
+            PresetArmor(self, armors)
+            self.canSelectArmor = false
+        end
+        if isbool(canRender) and not canRender then 
+            self.canRender = false
+        end
     end
 
     for category, _ in pairs(WEAPON_SLOT) do 
@@ -388,9 +406,7 @@ local Resolver = { }
 
 Resolver.armor = function(self, t)
     local placement = t.placement
-    if self.armorOptions and self.armorOptions.selectable == false then 
-        return nil, "locked"
-    end
+    if not self.canSelectArmor then return nil, "locked" end
 
     local armor = self:GetItems("armor")
     local bySlot = armor and armor[placement]
@@ -409,7 +425,7 @@ Resolver.armor = function(self, t)
 
             if n > 0 then
                 if not worn then worn = { }; selection.armor = worn end
-                worn[placement] = t.id                 -- replaces the piece in this body slot
+                worn[placement] = t.id
             elseif worn and worn[placement] == t.id then
                 worn[placement] = nil
                 if next(worn) == nil then selection.armor = nil end
