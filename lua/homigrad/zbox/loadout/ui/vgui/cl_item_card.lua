@@ -3,8 +3,8 @@ ZUI.LoadoutMenu = ZUI.LoadoutMenu or { }
 local LoadoutMenu = ZUI.LoadoutMenu
 
 ---@class ZUI_LoadoutItemCard : DButton
----@field itemId string
----@field itemData { name: string, cost: number, max: number? }
+---@field id string
+---@field data { name: string, cost: number, max: number? }
 ---@field nameText string
 ---@field costText string
 ---@field addText string = "Left-Click to Add"
@@ -19,8 +19,8 @@ local ADD = "Left-Click to Add"
 local REMOVE = "Right-Click to Remove"
 
 function CARD:Init()
-    self.itemId = nil
-    self.itemData = nil
+    self.id = nil
+    self.data = nil
 
     self.cost = 0
     self.count = 0
@@ -41,14 +41,15 @@ function CARD:Init()
 end
 
 function CARD:SetItem(id, data)
-    if id == self.itemId then return end
+    if id == self.id then return end
 
     self.cost = data.cost
     self.count = 0
     self.max = data.max or 1
 
-    self.itemId = id
-    self.itemData = data
+    self.id = id
+    self.data = data
+
     self.nameText = data.name
     self.fitW = nil
     self.costText = tostring(data.cost)
@@ -78,7 +79,7 @@ function CARD:SetUnavailable(bool, reason)
 end
 
 function CARD:GetTarget()
-    local target = { id = self.itemId, kind = "item" }
+    local target = { id = self.id, kind = "item" }
 
     return target
 end
@@ -98,6 +99,7 @@ function CARD:Refresh(model, target)
 end
 
 function CARD:PerformLayout(w, h)
+    if not self.id then return end
     if w == self.fitW and self.costText == self.fitCost then return end
     
     local pad = Theme:Space("sm")
@@ -110,21 +112,21 @@ function CARD:PerformLayout(w, h)
 end
 
 function CARD:DoClick()
-    if not self.itemId then return end
+    if not self.id then return end
 
     local target = self:GetTarget()
     self.OnAdjust(target, 1)
 end
 
 function CARD:DoRightClick()
-    if not self.itemId then return end
+    if not self.id then return end
 
     local target = self:GetTarget()
     self.OnAdjust(target, -1)
 end
 
 function CARD:OnCursorEntered()
-    if not self.itemId then return end
+    if not self.id then return end
 
     local target = self:GetTarget()
     self.OnItemHovered(target)
