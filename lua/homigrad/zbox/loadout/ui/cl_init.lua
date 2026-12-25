@@ -38,18 +38,3 @@ end
 netstream.Hook("OpenLoadoutMenu", function(loadouts, limit, classId)
     LoadoutMenu:Open(loadouts, limit, classId)
 end)
-
---- Testing section.
-
-local testItems = {
-    {
-        id = "test_item",
-        name = "Test Item",
-        cost = 10
-    }
-}
-local testLimit = 20
-
-concommand.Add("test_selector", function()
-   LoadoutMenu:Open(testItems, testLimit, "default") 
-end)
