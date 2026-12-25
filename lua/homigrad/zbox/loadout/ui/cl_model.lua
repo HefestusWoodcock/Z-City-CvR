@@ -306,12 +306,15 @@ Resolver.ammo = function(self, t)
             local ammo = weapon and weapon.ammo
             return (ammo and ammo.id == t.id) and (ammo.count or 0) or 0
         end,
-        set = function(selection) 
+        set = function(selection, n) 
             local weapon = selection[slot]
             if not weapon then return end
 
             local ammo = weapon.ammo
-            if not ammo then ammo = { }; w.ammo = ammo end
+            if not ammo then 
+                ammo = { }
+                weapon.ammo = ammo 
+            end
 
             if n > 0 then 
                 if ammo.id ~= t.id then n = math.max(n, ammo.count or 0) end
@@ -341,7 +344,7 @@ Resolver.attachment = function(self, t)
             local attach = weapon and weapon.attach
             return (attach and attach[t.attSlot] == t.id) and 1 or 0
         end,
-        set = function(selection) 
+        set = function(selection, n) 
             local weapon = selection[slot]
             if not weapon then return end
 
