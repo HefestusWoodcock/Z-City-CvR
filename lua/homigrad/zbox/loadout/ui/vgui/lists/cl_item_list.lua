@@ -68,6 +68,12 @@ function LIST:SetItems(items)
     self:InvalidateLayout(true)
 end
 
+function LIST:GetCategory()
+    local category = self.category
+
+    return category
+end
+
 ---@param model ZUI.LoadoutMenu.Model
 function LIST:Refresh(model)
     local target = { category = self.category } ---@type ResolveTarget
