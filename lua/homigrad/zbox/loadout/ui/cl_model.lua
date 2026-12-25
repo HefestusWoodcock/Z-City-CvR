@@ -50,6 +50,12 @@ local function SetAppearances(self, appearances)
     self.color = Color(c.r, c.g, c.b)
 end
 
+function Model:GetAppearances() 
+    local appearances = self.appearances
+
+    return appearances
+end
+
 function Model:GetModelConfig(model)
     local appearances = self.appearances[model]
 
