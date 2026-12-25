@@ -42,11 +42,7 @@ end
 ---@overload fun(): table
 ---@overload fun(category: string): table
 function Model:GetItems(category)
-    local items = self.items
-
-    if category then 
-        items = items[category]
-    end
+    local items = self.items[category] or self.items
 
     return items
 end
