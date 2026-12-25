@@ -37,6 +37,13 @@ local palettes = {
             -- List and Cards
             card = { w = 150, h = 110 },
             scrollbar = { w = 8 },
+            settingRow = { h = 44 },
+            settingHeading = { h = 30 },
+
+            -- Appearance
+            combo = { w = 220, h = 30 },
+            wang = { w = 96, h = 30},
+            check = { w = 24, h = 24 },
 
             -- Points
             bar = { h = 6 },
