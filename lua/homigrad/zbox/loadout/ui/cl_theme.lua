@@ -78,7 +78,7 @@ local palettes = {
 
             -- effects
             shadow        = Color(3, 6, 10, 170),
-            ambient       = Color(60, 70, 86),     -- viewer lighting
+            ambient       = Color(60, 70, 86),
             light         = Color(205, 220, 240),
         },
         fontDefs = {
