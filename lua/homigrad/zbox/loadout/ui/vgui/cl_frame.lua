@@ -20,7 +20,8 @@ local CATEGORIES = {
 }
 local DENY_TEXT = {
     points = "You have exceed your point limit.",
-    no_weapon = "Now weapon is selected.",
+    no_weapon = "No weapon is selected.",
+    ammo = "No ammo is selected.",
     same = "Item is already selected.",
     no_model = "No model is selected",
     force_skin = "Cannot modify skin",
@@ -171,6 +172,8 @@ function FRAME:SetModel(model)
         if IsValid(self) then self:Refresh() end
     end
 
+    self.confirm.DoClick = function() self:Confirm() end
+
     self:Refresh()
 end
 
@@ -204,17 +207,19 @@ function FRAME:HandleItem(target, delta)
     end
 end
 
---[[
-function FRAME:Confirm()
-    if self.model:GetCount() == 0 then return end
 
-    local ids = self.model:GetSelectedIds()
-    self:OnConfirm(ids)
+function FRAME:Confirm()
+    local output, reason = self.model:GetOutput()
+    if not output then 
+        self:ShowDenied(reason)
+        return
+    end
+
+    self:OnConfirm(output)
     self:Remove()
 end
-]]
 
-function FRAME:OnConfirm(ids) end
+function FRAME:OnConfirm(output) end
 
 function FRAME:UpdateSize()
     local w, h = Theme:Size("frame")

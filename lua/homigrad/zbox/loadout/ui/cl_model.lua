@@ -679,3 +679,35 @@ function Model:ClearSelection(notify)
     UpdateTotal(self)
     if notify then Notify(self) end
 end
+
+---@param self ZUI.LoadoutMenu.Model
+local function Validate(self, appearance, selection, extras)
+    local remaining = self:GetRemaining()
+    if remaining < 0 then return false, "points" end
+
+    local model = appearance.model
+    if not model then return false, "no_model" end
+
+    for slot, _ in pairs(WEAPON_SLOT) do
+        local weapon = selection[slot]
+        if not weapon or table.IsEmpty(weapon) then continue end
+
+        local ammo = weapon.ammo
+        if not ammo or table.IsEmpty(ammo) then return false, "ammo" end
+    end
+end
+
+function Model:GetOutput()
+    local appearance = self:GetAppearance()
+    local selection = self:GetSelection()
+    local extras = { renderHelm = self.renderHelm, renderBody = self.renderBody }
+    local ok, reason = Validate(self, appearance, selection, extras)
+    if not ok then return false, reason end
+
+    local output = { }
+    output.appearance = appearance
+    output.selected = selection
+    output.extras = extras
+
+    return output
+end
