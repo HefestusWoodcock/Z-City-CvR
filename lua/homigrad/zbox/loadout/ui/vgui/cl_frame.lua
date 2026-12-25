@@ -13,10 +13,10 @@ local FRAME = { }
 local Theme = LoadoutMenu.Theme
 
 local CATEGORIES = { 
-    { id = "primary", label = "Primary", kind = "weapon" },
-    { id = "secondary", label = "Secondary", kind = "weapon" },
-    { id = "utility", label = "Utility", kind = "item" },
-    { id = "items", label = "Items", kind = "item"}
+    { id = "primary", label = "Primary" },
+    { id = "secondary", label = "Secondary" },
+    { id = "utility", label = "Utility" },
+    { id = "items", label = "Items" }
 }
 local DENY_TEXT = {
     points = "You have exceed your point limit.",
