@@ -15,6 +15,9 @@ local LoadoutMenu = ZUI.LoadoutMenu
 local CARD = { }
 local Theme = LoadoutMenu.Theme
 
+local ADD = "Left-Click to Add"
+local REMOVE = "Right-Click to Remove"
+
 function CARD:Init()
     self.itemId = nil
     self.itemData = nil
@@ -25,8 +28,7 @@ function CARD:Init()
 
     self.nameText = ""
     self.costText = ""
-    self.addText = "Left-Click to Add"
-    self.removeText = "Right-Click to Remove"
+    self.fitCost = nil
 
     self.disabled = false
     self.selected = false
@@ -155,16 +157,16 @@ function CARD:Paint(w, h)
         Theme:DrawLabel(text, "Small", w * 0.5, h - pad, "textDim", TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
     end
 
-    local size = Theme:TextSize(self.removeText, "Small") * 2
+    local size = Theme:TextSize(REMOVE, "Small") * 2
     if w - pad < size then return end
     Theme:DrawLabel(
-        self.addText, 
+        ADD, 
         "Small", 
         pad, h - pad, 
         "textDim",
         TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
     Theme:DrawLabel(
-        self.removeText, 
+        REMOVE, 
         "Small", 
         w - pad, h - pad, 
         "textDim",
