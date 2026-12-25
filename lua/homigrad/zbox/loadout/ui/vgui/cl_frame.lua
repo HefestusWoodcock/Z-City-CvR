@@ -75,6 +75,12 @@ function FRAME:BuildBody()
 
     self.sheet = vgui.Create("ZUI_LoadoutSheet", body)
     self.sheet:Dock(FILL)
+
+    local aList = vgui.Create("ZUI_LoadoutArmorList")
+    aList:SetCategory("armor")
+    self.lists["armor"] = aList
+    self.sheet:AddCategory("armor", "Armor", aList)
+
     for _, cat in ipairs(CATEGORIES) do 
         local list = vgui.Create("ZUI_LoadoutItemList")
         list:SetCategory(cat.id)
