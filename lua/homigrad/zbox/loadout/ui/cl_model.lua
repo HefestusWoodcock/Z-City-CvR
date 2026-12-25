@@ -194,18 +194,11 @@ local function PopulateItems(self)
     local items = { }
 
     local armors = loadout["armor"]
-    local armorOptions = loadout.armorOptions
+    local armorOptions = loadout.armorOptions or { }
     local canSelect = armorOptions.canSelect
     local canRender = armorOptions.canRender
     if armors and not table.IsEmpty(armors) then 
         items["armor"] = armors
-        if isbool(canSelect) and not canSelect then
-            PresetArmor(self, armors)
-            self.canSelectArmor = false
-        end
-        if isbool(canRender) and not canRender then 
-            self.canRender = false
-        end
     end
 
     for category, _ in pairs(WEAPON_SLOT) do 
@@ -223,6 +216,16 @@ local function PopulateItems(self)
     end
 
     self.items = items
+
+    if armors and not table.IsEmpty(armors) then 
+        if isbool(canSelect) and not canSelect then
+            PresetArmor(self, armors)
+            self.canSelectArmor = false
+        end
+        if isbool(canRender) and not canRender then 
+            self.canSelectRender = false
+        end
+    end
 end
 
 function Model:GetSelection()
@@ -300,8 +303,8 @@ function Model:SetSubClass(subClass)
     end
 
     self.selectedSubClass = subClass
-    PopulateItems(self)
     self:ClearSelection(true)
+    PopulateItems(self)
 end
 
 ---@param self ZUI.LoadoutMenu.Model
@@ -416,8 +419,6 @@ local Resolver = { }
 
 Resolver.armor = function(self, t)
     local placement = t.placement
-    if not self.canSelectArmor then return nil, "locked" end
-
     local armor = self:GetItems("armor")
     local bySlot = armor and armor[placement]
     local data = bySlot and bySlot[t.id]
@@ -432,6 +433,7 @@ Resolver.armor = function(self, t)
         end,
         set = function(selection, n)
             local worn = selection.armor
+            if not self.canSelectArmor then return false, "locked" end
 
             if n > 0 then
                 if not worn then worn = { }; selection.armor = worn end
@@ -584,7 +586,8 @@ local function Plan(self, target, want)
     if n == current then return nil, (want > current) and "max" or "min" end
 
     local candidate = table.Copy(self.selected)
-    node.set(candidate, n)
+    local ok, reason = node.set(candidate, n)
+    if isbool(ok) and not ok then return false, "locked" end
 
     local total = CostOf(self, candidate)
     if total > self.limit and total > self.total then return nil, "points" end
