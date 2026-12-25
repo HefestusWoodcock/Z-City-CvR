@@ -43,6 +43,11 @@ function Model:New(loadouts, limit)
 end
 
 ---@param self ZUI.LoadoutMenu.Model
+local function Notify(self) 
+    if self.OnChanged then self.OnChanged() end
+end
+
+---@param self ZUI.LoadoutMenu.Model
 ---@param appearances Appearances
 local function SetAppearances(self, appearances) 
     self.appearances = appearances.models
@@ -84,6 +89,8 @@ function Model:SetAppearanceModel(model)
     appearance.bodygroups = modelConfig.bodygroups or { }
     appearance.mats = modelConfig.mats or { }
     appearance.color = self.color
+
+    Notify(self)
 end
 
 function Model:GetAppearanceModel() 
@@ -111,6 +118,8 @@ function Model:SetSkin(id)
 
     local appearance = self:GetAppearance()
     appearance.skin = id
+
+    Notify(self)
 end
 
 function Model:GetSkin()
@@ -135,6 +144,8 @@ function Model:SetBodyGroup(id, val)
     if hasVal then return false, "force_bodygroup" end
 
     bodyGroups[id] = val
+
+    Notify(self)
 end
 
 ---@param placement "head" | "body"
@@ -144,8 +155,6 @@ function Model:GetRender(placement)
     elseif placement == "body" then 
         return self.renderBody
     end
-
-    return false, "unknown"
 end
 
 ---@param placement "head" | "body"
@@ -158,7 +167,7 @@ function Model:SetRender(placement, render)
         self.renderBody = render
     end
 
-    return false, "unknown"
+    Notify(self)
 end
 
 function Model:GetLoadout()
@@ -258,11 +267,6 @@ function Model:GetRemaining()
     local remaining = limit - total
 
     return remaining
-end
-
----@param self ZUI.LoadoutMenu.Model
-local function Notify(self) 
-    if self.OnChanged then self.OnChanged() end
 end
 
 function Model:GetClass()
