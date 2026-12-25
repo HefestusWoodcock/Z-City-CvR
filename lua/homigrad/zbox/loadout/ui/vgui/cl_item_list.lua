@@ -14,12 +14,6 @@ function LIST:Init()
     self.cards = { }
     self.order = { }
 
-    self.layout = vgui.Create("DIconLayout", self)
-    self.layout:Dock(TOP)
-    self.layout:SetLayoutDir(TOP)
-    self.layout:SetSpaceX(0)
-    self.layout:SetSpaceY(0)
-
     self:StyleScrollBar()
 
     hook.Add("LoadoutThemeChange", self, function()
@@ -32,7 +26,8 @@ function LIST:SetCategory(category)
 
     self.cards = { }
     self.order = { }
-    self.layout:Clear()
+
+    self:Clear()
 
     self:InvalidateLayout(true)
 end
@@ -72,21 +67,24 @@ function LIST:Refresh(model)
     for id, card in pairs(self.cards) do
         card:Refresh(model, target)
     end
+
+    self:InvalidateLayout(true)
 end
 
-function LIST:PerformLayout(width, height)
+function LIST:PerformLayout()
+    local width = self:GetWide()
+    local height = self:GetTall()
     local gap = Theme:Space("sm")
-    local _, cardH = Theme:Size("card")
+    local cardH = Theme:SizeHeight("card")
     local cardW = width - Theme:SizeWidth("scrollbar") - gap
 
+    local y = 0
     for _, card in ipairs(self.order) do 
-        card:SetSize(cardW, cardH)
+        local h = card.GetDesiredHeight and card:GetDesiredHeight() or cardH
+        card:SetPos(0, y)
+        card:SetSize(cardW, h)
+        y = y + h + gap
     end
-
-    self.layout:SetSpaceX(gap)
-    self.layout:SetSpaceY(gap)
-    self.layout:InvalidateLayout(true)
-    self:GetCanvas():SizeToChildren(false, true)
 
     self.BaseClass.PerformLayout(self, width, height)
 end
