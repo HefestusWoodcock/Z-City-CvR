@@ -27,6 +27,7 @@ function CARD:Init()
     self.max = 0
 
     self.nameText = ""
+    self.fitW = nil
     self.costText = ""
     self.fitCost = nil
 
@@ -49,7 +50,9 @@ function CARD:SetItem(id, data)
     self.itemId = id
     self.itemData = data
     self.nameText = data.name
+    self.fitW = nil
     self.costText = tostring(data.cost)
+    self.fitCost = nil
 
     self:InvalidateLayout()
 end
@@ -95,14 +98,15 @@ function CARD:Refresh(model, target)
 end
 
 function CARD:PerformLayout(w, h)
-    if not self.itemId then return end
+    if w == self.fitW and self.costText == self.fitCost then return end
     
-    local itemData = self.itemData
     local pad = Theme:Space("sm")
-
-    self.costText = "Points: " .. itemData.cost
-    local costW = Theme:TextSize(self.costText, "Small")
+    local costText = "Points: " .. self.cost or 0
+    local costW = Theme:TextSize(costText, "Small")
+    self.costText = costText
     self.nameText = Theme:FitText(self.nameText, "Body", w - pad * 3 - costW, true)
+
+    self.fitW, self.fitCost = w, self.costText
 end
 
 function CARD:DoClick()
