@@ -30,6 +30,7 @@ local function PlaceCache(classId, pos)
     local cache = ents.Create(CACHE)
     cache:SetPos(pos)
     cache:SetPlayerClass(classId)
+    cache:Spawn()
 
     local classCaches = caches[classId] or { }
     classCaches[#classCaches + 1] = { ent = cache, pos = pos }

@@ -83,6 +83,7 @@ end
 function Hook.ZBoxStart() 
     PLUGIN.ReadLoadouts()
     PLUGIN.ReadPoints()
+    PLUGIN.PlaceCaches()
 end
 
 function Hook.ZBoxEnd()
