@@ -45,7 +45,7 @@ end
 ---@param ply Player
 ---@return true | false # Returns true if player passes validation.
 function MODULE:ValidatePlayer(ply)
-    if not IsValid(ply) then return end
+    if not IsValid(ply) or not ply:IsPlayer() then return end
 
     local class = ply:GetPlayerClass()
     local moduleId = class:HasModule(self.id)
