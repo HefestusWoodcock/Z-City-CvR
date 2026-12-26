@@ -196,10 +196,6 @@
                 "name": "Morphine",
                 "cost": 2
             },
-            "weapon_sj1": {
-                "name": "SJ1 Combat Stimulant Injector",
-                "cost": 3
-            },
             "weapon_propital": {
                 "name": "Propital Healing Stimulant Injector",
                 "cost": 3
@@ -353,10 +349,6 @@
                 "name": "Morphine",
                 "cost": 2
             },
-            "weapon_sj1": {
-                "name": "SJ1 Combat Stimulant Injector",
-                "cost": 3
-            },
             "weapon_propital": {
                 "name": "Propital Healing Stimulant Injector",
                 "cost": 3
@@ -466,10 +458,6 @@
                 "name": "Morphine",
                 "cost": 2
             },
-            "weapon_sj1": {
-                "name": "SJ1 Combat Stimulant Injector",
-                "cost": 3
-            },
             "weapon_propital": {
                 "name": "Propital Healing Stimulant Injector",
                 "cost": 3
@@ -573,10 +561,6 @@
             "weapon_morphine": {
                 "name": "Morphine",
                 "cost": 2
-            },
-            "weapon_sj1": {
-                "name": "SJ1 Combat Stimulant Injector",
-                "cost": 3
             },
             "weapon_propital": {
                 "name": "Propital Healing Stimulant Injector",
@@ -713,10 +697,6 @@
                 "name": "Morphine",
                 "cost": 2
             },
-            "weapon_sj1": {
-                "name": "SJ1 Combat Stimulant Injector",
-                "cost": 3
-            },
             "weapon_propital": {
                 "name": "Propital Healing Stimulant Injector",
                 "cost": 3
@@ -850,11 +830,7 @@
             "weapon_morphine": {
                 "name": "Morphine",
                 "cost": 2
-            },
-            "weapon_sj1": {
-                "name": "SJ1 Combat Stimulant Injector",
-                "cost": 3
-            },
+            },  
             "weapon_propital": {
                 "name": "Propital Healing Stimulant Injector",
                 "cost": 3
@@ -940,10 +916,6 @@
                 "name": "Morphine",
                 "cost": 2
             },
-            "weapon_sj1": {
-                "name": "SJ1 Combat Stimulant Injector",
-                "cost": 3
-            },
             "weapon_propital": {
                 "name": "Propital Healing Stimulant Injector",
                 "cost": 3
@@ -1023,10 +995,6 @@
             "weapon_morphine": {
                 "name": "Morphine",
                 "cost": 2
-            },
-            "weapon_sj1": {
-                "name": "SJ1 Combat Stimulant Injector",
-                "cost": 3
             },
             "weapon_propital": {
                 "name": "Propital Healing Stimulant Injector",
