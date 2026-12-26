@@ -2,12 +2,11 @@ AddCSLuaFile("cl_init.lua")
 AddCSLuaFile("shared.lua")
 include("shared.lua")
 
-local MODEL = "models/items/ammocrate_smg1.mdl"
 local MAX_HEALTH = 300
 local USE_COOLDOWN = 1   
 
 function ENT:Initialize()
-    self:SetModel(MODEL)
+    self:SetModel(self.Model)
     self:PhysicsInit(SOLID_VPHYSICS)
     self:SetMoveType(MOVETYPE_VPHYSICS)
     self:SetSolid(SOLID_VPHYSICS)
