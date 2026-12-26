@@ -44,25 +44,27 @@ local ENEMY_CLASS = {
     combine = "rebel"
 }
 local LOADOUT = ZBox.Plugins["loadout"]
-local CACHE_DIST =  1000 * 1000
+local CACHE_DIST =  750 * 750
 
 local dir = "zbox/spawnpoints/"
 
 local defSpawns = { }
 local clsSpawns = { }
+
+local function CreateSpawn(pos, ang, prio, ply) 
     local spawn = ents.Create("ent_class_spawn")
     spawn:SetPos(pos)
     spawn:SetAngles(ang)
     spawn:Spawn()
 
-    local index = #spawnPoints + 1
-    spawnPoints[index] = spawn
+    local index = #defSpawns + 1
+    defSpawns[index] = { ent = spawn, prio = prio or 0 }
 
     if ply then 
         undo.Create("Spawn Point")
             undo.AddEntity(spawn)
             undo.AddFunction(function(_, index) 
-                table.remove(spawnPoints, index)
+                table.remove(defSpawns, index)
             end, index)
             undo.SetPlayer(ply)
         undo.Finish()
@@ -71,27 +73,24 @@ local clsSpawns = { }
     return spawn
 end
 
-local function CreateClassSpawnPoint(classId, pos, ang, ply)
-    if DISABLED_CLASSES[classId] then return end
-    local spawnPoints = classSpawnPoints[classId]
-    if not spawnPoints then 
-        spawnPoints = { }
-        classSpawnPoints[classId] = spawnPoints
-    end
+local function CreateClassSpawn(classId, pos, ang, prio, ply)
+    if DISABLED_CLASSES[classId] then return false end
+    local spawns = clsSpawns[classId] or { }
 
     local spawn = ents.Create("ent_class_spawn")
     spawn:SetPos(pos)
     spawn:SetAngles(ang)
     spawn:Spawn()
 
-    local index = #spawnPoints + 1
-    spawnPoints[index] = spawn
+    local index = #spawns + 1
+    spawns[index] = { ent = spawn, prio = prio or 0 }
+    clsSpawns[classId] = spawns
 
     if ply then 
         undo.Create("Class Spawn Point")
             undo.AddEntity(spawn)
             undo.AddFunction(function(_, index) 
-                table.remove(spawnPoints, index)
+                table.remove(spawns, index)
             end, index)
             undo.SetPlayer(ply)
         undo.Finish()
@@ -277,8 +276,9 @@ COMMANDS.setspawn = {
     function(ply, args)
         local pos = ply:GetPos()
         local ang = Angle(0, ply:EyeAngles().y, 0)
+        local prio = tonumber(args[1])
 
-        local spawn = CreateSpawnPoint(pos, ang, ply)
+        local spawn = CreateSpawn(pos, ang, prio, ply)
         if not IsValid(spawn) then 
             ply:zChatPrint(
                 Color(255, 0, 0), "[ERROR] ", 
@@ -289,7 +289,7 @@ COMMANDS.setspawn = {
                 color_white, "Spawn point has been placed.")
         end
     end,
-    0
+    1
 }
 
 COMMANDS.setclassspawn = {
@@ -317,8 +317,9 @@ COMMANDS.setclassspawn = {
 
         local pos = ply:GetPos()
         local ang = Angle(0, ply:EyeAngles().y, 0)
+        local prio = tonumber(args[2])
 
-        local spawn = CreateClassSpawnPoint(classId, pos, ang, ply)
+        local spawn = CreateClassSpawn(classId, pos, ang, prio, ply)
         if not IsValid(spawn) then 
             ply:zChatPrint(
                 Color(255, 0, 0), "[ERROR] ", 
