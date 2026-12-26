@@ -15,7 +15,7 @@ local WEAPON_SLOT = { primary = true, secondary = true }
 local ITEM_CATEGORIES = { utility = true, items = true }
 local ATTACHMENT_SLOTS = { sight = true, muzzle = true, underbarrel = true }
 
-function Model:New(loadouts, limit)
+function Model:New(loadouts, limits)
     local new = setmetatable({ }, self)
 
     new.appearances = { }
@@ -32,7 +32,7 @@ function Model:New(loadouts, limit)
     new.selected = { }
 
     new.total = 0
-    new.limit = limit
+    new.limits = limits
 
     new.selectedClass = nil
     new.selectedSubClass = nil
@@ -249,8 +249,9 @@ function Model:GetSelection()
     return selected
 end
 
-function Model:GetLimit() 
-    local limit = self.limit
+function Model:GetLimit()
+    local subClass = self:GetSubClass()
+    local limit = self.limits[subClass]
 
     return limit
 end
@@ -600,7 +601,7 @@ local function Plan(self, target, want)
     if isbool(ok) and not ok then return false, "locked" end
 
     local total = CostOf(self, candidate)
-    if total > self.limit and total > self.total then return nil, "points" end
+    if total > self:GetLimit() and total > self.total then return nil, "points" end
 
     return { selection = candidate, total = total }
 end

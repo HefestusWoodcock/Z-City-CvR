@@ -18,10 +18,10 @@ function LoadoutMenu:Close()
     self.frame = nil
 end
 
-function LoadoutMenu:Open(loadouts, limit, classId)
+function LoadoutMenu:Open(loadouts, limits, classId)
     if self.frame then self:Close() end
 
-    local model = self.Model:New(loadouts, limit)
+    local model = self.Model:New(loadouts, limits)
     model:SetClass(classId)
     model:SetSubClass("default")
 
@@ -36,6 +36,6 @@ function LoadoutMenu:Open(loadouts, limit, classId)
     return frame
 end
 
-netstream.Hook("OpenLoadoutMenu", function(loadouts, limit, classId)
-    LoadoutMenu:Open(loadouts, limit, classId)
+netstream.Hook("OpenLoadoutMenu", function(loadouts, limits, classId)
+    LoadoutMenu:Open(loadouts, limits, classId)
 end)
