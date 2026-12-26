@@ -156,8 +156,8 @@ function PLUGIN.GivePlayerLoadout(ply)
     if extras then 
         local renderHelm = extras.renderHelm
         local renderBody = extras.renderBody
-
-
+        ply:SetNetVar("PlayerHideHelm", not renderHelm)
+        ply:SetNetVar("PlayerHideVest", not renderBody)
     end
 
     PLUGIN.ClearForceLoadout(ply)
