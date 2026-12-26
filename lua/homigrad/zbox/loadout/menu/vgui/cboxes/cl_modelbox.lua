@@ -16,6 +16,10 @@ function MBOX:Init()
     end)
 end
 
+function MBOX:ClearName()
+    self.name = nil
+end
+
 function MBOX:SetName(name) 
     self.name = name
 end

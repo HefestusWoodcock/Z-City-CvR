@@ -27,13 +27,24 @@ function VIEWER:Init()
     self:SetCursor("sizewe")
 end
 
+function VIEWER:ClearModel()
+    local ent = self:GetEntity()
+    if IsValid(ent) then ent:Remove() end
+
+    self.Entity = nil          -- the stock Paint and Think check this field
+    self.modelPath = nil       -- so SetPreview accepts the same path again later
+    self.lastAnim = nil
+end
+
 ---@param model ZUI.LoadoutMenu.Model
 function VIEWER:Refresh(model)
     local appearance = model:GetAppearance()
     if not appearance then return end
 
     local path = appearance.model
-    if path ~= self.modelPath then 
+    if not path then 
+        self:ClearModel()
+    elseif path ~= self.modelPath then 
         self.modelPath = path
         self:SetModel(path)
     end

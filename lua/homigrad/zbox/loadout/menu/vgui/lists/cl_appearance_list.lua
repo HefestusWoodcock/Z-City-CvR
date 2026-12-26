@@ -5,7 +5,7 @@ local LoadoutMenu = ZUI.LoadoutMenu
 ---@class ZUI_LoadoutAppearanceList : DScrollPanel
 ---@field models ModelTable
 ---@field modelNames table<ModelPath, string>
----@field combo DComboBox
+---@field combo ZUI_LoadoutModelBox
 ---@field entity Entity
 local LIST = { }
 local Theme = LoadoutMenu.Theme
@@ -119,6 +119,7 @@ function LIST:SetAppearances(model)
         self.modelNames[path] = name
         self.combo:AddChoice(name, path)
     end
+    self.combo:ClearName()
 
     self:ClearSkin()
     self:ClearGroups()
@@ -197,10 +198,10 @@ function LIST:PopulateGroups(path)
     self:InvalidateLayout(true)
 end
 
--- state in: reads the model, pushes values into controls with events muted
 ---@param model ZUI.LoadoutMenu.Model
-function LIST:Refresh(model, ent)
+function LIST:Refresh(model)
     local appearance = model:GetAppearance()
+    if not appearance or table.IsEmpty(appearance) then return end
 
     local path = appearance.model
     local name = self.modelNames[path]

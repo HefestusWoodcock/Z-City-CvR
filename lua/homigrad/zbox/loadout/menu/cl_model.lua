@@ -37,6 +37,7 @@ function Model:New(loadouts, limits)
     new.selectedClass = nil
     new.selectedSubClass = nil
 
+    new.OnSubClassChanged = nil
     new.OnChanged = nil
 
     return new
@@ -316,6 +317,8 @@ function Model:SetSubClass(subClass)
     self.selectedSubClass = subClass
     self:ClearSelection(true)
     PopulateItems(self)
+
+    if self.OnSubClassChanged then self:OnSubClassChanged() end
 end
 
 ---@param self ZUI.LoadoutMenu.Model

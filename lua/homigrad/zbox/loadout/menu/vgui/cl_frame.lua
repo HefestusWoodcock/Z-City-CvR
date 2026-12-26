@@ -168,11 +168,30 @@ function FRAME:SetModel(model)
         list.OnAdjust = function(target, delta) self:HandleItem(target, delta) end
     end
 
+    model.OnSubClassChanged = function(model) 
+        if IsValid(self) then self:Repopulate(model) end
+    end
     model.OnChanged = function()
         if IsValid(self) then self:Refresh() end
     end
 
     self.confirm.DoClick = function() self:Confirm() end
+
+    self:Refresh()
+end
+
+---@param model ZUI.LoadoutMenu.Model
+function FRAME:Repopulate(model)
+    ---@type ZUI_LoadoutAppearanceList
+    local mList = self.lists["appearance"]
+    mList:SetAppearances(model)
+
+    local items = model:GetItems()
+    for category, list in pairs(self.lists) do 
+        if category == "appearance" then continue end
+        local items = items[category]
+        list:SetItems(items)
+    end
 
     self:Refresh()
 end

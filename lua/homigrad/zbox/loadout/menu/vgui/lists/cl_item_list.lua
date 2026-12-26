@@ -39,6 +39,13 @@ function LIST:SetCategory(category)
     self:InvalidateLayout(true)
 end
 
+function LIST:ClearItems()
+    if #self.order == 0 then return end
+    for _, card in ipairs(self.order) do 
+        card:Remove()
+    end
+end
+
 function LIST:SetItems(items)
     local cards, order = { }, { }
     local cardType = CARD_TYPES[self.category]
@@ -60,6 +67,7 @@ function LIST:SetItems(items)
         order[#order + 1] = card
     end
 
+    self:ClearItems()
     self.cards = cards
     self.order = order
 
