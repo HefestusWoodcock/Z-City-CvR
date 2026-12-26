@@ -4,5 +4,5 @@ ENT.PrintName = "Supply Cache"
 ENT.Spawnable = false
 
 function ENT:SetupDataTables() 
-    self:NetworkVar("String", 0, "Class")
+    self:NetworkVar("String", 0, "PlayerClass")
 end
