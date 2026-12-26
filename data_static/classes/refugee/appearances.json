@@ -3,12 +3,14 @@
         "models": {
             "models/rusty/citizens/male_": {
                 "count": 12,
-                "name": "Apocalypse Male"
+                "name": "Apocalypse Male",
+                "bodygroups": [false, false, false, false, false]
             },
             "models/player/pandafishizens/male_": {
                 "count": 16,
                 "ignoreCount": { "13": true, "14": true},
-                "name": "Male"
+                "name": "Male",
+                "bodygroups": [false, false, false, false, false, false, false, false, false, false, false, false]
             },
             "models/player/pandafishizens/female_": {
                 "count": 25,
@@ -27,7 +29,8 @@
                     "22": true,
                     "23": true
                 },
-                "name": "Female"
+                "name": "Female",
+                "bodygroups": [false, false, false, false, false, false, false, false, false, false, false]
             }
         },
         "color": { "r": 15, "g": 100, "b": 5 }
