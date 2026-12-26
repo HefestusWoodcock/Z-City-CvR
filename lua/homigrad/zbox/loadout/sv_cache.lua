@@ -52,19 +52,6 @@ function PLUGIN.InCacheRadius(classId, pos, maxDist)
     return false
 end
 
-function Hook.PostCleanupMap()
-    local enabled = ConVars.enabled:GetBool() and ConVars.cache:GetBool()
-    if not enabled then return end
-
-    local old = caches
-    caches = { }
-    for classId, caches in pairs(old) do 
-        for _, entry in ipairs(caches) do 
-            PlaceCache(classId, entry.pos)
-        end
-    end 
-end
-
 local function ReadCachePositions(mapName)
     local maps = ZBox.Maps
     if not maps[mapName] then return { } end
@@ -91,4 +78,11 @@ function PLUGIN.PlaceCaches()
             PlaceCache(classId, pos)
         end
     end
+end
+
+function Hook.PostCleanupMap()
+    local enabled = ConVars.enabled:GetBool() and ConVars.cache:GetBool()
+    if not enabled then return end
+
+    PLUGIN.PlaceCaches()
 end
