@@ -688,7 +688,7 @@
                 "name": "FN Model D [B.A.R. Derivative]",
                 "cost": 5,
                 "ammoTypes": {
-                    "1": {
+                    "2": {
                         "name": "7.62x51mm M993",
                         "cost": 1
                     }
