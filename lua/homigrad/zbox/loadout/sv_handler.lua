@@ -21,6 +21,8 @@ local DISABLED_CLASSES = {
     overwatch = true,
     default = true
 }
+local WEAPON_SLOTS = { "primary", "secondary" }
+local ITEM_CATEGORIES = { "base", "utility", "items" }
 
 local playerLoadout = { }
 local playerForce = { }
@@ -54,41 +56,46 @@ local function ClearItems(ply)
 end
 
 local function GiveArmor(ply, armors)
+    if not armors or table.IsEmpty(armors) then return end
+
     for placement, armor in pairs(armors) do
         ply.armors[placement] = armor
     end
     ply:SyncArmor()
 end
 
-local function GiveWeapon(ply, tbl)
-    ---@type homigrad_base
-    local wep = ply:Give(tbl.weapon)
+local function GiveWeapon(ply, weapon)
+    local id = weapon.id
+    local ammo = weapon.ammo
+    local attach = weapon.attach
 
-    if IsValid(wep) then
-        if tbl.ammoType then
-            wep:ApplyAmmoChanges(tbl.ammoType)
+    local wep = ply:Give(id) ---@type homigrad_base
+    if IsValid(wep) then 
+        if ammo and not table.IsEmpty(ammo) then
+            local id = ammo.id
+            local amount = wep:GetMaxClip1() * ammo.count
+            local type = wep:GetPrimaryAmmoType()
+            
+            wep:ApplyAmmoChanges(id)
+            ply:GiveAmmo(amount, type, true)
         end
-        if tbl.ammo then
-            ply:GiveAmmo(wep:GetMaxClip1() * tbl.ammo, wep:GetPrimaryAmmoType(), true)
-        end
-        if tbl.attachments then 
-            for _, att in pairs(tbl.attachments) do 
+        if attach and not table.IsEmpty(attach) then 
+            for _, att in pairs(attach) do 
                 hg.AddAttachmentForce(ply, wep, att)
             end
         end
     end
 end
 
-local function GiveItem(ply, item, count)
-    local wep = ply:Give(item)
-    if wep.Use then 
-        wep:Use(ply)
-        return
-    end
-    if IsValid(wep) then
-        if count then
-            wep.count = count
+local function GiveItems(ply, items)
+    for id, count in pairs(items) do 
+        local item = ply:Give(id)
+        if not IsValid(item) then continue end
+        if item.Use then
+            item:Use(ply)
+            continue
         end
+        item.count = count
     end
 end
 
@@ -110,6 +117,8 @@ function PLUGIN.GivePlayerLoadout(ply)
     ---@type CLASS_APPEARANCE
     local module = registry:GetPlayerClassModule(moduleId)
     local appearance = output.appearance
+    local c = appearance.color
+    appearance.color = Color(c.r, c.g, c.b)
     if module and appearance then 
         module:SetAppearance(ply, appearance)
     end
@@ -119,33 +128,19 @@ function PLUGIN.GivePlayerLoadout(ply)
         ClearArmor(ply)
         ClearItems(ply)
 
-        local armors = selected.armors
+        local armors = selected.armor
         GiveArmor(ply, armors)
 
-        local base = selected.base or {}
-        for _, item  in ipairs(base) do 
-            GiveItem(ply, item, 1)
+        for _, slot in ipairs(WEAPON_SLOTS) do 
+            local weapon = selected[slot]
+            if not weapon or table.IsEmpty(weapon) then continue end
+            GiveWeapon(ply, weapon)
         end
 
-        local primary = selected.primary or {}
-        if not table.IsEmpty(primary) then 
-            GiveWeapon(ply, primary) 
-        end
-        local secondary = selected.secondary or {}
-        if not table.IsEmpty(secondary) then 
-            GiveWeapon(ply, secondary) 
-        end
-
-        local utility = selected.utility or {}
-        for util, count in pairs(utility) do
-            if count == 0 then continue end
-            GiveItem(ply, util, count)
-        end
-
-        local items = selected.items or {}
-        for item, bVal in pairs(items) do
-            if not bVal then continue end
-            GiveItem(ply, item, 1)
+        for _, category in ipairs(ITEM_CATEGORIES) do 
+            local items = selected[category]
+            if not items or table.IsEmpty(items) then continue end
+            GiveItems(ply, items)
         end
     end
 
