@@ -7,22 +7,7 @@ local PLUGIN = ZBox.Plugins["loadout"]
 
 PLUGIN.Name = "Loadout"
 
-local ConVars = PLUGIN.ConVars or { }
-
-PLUGIN.Hooks = PLUGIN.Hooks or { }
-local Hook = PLUGIN.Hooks
-
----@type PLAYER_CLASS_REGISTRY
-local registry = hg.registry:GetInstance("player_class")
-local DISABLED_CLASSES = {
-    gamemaster = true,
-    overwatch = true,
-    default = true
-}
-
-local playerLoadout = { }
-
-local function IsValidLoadout(selected, config, limit)         
+function PLUGIN.IsValidLoadout(selected, config, limit)         
     local total = 0
 
     local armor = selected.armor
@@ -105,33 +90,4 @@ local function IsValidLoadout(selected, config, limit)
 
     if total > limit then return false end
     return true
-end
-
-local function SetPlayerLoadout(ply, selected) 
-    local enabled = ConVars.enabled:GetBool()
-    if not enabled then return end
-
-    local classId = ply.PlayerClassName
-    local subClass = ply.subClass
-    local config = PLUGIN.GetClassLoadout(classId, subClass)
-    local limit = PLUGIN.GetClassPoints(classId, subClass)
-
-    if IsValidLoadout(selected, config, limit) then 
-        playerLoadout[ply] = selected
-    end
-end
-
-local function ClearPlayerLoadout(ply) 
-    playerLoadout[ply] = nil
-end
-
-function PLUGIN.GetPlayerLoadout(ply)
-    if not IsValid(ply) then 
-        ClearPlayerLoadout(ply)
-        return 
-    end
-
-    local selected = playerLoadout[ply]
-
-    return selected
 end
