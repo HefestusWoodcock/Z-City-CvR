@@ -179,7 +179,7 @@ function LIST:PopulateGroups(path)
         if val then continue end
 
         local row = self:Add("ZUI_LoadoutSettingRow")
-        local name = self.entity:GetBodygroupName(id)
+        local name = string.NiceName(self.entity:GetBodygroupName(id))
         row:SetLabel(name)
 
         local wang = vgui.Create("DNumberWang", row)
