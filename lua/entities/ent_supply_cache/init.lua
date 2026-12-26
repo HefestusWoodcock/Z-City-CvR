@@ -23,11 +23,16 @@ function ENT:Initialize()
 end
 
 local function IsExplosion(dmg)
-    return dmg:IsExplosionDamage() or dmg:IsDamageType(DMG_BLAST)
+    return dmg:IsExplosionDamage() or dmg:IsDamageType(DMG_BLAST) or dmg:IsDamageType(DMG_AIRBOAT)
 end
 
+local dmgTick = 0
 function ENT:OnTakeDamage(dmg)
     if self.destroyed or not IsExplosion(dmg) then return end
+
+    local dmgTick = CurTime()
+    if (self.lastDamageTick or 0) > dmgTick then return end
+    self.lastDamageTick = dmgTick + 1
 
     local damage = DAMAGE_AMOUNT[dmg:GetDamageType()] or 50
     local health = self:Health() - damage
@@ -48,7 +53,7 @@ function ENT:Destroy()
 end
 
 function ENT:CanUse(ply)
-    return ply:Alive() and ply.PlayerClassName == self:GetClass()
+    return ply:Alive() and ply.PlayerClassName == self:GetPlayerClass()
 end
 
 function ENT:Use(activator)
