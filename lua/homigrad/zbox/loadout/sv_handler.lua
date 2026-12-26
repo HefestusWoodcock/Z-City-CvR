@@ -73,10 +73,10 @@ local function GiveWeapon(ply, weapon)
     if IsValid(wep) then 
         if ammo and not table.IsEmpty(ammo) then
             local id = ammo.id
+            wep:ApplyAmmoChanges(id)
+            
             local amount = wep:GetMaxClip1() * ammo.count
             local type = wep:GetPrimaryAmmoType()
-            
-            wep:ApplyAmmoChanges(id)
             ply:GiveAmmo(amount, type, true)
         end
         if attach and not table.IsEmpty(attach) then 
