@@ -142,9 +142,10 @@
     },
     "wallhammer": {
         "models": {
-            "models/jq/hlvr/characters/combine/heavy/combine_heavy_hlvr_player.mdl": {
+            "models/wststr/hlvr/cmb_heavy/cmb_heavy_pm.mdl": {
+                "skin": 0,
                 "name": "Combine Wallhammer",
-                "bodygroups": [0, 0]
+                "bodygroups": [0, 2, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             }
         },
         "color": { "r": 0, "g": 220, "b": 220 }
