@@ -80,6 +80,11 @@ function PLUGIN.ReadLoadouts()
     end
 end
 
-concommand.Add("test_loadouts", function()
-    PrintTable(loadouts, 1)
-end)
+function Hook.ZBoxStart() 
+    PLUGIN.ReadLoadouts()
+    PLUGIN.ReadPoints()
+end
+
+function Hook.ZBoxEnd()
+    PLUGIN.SavePoints()
+end

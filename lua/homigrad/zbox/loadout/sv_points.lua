@@ -96,7 +96,7 @@ local function WriteClassPoints()
     file.Rename(tempName, fileName)
 end
 
-function Hook.ZBoxStart()
+function PLUGIN.ReadPoints()
     local classes = registry:GetAllPlayerClasses()
     for classId, class in pairs(classes) do 
         ResetClassPoints(classId, class.subClasses)
@@ -114,7 +114,7 @@ function Hook.ZBoxStart()
     end
 end
 
-function Hook.ZBoxEnd()
+function PLUGIN.SavePoints()
     local saveEnabled = ConVars.save:GetBool()
     if saveEnabled then 
         WriteClassPoints()
