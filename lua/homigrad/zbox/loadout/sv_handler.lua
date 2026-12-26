@@ -211,7 +211,15 @@ end)
 
 COMMANDS.loadout = {
     function(ply, args)
-        PLUGIN.OpenLoadoutMenu(ply, true)
+        local classId = ply.PlayerClassName
+        if not classId or DISABLED_CLASSES[classId] then 
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ", 
+                color_white, "Your class does not have loadouts.")
+            return 
+        end
+
+        PLUGIN.OpenLoadoutMenu(ply)
     end,
     0
 }
