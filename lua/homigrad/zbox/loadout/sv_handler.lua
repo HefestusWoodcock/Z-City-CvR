@@ -91,11 +91,11 @@ local function GiveItems(ply, items)
     for id, count in pairs(items) do 
         local item = ply:Give(id)
         if not IsValid(item) then continue end
+        item.count = count
         if item.Use then
             item:Use(ply)
             continue
         end
-        item.count = count
     end
 end
 
