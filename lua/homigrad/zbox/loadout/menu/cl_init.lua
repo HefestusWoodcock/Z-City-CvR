@@ -8,7 +8,8 @@ local LoadoutMenu = ZUI.LoadoutMenu
 LoadoutMenu.frame = nil
 
 local function SendClientOutput(output) 
-    netstream.Start("SetLoadoutFromClient", output) 
+    local ply = LocalPlayer()
+    netstream.Start("SetLoadoutFromClient", ply, output) 
 end
 
 function LoadoutMenu:Close()
