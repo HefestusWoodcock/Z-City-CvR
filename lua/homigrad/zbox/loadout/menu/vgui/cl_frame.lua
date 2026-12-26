@@ -163,7 +163,7 @@ function FRAME:SetModel(model)
     local items = model:GetItems()
     for category, list in pairs(self.lists) do 
         if category == "appearance" then continue end
-        local items = items[category]
+        local items = items[category] or { }
         list:SetItems(items)
         list.OnAdjust = function(target, delta) self:HandleItem(target, delta) end
     end
