@@ -120,7 +120,3 @@ function PLUGIN.SavePoints()
         WriteClassPoints()
     end 
 end
-
-concommand.Add("test_points", function()
-    PrintTable(supplyPoints, 1)
-end)
