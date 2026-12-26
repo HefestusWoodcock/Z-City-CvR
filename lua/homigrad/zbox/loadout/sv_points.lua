@@ -30,22 +30,13 @@ local function SetClassPoints(classId, subClass, points)
 
     local tbl = supplyPoints[classId] or { }
 
-    if not subClass or table.IsEmpty(subClass) then
+    if not subClass then 
         tbl = { }
 
         for subClass, _ in pairs(class.subClasses) do 
             tbl[subClass] = points
         end
-    elseif istable(subClass) then
-        for _, subClass in ipairs(subClass) do
-            if not class.subClasses[subClass] then 
-                tbl[subClass] = nil
-                continue
-            end
-
-            tbl[subClass] = points
-        end
-    else
+    else 
         if not class.subClasses[subClass] then 
             tbl[subClass] = nil
             return
@@ -99,7 +90,7 @@ end
 function PLUGIN.ReadPoints()
     local classes = registry:GetAllPlayerClasses()
     for classId, class in pairs(classes) do 
-        ResetClassPoints(classId, class.subClasses)
+        ResetClassPoints(classId)
     end
 
     local saveEnabled = ConVars.save:GetBool()
@@ -108,6 +99,7 @@ function PLUGIN.ReadPoints()
 
         for classId, subClassPoints in pairs(savedSupplyPoints) do
             for subClass, points in pairs(subClassPoints) do 
+                if not points then continue end
                 SetClassPoints(classId, subClass, points)
             end
         end
