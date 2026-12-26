@@ -83,6 +83,8 @@ end
 ---@param classId string
 ---@return PLAYER_CLASS? class
 function REGISTRY:GetPlayerClass(classId)
+    if not classId then return end
+
     local key = "class/" .. classId
 
     return self:Get(key)
@@ -128,6 +130,8 @@ end
 ---@param moduleId string
 ---@return PLAYER_CLASS_MODULE? module
 function REGISTRY:GetPlayerClassModule(moduleId)
+    if not moduleId then return end
+
     local key = "module/" .. moduleId
 
     return self:Get(key)
