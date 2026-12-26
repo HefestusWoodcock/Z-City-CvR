@@ -7,7 +7,7 @@ local USE_COOLDOWN = 1
 
 function ENT:Initialize()
     self:SetModel(self.Model)
-    self:PhysicsInit(SOLID_VPHYSICS)
+    self:PhysicsInitStatic(SOLID_VPHYSICS)
     self:SetMoveType(MOVETYPE_VPHYSICS)
     self:SetSolid(SOLID_VPHYSICS)
     self:SetUseType(SIMPLE_USE)
@@ -18,7 +18,7 @@ function ENT:Initialize()
     self:Activate()
 
     local phys = self:GetPhysicsObject()
-    if IsValid(phys) then phys:Wake() end
+    if IsValid(phys) then phys:EnableMotion(false) end
 end
 
 local function IsExplosion(dmg)
