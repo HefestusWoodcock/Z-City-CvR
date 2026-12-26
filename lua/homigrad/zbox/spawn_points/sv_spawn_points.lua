@@ -39,6 +39,10 @@ local DISABLED_CLASSES = {
     overwatch = true,
     default = true
 }
+local ENEMY_CLASS = {
+    rebel = "combine",
+    combine = "rebel"
+}
 local LOADOUT = ZBox.Plugins["loadout"]
 local CACHE_DIST =  1000 * 1000
 
