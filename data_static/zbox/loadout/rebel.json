@@ -4,247 +4,245 @@
             "head": {
                 "helmet7": {
                     "name": "SSh-68 Helmet",
-                    "points": 1
+                    "cost": 1
                 },
                 "helmet5": {
                     "name": "ACHHC Helmet Level 3A",
-                    "points": 2
+                    "cost": 2
                 }
             },
             "face": {
                 "mask2": {
                     "name": "M40 Gas Mask",
-                    "points": 0
+                    "cost": 0
                 }
             },
             "torso": {
                 "vest3": {
                     "name": "Level IIIA Vest",
-                    "points": 1
+                    "cost": 1
                 },
                 "vest4": {
                     "name": "Level III Vest",
-                    "points": 2
+                    "cost": 2
                 },
                 "vest1": {
                     "name": "Level IV Plate Armour",
-                    "points": 4
+                    "cost": 4
                 }
             }
         },
         "armorOptions": {
-            "render": true,
-            "selectable": true
+            "canRender": true,
+            "canSelect": true
         },
-        "loadout": {
-            "base": [
-                "weapon_melee",
-                "hg_flashlight",
-                "weapon_walkie_talkie"
-            ],
-            "primary": {
-                "weapon_fnfalpara": {
-                    "name": "FN FAL Para",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "7.62x51mm",
-                            "points": 1
-                        },
-                        "2": {
-                            "name": "7.62x51mm M993",
-                            "points": 3
-                        }
+        "base": [
+            "weapon_melee",
+            "hg_flashlight",
+            "weapon_walkie_talkie"
+        ],
+        "primary": {
+            "weapon_fnfalpara": {
+                "name": "FN FAL Para",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "7.62x51mm",
+                        "cost": 1
                     },
-                    "attachments": {
-                        "sight": {
-                            "holo4": {
-                                "name": "Walther MRS Red-Dot",
-                                "points": 2
-                            }
-                        }
+                    "2": {
+                        "name": "7.62x51mm M993",
+                        "cost": 3
                     }
                 },
-                "weapon_fnfal": {
-                    "name": "FN FAL",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "7.62x51mm",
-                            "points": 1
-                        },
-                        "2": {
-                            "name": "7.62x51mm M993",
-                            "points": 2
-                        }
-                    }
-                },
-                "weapon_fnfnc": {
-                    "name": "FN FNC",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "5.56x45mm",
-                            "points": 1
-                        },
-                        "2": {
-                            "name": "5.56x45mm M855",
-                            "points": 2
-                        }
-                    },
-                    "attachments": {
-                        "sight": {
-                            "holo4": {
-                                "name": "Walther MRS Red-Dot",
-                                "points": 1
-                            },
-                            "optic14": {
-                                "name": "ELCAN SpecterDR 1x/4x Sight",
-                                "points": 3
-                            }
-                        }
-                    }
-                },
-                "weapon_vz58": {
-                    "name": "SA vz. 58",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "7.62x39mm BP gzh",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_akmwreked": {
-                    "name": "Makeshift AKM",
-                    "points": 3,
-                    "ammoTypes": {
-                        "2": {
-                            "name": "7.62x39mm Hand-Loaded",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_mp7": {
-                    "name": "H&K MP7",
-                    "points": 4,
-                    "ammoTypes": {
-                        "2": {
-                            "name": "4.6x30mm AP-SX",
-                            "points": 1
-                        }
-                    },
-                    "attachments": {
-                        "sight": {
-                            "holo1": {
-                                "name": "EOTech 552",
-                                "points": 1
-                            }
-                        },
-                        "muzzle": {
-                            "supressor2": {
-                                "name": "SilencerCO Saker ACR",
-                                "points": 2
-                            }
-                        }
-                    }
-                },
-                "weapon_mp40": {
-                    "name": "MP40",
-                    "points": 3,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        },
-                        "4": {
-                            "name": "9x19mm PBP",
-                            "points": 2
+                "attachments": {
+                    "sight": {
+                        "holo4": {
+                            "name": "Walther MRS Red-Dot",
+                            "cost": 2
                         }
                     }
                 }
             },
-            "secondary": {
-                "weapon_m9beretta": {
-                    "name": "M9 Beretta",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        },
-                        "3": {
-                            "name": "9x19mm QuakeMaker",
-                            "points": 2
-                        },
-                        "4": {
-                            "name": "9x19mm PBP",
-                            "points": 3
-                        }
+            "weapon_fnfal": {
+                "name": "FN FAL",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "7.62x51mm",
+                        "cost": 1
+                    },
+                    "2": {
+                        "name": "7.62x51mm M993",
+                        "cost": 2
+                    }
+                }
+            },
+            "weapon_fnfnc": {
+                "name": "FN FNC",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "5.56x45mm",
+                        "cost": 1
+                    },
+                    "2": {
+                        "name": "5.56x45mm M855",
+                        "cost": 2
                     }
                 },
-                "weapon_hk_usp": {
-                    "name": "H&K USP",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
+                "attachments": {
+                    "sight": {
+                        "holo4": {
+                            "name": "Walther MRS Red-Dot",
+                            "cost": 1
                         },
-                        "3": {
-                            "name": "9x19mm QuakeMaker",
-                            "points": 2
-                        },
-                        "4": {
-                            "name": "9x19mm PBP",
-                            "points": 3
-                        }
-                    }
-                },
-                "weapon_revolversw686": {
-                    "name": "S&W M686",
-                    "points": 2,
-                    "ammoTypes": {
-                        "2": {
-                            "name": ".357 Magnum",
-                            "points": 1
+                        "optic14": {
+                            "name": "ELCAN SpecterDR 1x/4x Sight",
+                            "cost": 3
                         }
                     }
                 }
             },
-            "utility": {
-                "weapon_hg_mk2_tpik": {
-                    "name": "Mk. 2 Frag Grenade",
-                    "max": 3,
-                    "points": 2
-                },
-                "weapon_hg_m18_tpik": {
-                    "name": "M18 Smoke Grenade",
-                    "max": 3,
-                    "points": 2
+            "weapon_vz58": {
+                "name": "SA vz. 58",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "7.62x39mm BP gzh",
+                        "cost": 1
+                    }
                 }
             },
-            "items": {
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandage",
-                    "points": 1
-                },
-                "weapon_morphine": {
-                    "name": "Morphine",
-                    "points": 1
-                },
-                "weapon_ifak": {
-                    "name": "IFAK Individual First Aid Kit",
-                    "points": 1
-                },
-                "weapon_cms": {
-                    "name": "CMS Surgical Kit.",
-                    "points": 2
-                },
-                "weapon_betablock": {
-                    "name": "Beta-Blocker",
-                    "points": 2
+            "weapon_akmwreked": {
+                "name": "Makeshift AKM",
+                "cost": 3,
+                "ammoTypes": {
+                    "2": {
+                        "name": "7.62x39mm Hand-Loaded",
+                        "cost": 1
+                    }
                 }
+            },
+            "weapon_mp7": {
+                "name": "H&K MP7",
+                "cost": 4,
+                "ammoTypes": {
+                    "2": {
+                        "name": "4.6x30mm AP-SX",
+                        "cost": 1
+                    }
+                },
+                "attachments": {
+                    "sight": {
+                        "holo1": {
+                            "name": "EOTech 552",
+                            "cost": 1
+                        }
+                    },
+                    "muzzle": {
+                        "supressor2": {
+                            "name": "SilencerCO Saker ACR",
+                            "cost": 2
+                        }
+                    }
+                }
+            },
+            "weapon_mp40": {
+                "name": "MP40",
+                "cost": 3,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    },
+                    "4": {
+                        "name": "9x19mm PBP",
+                        "cost": 2
+                    }
+                }
+            }
+        },
+        "secondary": {
+            "weapon_m9beretta": {
+                "name": "M9 Beretta",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    },
+                    "3": {
+                        "name": "9x19mm QuakeMaker",
+                        "cost": 2
+                    },
+                    "4": {
+                        "name": "9x19mm PBP",
+                        "cost": 3
+                    }
+                }
+            },
+            "weapon_hk_usp": {
+                "name": "H&K USP",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    },
+                    "3": {
+                        "name": "9x19mm QuakeMaker",
+                        "cost": 2
+                    },
+                    "4": {
+                        "name": "9x19mm PBP",
+                        "cost": 3
+                    }
+                }
+            },
+            "weapon_revolversw686": {
+                "name": "S&W M686",
+                "cost": 2,
+                "ammoTypes": {
+                    "2": {
+                        "name": ".357 Magnum",
+                        "cost": 1
+                    }
+                }
+            }
+        },
+        "utility": {
+            "weapon_hg_mk2_tpik": {
+                "name": "Mk. 2 Frag Grenade",
+                "max": 3,
+                "cost": 2
+            },
+            "weapon_hg_m18_tpik": {
+                "name": "M18 Smoke Grenade",
+                "max": 3,
+                "cost": 2
+            }
+        },
+        "items": {
+            "weapon_bigbandage_sh": {
+                "name": "Big Bandage",
+                "cost": 1
+            },
+            "weapon_morphine": {
+                "name": "Morphine",
+                "cost": 1
+            },
+            "weapon_ifak": {
+                "name": "IFAK Individual First Aid Kit",
+                "cost": 1
+            },
+            "weapon_cms": {
+                "name": "CMS Surgical Kit.",
+                "cost": 2
+            },
+            "weapon_betablock": {
+                "name": "Beta-Blocker",
+                "cost": 2
             }
         }
     },
@@ -253,241 +251,239 @@
             "head": {
                 "helmet7": {
                     "name": "SSh-68 Helmet",
-                    "points": 1
+                    "cost": 1
                 },
                 "helmet3": {
                     "name": "Riot Helmet",
-                    "points": 2
+                    "cost": 2
                 },
                 "helmet5": {
                     "name": "ACHHC Helmet Level 3A",
-                    "points": 2
+                    "cost": 2
                 }
             },
             "face": {
                 "mask2": {
                     "name": "M40 Gas Mask",
-                    "points": 0
+                    "cost": 0
                 },
                 "mask1": {
                     "name": "Ballistic Mask",
-                    "points": 1
+                    "cost": 1
                 }
             },
             "torso": {
                 "vest3": {
                     "name": "Level IIIA Vest",
-                    "points": 1
+                    "cost": 1
                 },
                 "vest4": {
                     "name": "Level III Vest",
-                    "points": 2
+                    "cost": 2
                 }
             }
         },
         "armorOptions": {
-            "render": true,
-            "selectable": true
+            "canRender": true,
+            "canSelect": true
         },
-        "loadout": {
-            "base": [
-                "weapon_melee",
-                "hg_flashlight",
-                "weapon_walkie_talkie"
-            ],
-            "primary": {
-                "weapon_mp7": {
-                    "name": "H&K MP7",
-                    "points": 4,
-                    "ammoTypes": {
-                        "2": {
-                            "name": "4.6x30mm AP-SX",
-                            "points": 1
+        "base": [
+            "weapon_melee",
+            "hg_flashlight",
+            "weapon_walkie_talkie"
+        ],
+        "primary": {
+            "weapon_mp7": {
+                "name": "H&K MP7",
+                "cost": 4,
+                "ammoTypes": {
+                    "2": {
+                        "name": "4.6x30mm AP-SX",
+                        "cost": 1
+                    }
+                },
+                "attachments": {
+                    "sight": {
+                        "holo1": {
+                            "name": "EOTech 552",
+                            "cost": 1
                         }
+                    }
+                }
+            },
+            "weapon_ublydok": {
+                "name": "Bastard SMG",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "5.45x39mm",
+                        "cost": 1
                     },
-                    "attachments": {
-                        "sight": {
-                            "holo1": {
-                                "name": "EOTech 552",
-                                "points": 1
-                            }
-                        }
-                    }
-                },
-                "weapon_ublydok": {
-                    "name": "Bastard SMG",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "5.45x39mm",
-                            "points": 1
-                        },
-                        "2": {
-                            "name": "5.45x39mm BP 7N22",
-                            "points": 2
-                        }
-                    }
-                },
-                "weapon_mp2ger": {
-                    "name": "MP-2 (UZI-derivative)",
-                    "points": 3,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        },
-                        "4": {
-                            "name": "9x19mm PBP",
-                            "points": 2
-                        }
-                    }
-                },
-                "weapon_maverickshot": {
-                    "name": "Mossberg Maverick 88",
-                    "points": 3,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "12/70 Gauge",
-                            "points": 1
-                        },
-                        "3": {
-                            "name": "12/70 Slug",
-                            "points": 2
-                        },
-                        "4": {
-                            "name": "12/70 RIP",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_spas12": {
-                    "name": "Franchi SPAS-12",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "12/70 Gauge",
-                            "points": 1
-                        },
-                        "3": {
-                            "name": "12/70 Slug",
-                            "points": 2
-                        },
-                        "4": {
-                            "name": "12/70 RIP",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_doublebarrel_short": {
-                    "name": "Sawed-Off Double Barrel",
-                    "points": 2,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "12/70 Gauge",
-                            "points": 0.5
-                        },
-                        "3": {
-                            "name": "12/70 Slug",
-                            "points": 1
-                        },
-                        "4": {
-                            "name": "12/70 RIP",
-                            "points": 0.5
-                        }
+                    "2": {
+                        "name": "5.45x39mm BP 7N22",
+                        "cost": 2
                     }
                 }
             },
-            "secondary": {
-                "weapon_m9beretta": {
-                    "name": "M9 Beretta",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        },
-                        "3": {
-                            "name": "9x19mm QuakeMaker",
-                            "points": 2
-                        },
-                        "4": {
-                            "name": "9x19mm PBP",
-                            "points": 3
-                        }
-                    }
-                },
-                "weapon_hk_usp": {
-                    "name": "H&K USP",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        },
-                        "3": {
-                            "name": "9x19mm QuakeMaker",
-                            "points": 2
-                        },
-                        "4": {
-                            "name": "9x19mm PBP",
-                            "points": 3
-                        }
-                    }
-                },
-                "weapon_revolversw686": {
-                    "name": "S&W M686",
-                    "points": 2,
-                    "ammoTypes": {
-                        "2": {
-                            "name": ".357 Magnum",
-                            "points": 1
-                        }
+            "weapon_mp2ger": {
+                "name": "MP-2 (UZI-derivative)",
+                "cost": 3,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    },
+                    "4": {
+                        "name": "9x19mm PBP",
+                        "cost": 2
                     }
                 }
             },
-            "utility": {
-                "weapon_hg_mk2_tpik": {
-                    "name": "Mk. 2 Frag Grenade",
-                    "max": 3,
-                    "points": 2
-                },
-                "weapon_hg_flashbang_tpik": {
-                    "name": "Flashbang Grenade",
-                    "max": 3,
-                    "points": 2
-                },
-                "weapon_breachcharge": {
-                    "name": "Breaching Charge",
-                    "max": 1,
-                    "points": 2
-                },
-                "weapon_at4t": {
-                    "name": "AT-4",
-                    "max": 1,
-                    "points": 4
+            "weapon_maverickshot": {
+                "name": "Mossberg Maverick 88",
+                "cost": 3,
+                "ammoTypes": {
+                    "1": {
+                        "name": "12/70 Gauge",
+                        "cost": 1
+                    },
+                    "3": {
+                        "name": "12/70 Slug",
+                        "cost": 2
+                    },
+                    "4": {
+                        "name": "12/70 RIP",
+                        "cost": 1
+                    }
                 }
             },
-            "items": {
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandage",
-                    "points": 1
-                },
-                "weapon_morphine": {
-                    "name": "Morphine",
-                    "points": 1
-                },
-                "weapon_ifak": {
-                    "name": "IFAK Individual First Aid Kit",
-                    "points": 1
-                },
-                "weapon_cms": {
-                    "name": "CMS Surgical Kit.",
-                    "points": 2
-                },
-                "weapon_betablock": {
-                    "name": "Beta-Blocker",
-                    "points": 2
+            "weapon_spas12": {
+                "name": "Franchi SPAS-12",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "12/70 Gauge",
+                        "cost": 1
+                    },
+                    "3": {
+                        "name": "12/70 Slug",
+                        "cost": 2
+                    },
+                    "4": {
+                        "name": "12/70 RIP",
+                        "cost": 1
+                    }
                 }
+            },
+            "weapon_doublebarrel_short": {
+                "name": "Sawed-Off Double Barrel",
+                "cost": 2,
+                "ammoTypes": {
+                    "1": {
+                        "name": "12/70 Gauge",
+                        "cost": 0.5
+                    },
+                    "3": {
+                        "name": "12/70 Slug",
+                        "cost": 1
+                    },
+                    "4": {
+                        "name": "12/70 RIP",
+                        "cost": 0.5
+                    }
+                }
+            }
+        },
+        "secondary": {
+            "weapon_m9beretta": {
+                "name": "M9 Beretta",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    },
+                    "3": {
+                        "name": "9x19mm QuakeMaker",
+                        "cost": 2
+                    },
+                    "4": {
+                        "name": "9x19mm PBP",
+                        "cost": 3
+                    }
+                }
+            },
+            "weapon_hk_usp": {
+                "name": "H&K USP",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    },
+                    "3": {
+                        "name": "9x19mm QuakeMaker",
+                        "cost": 2
+                    },
+                    "4": {
+                        "name": "9x19mm PBP",
+                        "cost": 3
+                    }
+                }
+            },
+            "weapon_revolversw686": {
+                "name": "S&W M686",
+                "cost": 2,
+                "ammoTypes": {
+                    "2": {
+                        "name": ".357 Magnum",
+                        "cost": 1
+                    }
+                }
+            }
+        },
+        "utility": {
+            "weapon_hg_mk2_tpik": {
+                "name": "Mk. 2 Frag Grenade",
+                "max": 3,
+                "cost": 2
+            },
+            "weapon_hg_flashbang_tpik": {
+                "name": "Flashbang Grenade",
+                "max": 3,
+                "cost": 2
+            },
+            "weapon_breachcharge": {
+                "name": "Breaching Charge",
+                "max": 1,
+                "cost": 2
+            },
+            "weapon_at4t": {
+                "name": "AT-4",
+                "max": 1,
+                "cost": 4
+            }
+        },
+        "items": {
+            "weapon_bigbandage_sh": {
+                "name": "Big Bandage",
+                "cost": 1
+            },
+            "weapon_morphine": {
+                "name": "Morphine",
+                "cost": 1
+            },
+            "weapon_ifak": {
+                "name": "IFAK Individual First Aid Kit",
+                "cost": 1
+            },
+            "weapon_cms": {
+                "name": "CMS Surgical Kit.",
+                "cost": 2
+            },
+            "weapon_betablock": {
+                "name": "Beta-Blocker",
+                "cost": 2
             }
         }
     },
@@ -496,132 +492,130 @@
             "face": {
                 "mask2": {
                     "name": "M40 Gas Mask",
-                    "points": 0
+                    "cost": 0
                 }
             },
             "torso": {
                 "vest3": {
                     "name": "Level IIIA Vest",
-                    "points": 1
+                    "cost": 1
                 },
                 "vest4": {
                     "name": "Level III Vest",
-                    "points": 2
+                    "cost": 2
                 }
             }
         },
         "armorOptions": {
-            "render": true,
-            "selectable": true
+            "canRender": true,
+            "canSelect": true
         },
-        "loadout": {
-            "base": [
-                "weapon_melee",
-                "hg_flashlight",
-                "weapon_walkie_talkie"
-            ],
-            "primary": {
-                "weapon_carlgustaf": {
-                    "name": "Carl-Gustaf M3",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "Carl-Gustaf Rocket",
-                            "points": 1
-                        }
+        "base": [
+            "weapon_melee",
+            "hg_flashlight",
+            "weapon_walkie_talkie"
+        ],
+        "primary": {
+            "weapon_carlgustaf": {
+                "name": "Carl-Gustaf M3",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "Carl-Gustaf Rocket",
+                        "cost": 1
+                    }
+                }
+            }
+        },
+        "secondary": {
+            "weapon_minebeap220": {
+                "name": "P9 [My-Beloved]",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
                     }
                 }
             },
-            "secondary": {
-                "weapon_minebeap220": {
-                    "name": "P9 [My-Beloved]",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_browninghp": {
-                    "name": "Browning Hi-Power",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_miniuzi": {
-                    "name": "Mini-Uzi",
-                    "points": 2,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
-                    }
-                },  
-                "weapon_hk_usp": {
-                    "name": "H&K USP",
-                    "points": 2,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
+            "weapon_browninghp": {
+                "name": "Browning Hi-Power",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
                     }
                 }
             },
-            "utility": {
-                "weapon_hg_mk2_tpik": {
-                    "name": "Mk. 2 Frag Grenade",
-                    "max": 3,
-                    "points": 2
-                },
-                "weapon_hg_rpg40": {
-                    "name": "RPG-40 Anti-Tank Grenade",
-                    "max": 1,
-                    "points": 2
-                },
-                "weapon_traitor_ied": {
-                    "name": "Improvised Explosive Device",
-                    "max": 1,
-                    "points": 2
-                },
-                "weapon_hg_slam": {
-                    "name": "SLAM",
-                    "max": 1,
-                    "points": 3
-                },
-                "weapon_claymore": {
-                    "name": "Claymore",
-                    "max": 1,
-                    "points": 3
+            "weapon_miniuzi": {
+                "name": "Mini-Uzi",
+                "cost": 2,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
                 }
+            },  
+            "weapon_hk_usp": {
+                "name": "H&K USP",
+                "cost": 2,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            }
+        },
+        "utility": {
+            "weapon_hg_mk2_tpik": {
+                "name": "Mk. 2 Frag Grenade",
+                "max": 3,
+                "cost": 2
             },
-            "items": {
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandage",
-                    "points": 1
-                },
-                "weapon_morphine": {
-                    "name": "Morphine",
-                    "points": 1
-                },
-                "weapon_ifak": {
-                    "name": "IFAK Individual First Aid Kit",
-                    "points": 1
-                },
-                "weapon_cms": {
-                    "name": "CMS Surgical Kit.",
-                    "points": 2
-                },
-                "weapon_betablock": {
-                    "name": "Beta-Blocker",
-                    "points": 2
-                }
+            "weapon_hg_rpg40": {
+                "name": "RPG-40 Anti-Tank Grenade",
+                "max": 1,
+                "cost": 2
+            },
+            "weapon_traitor_ied": {
+                "name": "Improvised Explosive Device",
+                "max": 1,
+                "cost": 2
+            },
+            "weapon_hg_slam": {
+                "name": "SLAM",
+                "max": 1,
+                "cost": 3
+            },
+            "weapon_claymore": {
+                "name": "Claymore",
+                "max": 1,
+                "cost": 3
+            }
+        },
+        "items": {
+            "weapon_bigbandage_sh": {
+                "name": "Big Bandage",
+                "cost": 1
+            },
+            "weapon_morphine": {
+                "name": "Morphine",
+                "cost": 1
+            },
+            "weapon_ifak": {
+                "name": "IFAK Individual First Aid Kit",
+                "cost": 1
+            },
+            "weapon_cms": {
+                "name": "CMS Surgical Kit.",
+                "cost": 2
+            },
+            "weapon_betablock": {
+                "name": "Beta-Blocker",
+                "cost": 2
             }
         }
     },
@@ -630,136 +624,134 @@
             "face": {
                 "mask2": {
                     "name": "M40 Gas Mask",
-                    "points": 0
+                    "cost": 0
                 }
             },
             "torso": {
                 "vest3": {
                     "name": "Level IIIA Vest",
-                    "points": 1
+                    "cost": 1
                 }
             }
         },
         "armorOptions": {
-            "render": true,
-            "selectable": true
+            "canRender": true,
+            "canSelect": true
         },
-        "loadout": {
-            "base": [
-                "weapon_melee",
-                "hg_flashlight",
-                "weapon_walkie_talkie"
-            ],
-            "primary": {
-                "weapon_minimi": {
-                    "name": "FN Minimi",
-                    "points": 5,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "5.56x45mm",
-                            "points": 4
-                        }
-                    }
-                },
-                "weapon_fnmodeld": {
-                    "name": "FN Model D [B.A.R. Derivative]",
-                    "points": 5,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "7.62x51mm M993",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_protecta": {
-                    "name": "Street-Sweeper",
-                    "points": 5,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "12/70 Gauge",
-                            "points": 1
-                        },
-                        "3": {
-                            "name": "12/70 Slug",
-                            "points": 2
-                        },
-                        "4": {
-                            "name": "12/70 RIP",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_stoner63": {
-                    "name": "Stoner 63 [MAG-FED]",
-                    "points": 4,
-                    "ammoTypes": {
-                        "3": {
-                            "name": "5.56x45mm M855A1",
-                            "points": 1
-                        }
+        "base": [
+            "weapon_melee",
+            "hg_flashlight",
+            "weapon_walkie_talkie"
+        ],
+        "primary": {
+            "weapon_minimi": {
+                "name": "FN Minimi",
+                "cost": 5,
+                "ammoTypes": {
+                    "1": {
+                        "name": "5.56x45mm",
+                        "cost": 4
                     }
                 }
             },
-            "secondary": {
-                "weapon_minebeap220": {
-                    "name": "P9 [My-Beloved]",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_revolversw686": {
-                    "name": "S&W M686",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": ".38 Special",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_browninghp": {
-                    "name": "Browning Hi-Power",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
+            "weapon_fnmodeld": {
+                "name": "FN Model D [B.A.R. Derivative]",
+                "cost": 5,
+                "ammoTypes": {
+                    "1": {
+                        "name": "7.62x51mm M993",
+                        "cost": 1
                     }
                 }
             },
-            "utility": {
-                "weapon_hg_m18_tpik": {
-                    "name": "M18 Smoke Grenade",
-                    "max": 3,
-                    "points": 2
+            "weapon_protecta": {
+                "name": "Street-Sweeper",
+                "cost": 5,
+                "ammoTypes": {
+                    "1": {
+                        "name": "12/70 Gauge",
+                        "cost": 1
+                    },
+                    "3": {
+                        "name": "12/70 Slug",
+                        "cost": 2
+                    },
+                    "4": {
+                        "name": "12/70 RIP",
+                        "cost": 1
+                    }
                 }
             },
-            "items": {
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandage",
-                    "points": 1
-                },
-                "weapon_morphine": {
-                    "name": "Morphine",
-                    "points": 1
-                },
-                "weapon_ifak": {
-                    "name": "IFAK Individual First Aid Kit",
-                    "points": 1
-                },
-                "weapon_cms": {
-                    "name": "CMS Surgical Kit.",
-                    "points": 2
-                },
-                "weapon_betablock": {
-                    "name": "Beta-Blocker",
-                    "points": 2
+            "weapon_stoner63": {
+                "name": "Stoner 63 [MAG-FED]",
+                "cost": 4,
+                "ammoTypes": {
+                    "3": {
+                        "name": "5.56x45mm M855A1",
+                        "cost": 1
+                    }
                 }
+            }
+        },
+        "secondary": {
+            "weapon_minebeap220": {
+                "name": "P9 [My-Beloved]",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_revolversw686": {
+                "name": "S&W M686",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": ".38 Special",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_browninghp": {
+                "name": "Browning Hi-Power",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            }
+        },
+        "utility": {
+            "weapon_hg_m18_tpik": {
+                "name": "M18 Smoke Grenade",
+                "max": 3,
+                "cost": 2
+            }
+        },
+        "items": {
+            "weapon_bigbandage_sh": {
+                "name": "Big Bandage",
+                "cost": 1
+            },
+            "weapon_morphine": {
+                "name": "Morphine",
+                "cost": 1
+            },
+            "weapon_ifak": {
+                "name": "IFAK Individual First Aid Kit",
+                "cost": 1
+            },
+            "weapon_cms": {
+                "name": "CMS Surgical Kit.",
+                "cost": 2
+            },
+            "weapon_betablock": {
+                "name": "Beta-Blocker",
+                "cost": 2
             }
         }
     },
@@ -768,151 +760,149 @@
             "face": {
                 "mask2": {
                     "name": "M40 Gas Mask",
-                    "points": 0
+                    "cost": 0
                 }
             },
             "torso": {
                 "vest3": {
                     "name": "Level IIIA Vest",
-                    "points": 1
+                    "cost": 1
                 }
             }
         },
         "armorOptions": {
-            "render": true,
-            "selectable": true
+            "canRender": true,
+            "canSelect": true
         },
-        "loadout": {
-            "base": [
-                "weapon_melee",
-                "hg_flashlight",
-                "weapon_walkie_talkie"
-            ],
-            "primary": {
-                "weapon_helsing": {
-                    "name": "Helsing",
-                    "points": 5,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "Steel Bolt",
-                            "points": 3
-                        }
+        "base": [
+            "weapon_melee",
+            "hg_flashlight",
+            "weapon_walkie_talkie"
+        ],
+        "primary": {
+            "weapon_helsing": {
+                "name": "Helsing",
+                "cost": 5,
+                "ammoTypes": {
+                    "1": {
+                        "name": "Steel Bolt",
+                        "cost": 3
                     }
-                },
-                "weapon_m14dmr": {
-                    "name": "M14 DMR",
-                    "points": 5,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "7.62x51mm",
-                            "points": 3
-                        },
-                        "2": {
-                            "name": "7.62x51mm M993",
-                            "points": 5
-                        }
+                }
+            },
+            "weapon_m14dmr": {
+                "name": "M14 DMR",
+                "cost": 5,
+                "ammoTypes": {
+                    "1": {
+                        "name": "7.62x51mm",
+                        "cost": 3
                     },
-                    "attachments": {
-                        "sight": {
-                            "optic6": {
-                                "name": "Leupold Mark 4 LR 6.5-20x50",
-                                "points": 1
-                            }
-                        }
+                    "2": {
+                        "name": "7.62x51mm M993",
+                        "cost": 5
                     }
                 },
-                "weapon_hg_crossbow": {
-                    "name": "Bolt Crossbow",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "Rusty Rebar Rod",
-                            "points": 2
-                        }
-                    }
-                },
-                "weapon_kar98kriegsmod": {
-                    "name": "Kar98k Kriegsmodel",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "7.92x57mm Mauser",
-                            "points": 3
-                        }
-                    },
-                    "attachments": {
-                        "sight": {
-                            "optic12": {
-                                "name": "K98k Scope",
-                                "points": 1
-                            }
-                        }
-                    }
-                },
-                "weapon_m1garand": {
-                    "name": "M1 Garand",
-                    "points": 4,
-                    "ammoTypes": {
-                        "2": {
-                            "name": "7.62x51mm M993",
-                            "points": 3
+                "attachments": {
+                    "sight": {
+                        "optic6": {
+                            "name": "Leupold Mark 4 LR 6.5-20x50",
+                            "cost": 1
                         }
                     }
                 }
             },
-            "secondary": {
-                "weapon_minebeap220": {
-                    "name": "P9 [My-Beloved]",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
+            "weapon_hg_crossbow": {
+                "name": "Bolt Crossbow",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "Rusty Rebar Rod",
+                        "cost": 2
+                    }
+                }
+            },
+            "weapon_kar98kriegsmod": {
+                "name": "Kar98k Kriegsmodel",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "7.92x57mm Mauser",
+                        "cost": 3
                     }
                 },
-                "weapon_revolversw686": {
-                    "name": "S&W M686",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": ".38 Special",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_browninghp": {
-                    "name": "Browning Hi-Power",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
+                "attachments": {
+                    "sight": {
+                        "optic12": {
+                            "name": "K98k Scope",
+                            "cost": 1
                         }
                     }
                 }
             },
-            "items": {
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandage",
-                    "points": 1
-                },
-                "weapon_morphine": {
-                    "name": "Morphine",
-                    "points": 1
-                },
-                "weapon_ifak": {
-                    "name": "IFAK Individual First Aid Kit",
-                    "points": 1
-                },
-                "weapon_cms": {
-                    "name": "CMS Surgical Kit.",
-                    "points": 2
-                },
-                "weapon_betablock": {
-                    "name": "Beta-Blocker",
-                    "points": 2
+            "weapon_m1garand": {
+                "name": "M1 Garand",
+                "cost": 4,
+                "ammoTypes": {
+                    "2": {
+                        "name": "7.62x51mm M993",
+                        "cost": 3
+                    }
                 }
+            }
+        },
+        "secondary": {
+            "weapon_minebeap220": {
+                "name": "P9 [My-Beloved]",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_revolversw686": {
+                "name": "S&W M686",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": ".38 Special",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_browninghp": {
+                "name": "Browning Hi-Power",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            }
+        },
+        "items": {
+            "weapon_bigbandage_sh": {
+                "name": "Big Bandage",
+                "cost": 1
+            },
+            "weapon_morphine": {
+                "name": "Morphine",
+                "cost": 1
+            },
+            "weapon_ifak": {
+                "name": "IFAK Individual First Aid Kit",
+                "cost": 1
+            },
+            "weapon_cms": {
+                "name": "CMS Surgical Kit.",
+                "cost": 2
+            },
+            "weapon_betablock": {
+                "name": "Beta-Blocker",
+                "cost": 2
             }
         }
     },
@@ -921,179 +911,177 @@
             "head": {
                 "helmet7": {
                     "name": "SSh-68 Helmet",
-                    "points": 1
+                    "cost": 1
                 }
             },
             "face": {
                 "mask2": {
                     "name": "M40 Gas Mask",
-                    "points": 0
+                    "cost": 0
                 }
             },
             "torso": {
                 "vest3": {
                     "name": "Level IIIA Vest",
-                    "points": 1
+                    "cost": 1
                 },
                 "vest4": {
                     "name": "Level III Vest",
-                    "points": 2
+                    "cost": 2
                 }
             }
         },
         "armorOptions": {
-            "render": true,
-            "selectable": true
+            "canRender": true,
+            "canSelect": true
         },
-        "loadout": {
-            "base": [
-                "weapon_melee",
-                "hg_flashlight",
-                "weapon_walkie_talkie",
-                "weapon_medical_pda",
-                "weapon_ifak"
-            ],
-            "primary": {
-                "weapon_m1garand": {
-                    "name": "M1 Garand",
-                    "points": 4,
-                    "ammoTypes": {
-                        "2": {
-                            "name": "7.62x51mm M993",
-                            "points": 2
-                        }
+        "base": [
+            "weapon_melee",
+            "hg_flashlight",
+            "weapon_walkie_talkie",
+            "weapon_medical_pda",
+            "weapon_ifak"
+        ],
+        "primary": {
+            "weapon_m1garand": {
+                "name": "M1 Garand",
+                "cost": 4,
+                "ammoTypes": {
+                    "2": {
+                        "name": "7.62x51mm M993",
+                        "cost": 2
                     }
-                },
-                "weapon_mini14": {
-                    "name": "Mini-14",
-                    "points": 4,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "5.56x45mm",
-                            "points": 1
-                        },
-                        "2": {
-                            "name": "5.56x45mm M855",
-                            "points": 2
-                        }
-                    }
-                },
-                "weapon_mp7": {
-                    "name": "H&K MP7",
-                    "points": 4,
-                    "ammoTypes": {
-                        "2": {
-                            "name": "4.6x30mm AP-SX",
-                            "points": 1
-                        }
+                }
+            },
+            "weapon_mini14": {
+                "name": "Mini-14",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "5.56x45mm",
+                        "cost": 1
                     },
-                    "attachments": {
-                        "sight": {
-                            "holo1": {
-                                "name": "EOTech 552",
-                                "points": 1
-                            }
-                        }
+                    "2": {
+                        "name": "5.56x45mm M855",
+                        "cost": 2
+                    }
+                }
+            },
+            "weapon_mp7": {
+                "name": "H&K MP7",
+                "cost": 4,
+                "ammoTypes": {
+                    "2": {
+                        "name": "4.6x30mm AP-SX",
+                        "cost": 1
                     }
                 },
-                "weapon_ithaca37": {
-                    "name": "Ithaca Model 37",
-                    "points": 3,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "12/70 Gauge",
-                            "points": 1
-                        },
-                        "3": {
-                            "name": "12/70 Slug",
-                            "points": 2
-                        },
-                        "4": {
-                            "name": "12/70 RIP",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_devochkaump": {
-                    "name": "H&K UMP-45",
-                    "points": 3,
-                    "ammoTypes": {
-                        "3": {
-                            "name": ".45 ACP +P",
-                            "points": 1
-                        }
-                    },
-                    "attachments": {
-                        "sight": {
-                            "holo1": {
-                                "name": "EOTech 552",
-                                "points": 1
-                            }
+                "attachments": {
+                    "sight": {
+                        "holo1": {
+                            "name": "EOTech 552",
+                            "cost": 1
                         }
                     }
                 }
             },
-            "secondary": {
-                "weapon_minebeap220": {
-                    "name": "P9 [My-Beloved]",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_revolversw686": {
-                    "name": "S&W M686",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": ".38 Special",
-                            "points": 1
-                        }
-                    }
-                },
-                "weapon_browninghp": {
-                    "name": "Browning Hi-Power",
-                    "points": 1,
-                    "ammoTypes": {
-                        "1": {
-                            "name": "9x19mm Parabellum",
-                            "points": 1
-                        }
+            "weapon_ithaca37": {
+                "name": "Ithaca Model 37",
+                "cost": 3,
+                "ammoTypes": {
+                    "1": {
+                        "name": "12/70 Gauge",
+                        "cost": 1
+                    },
+                    "3": {
+                        "name": "12/70 Slug",
+                        "cost": 2
+                    },
+                    "4": {
+                        "name": "12/70 RIP",
+                        "cost": 1
                     }
                 }
             },
-            "items": {
-                "weapon_bigbandage_sh": {
-                    "name": "Big Bandage",
-                    "points": 1
+            "weapon_devochkaump": {
+                "name": "H&K UMP-45",
+                "cost": 3,
+                "ammoTypes": {
+                    "3": {
+                        "name": ".45 ACP +P",
+                        "cost": 1
+                    }
                 },
-                "weapon_salewa": {
-                    "name": "Salewa First Aid Kit",
-                    "points": 1
-                },
-                "weapon_betablock": {
-                    "name": "Beta-Blocker",
-                    "points": 1
-                },
-                "weapon_naloxone": {
-                    "name": "Naloxone",
-                    "points": 1
-                },
-                "weapon_afak": {
-                    "name": "A.F.A.K.",
-                    "points": 2
-                },
-                "weapon_surv12": {
-                    "name": "Surb12 Field Surgical Kit.",
-                    "points": 2
-                },
-                "weapon_fentanyl": {
-                    "name": "Fentanyl",
-                    "points": 2
+                "attachments": {
+                    "sight": {
+                        "holo1": {
+                            "name": "EOTech 552",
+                            "cost": 1
+                        }
+                    }
                 }
+            }
+        },
+        "secondary": {
+            "weapon_minebeap220": {
+                "name": "P9 [My-Beloved]",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_revolversw686": {
+                "name": "S&W M686",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": ".38 Special",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_browninghp": {
+                "name": "Browning Hi-Power",
+                "cost": 1,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            }
+        },
+        "items": {
+            "weapon_bigbandage_sh": {
+                "name": "Big Bandage",
+                "cost": 1
+            },
+            "weapon_salewa": {
+                "name": "Salewa First Aid Kit",
+                "cost": 1
+            },
+            "weapon_betablock": {
+                "name": "Beta-Blocker",
+                "cost": 1
+            },
+            "weapon_naloxone": {
+                "name": "Naloxone",
+                "cost": 1
+            },
+            "weapon_afak": {
+                "name": "A.F.A.K.",
+                "cost": 2
+            },
+            "weapon_surv12": {
+                "name": "Surb12 Field Surgical Kit.",
+                "cost": 2
+            },
+            "weapon_fentanyl": {
+                "name": "Fentanyl",
+                "cost": 2
             }
         }
     }
