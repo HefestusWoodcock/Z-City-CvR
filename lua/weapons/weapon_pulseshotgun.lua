@@ -166,6 +166,8 @@ function SWEP:PrimaryShootPost()
 end
 
 function SWEP:Think()
+	self.BaseClass.Think(self)
+
 	local ply = self:GetOwner()
 	if not ply:IsPlayer() then return end
 	local subClass = ply.subClass
