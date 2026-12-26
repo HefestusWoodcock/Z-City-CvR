@@ -44,7 +44,7 @@ local ENEMY_CLASS = {
     combine = "rebel"
 }
 local LOADOUT = ZBox.Plugins["loadout"]
-local CACHE_DIST =  750 * 750
+local CACHE_DIST =  1000 * 1000
 
 local dir = "zbox/spawnpoints/"
 
