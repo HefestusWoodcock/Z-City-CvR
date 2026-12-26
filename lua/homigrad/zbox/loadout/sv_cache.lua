@@ -13,7 +13,7 @@ local ConVars = PLUGIN.ConVars
 ---@type ConVar
 ConVars.cache = { 
     value = 1,
-    helptext = "Enables creation of caches on clean-up.",
+    helptext = "Enables creation of caches on clean-up and map load.",
     min = 0,
     max = 1
 }
