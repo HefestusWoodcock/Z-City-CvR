@@ -87,7 +87,7 @@ function Model:SetAppearanceModel(model)
     else 
         self.forceSkin = false
     end
-    appearance.bodygroups = modelConfig.bodygroups or { }
+    appearance.bodygroups = table.Copy(modelConfig.bodygroups)
     appearance.mats = modelConfig.mats or { }
     appearance.color = self.color
 
