@@ -192,6 +192,8 @@ end
 
 function PLUGIN.OpenLoadoutMenu(ply, force)
     local classId = ply.PlayerClassName
+    if not classId or DISABLED_CLASSES[classId] then return end
+
     local loadouts = PLUGIN.GetClassLoadouts(classId)
     local limits = PLUGIN.GetClassPoints(classId)
     PLUGIN.SetForceLoadout(ply, force)
