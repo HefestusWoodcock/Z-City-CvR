@@ -48,11 +48,8 @@ if CLIENT then
         if CurTime() - lastPing < pingDelay then return end
         lastPing = CurTime()
 
-        local tr = util.TraceLine({
-            start = ply:EyePos(),
-            endpos = ply:EyePos() + ply:GetAimVector() * 100000,
-            filter = ply
-        })
+        att = ply:GetAttachment(ply:LookupAttachment("eyes"))
+        local tr = hg.eyeTrace(ply, 100000, ply, ply:GetAimVector())
 
         net.Start("SendPingPosition")
             net.WriteVector(tr.HitPos)
