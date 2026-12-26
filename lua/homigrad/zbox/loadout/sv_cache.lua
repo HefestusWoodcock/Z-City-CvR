@@ -24,6 +24,7 @@ local Hook = PLUGIN.Hooks
 local CACHE = "ent_supply_cache"
 local dir = "zbox/loadout/caches/"
 
+---@type table<string, { ent: ent_supply_cache, pos: Vector }[]>
 local caches = { }
 
 local function PlaceCache(classId, pos) 
@@ -37,13 +38,15 @@ local function PlaceCache(classId, pos)
     caches[classId] = classCaches
 end
 
-function PLUGIN.GetFirstCache(classId)
+function PLUGIN.InCacheRadius(classId, pos, maxDist)
     local caches = caches[classId]
     if not caches then return end
+    
     for _, entry in ipairs(caches) do 
         if not IsValid(entry.ent) then continue end
-
-        return entry.pos, entry.ent 
+    
+        local distSqr = entry.pos:DistToSqr(pos)
+        if distSqr < maxDist then return true end
     end
 
     return false
