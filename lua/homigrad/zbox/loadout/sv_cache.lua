@@ -38,12 +38,15 @@ local function PlaceCache(classId, pos)
 end
 
 function PLUGIN.GetFirstCache(classId)
-    local caches = caches[classId] or { }
+    local caches = caches[classId]
+    if not caches then return end
     for _, entry in ipairs(caches) do 
         if not IsValid(entry.ent) then continue end
 
         return entry.pos, entry.ent 
     end
+
+    return false
 end
 
 function Hook.PostCleanupMap()
