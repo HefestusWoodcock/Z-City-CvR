@@ -132,7 +132,7 @@ local function IsPlayerInRadius(ent)
     local pos = ent:GetPos()
     for _, ply in ipairs(player:GetAll()) do 
         local chr = hg.GetCurrentCharacter(ply)
-        if ply:IsAlive() and chr:GetPos():DistToSqr(pos) <= r2 then 
+        if ply:Alive() and chr:GetPos():DistToSqr(pos) <= r2 then 
             return true
         end
     end
