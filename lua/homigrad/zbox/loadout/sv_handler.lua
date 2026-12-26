@@ -159,6 +159,8 @@ function PLUGIN.GivePlayerLoadout(ply)
 
 
     end
+
+    PLUGIN.ClearForceLoadout(ply)
 end
 
 function PLUGIN.SetPlayerLoadout(ply, output) 
@@ -180,7 +182,9 @@ function PLUGIN.SetPlayerLoadout(ply, output)
 
     playerLoadout[ply] = output
 
-    return false
+    if PLUGIN.GetForceLoadout(ply) then 
+        PLUGIN.GivePlayerLoadout(ply)
+    end
 end
 
 function PLUGIN.GetPlayerLoadout(ply)
