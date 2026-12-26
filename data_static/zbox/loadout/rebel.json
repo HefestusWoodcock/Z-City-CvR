@@ -664,6 +664,16 @@
             "weapon_walkie_talkie": 1
         },
         "primary": {
+            "weapon_m60": {
+                "name": "M60",
+                "cost": 6,
+                "ammoTypes": {
+                    "1": {
+                        "name": "7.62x51mm",
+                        "cost": 4
+                    }
+                }
+            },
             "weapon_minimi": {
                 "name": "FN Minimi",
                 "cost": 5,
