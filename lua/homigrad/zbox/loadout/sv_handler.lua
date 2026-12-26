@@ -99,6 +99,10 @@ local function GiveItems(ply, items)
     end
 end
 
+local function ClearPlayerLoadout(ply) 
+    playerLoadout[ply] = nil
+end
+
 function PLUGIN.GivePlayerLoadout(ply)
     local enabled = ConVars.enabled:GetBool()
     if not enabled or not IsValid(ply) then return end
@@ -107,6 +111,10 @@ function PLUGIN.GivePlayerLoadout(ply)
     if not output or table.IsEmpty(output) then return end
 
     local classId = output.class
+    if classId ~= ply.PlayerClassName or DISABLED_CLASSES[classId] then 
+        ClearPlayerLoadout(ply) 
+        return 
+    end
     local subClass = output.subclass
     if classId and subClass then 
         ply:SetPlayerClass(classId, subClass)
@@ -151,10 +159,6 @@ function PLUGIN.GivePlayerLoadout(ply)
 
 
     end
-end
-
-local function ClearPlayerLoadout(ply) 
-    playerLoadout[ply] = nil
 end
 
 function PLUGIN.SetPlayerLoadout(ply, output) 
