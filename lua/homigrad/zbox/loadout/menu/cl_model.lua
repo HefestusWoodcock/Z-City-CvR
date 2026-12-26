@@ -702,6 +702,7 @@ function Model:GetOutput()
     local class = self:GetClass()
     local subclass = self:GetSubClass()
     local appearance = self:GetAppearance()
+    local base = self:GetLoadout().base
     local selection = self:GetSelection()
     local extras = { renderHelm = self.renderHelm, renderBody = self.renderBody }
     local ok, reason = Validate(self, appearance, selection, extras)
@@ -711,6 +712,7 @@ function Model:GetOutput()
     output.class = class
     output.subclass = subclass
     output.appearance = appearance
+    selection.base = base
     output.selected = selection
     output.extras = extras
 
