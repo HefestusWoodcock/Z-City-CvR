@@ -1,12 +1,12 @@
 {
     "default": {
-        "base": [
-            "hg_flashlight",
-            "weapon_hg_stunstick",
-            "weapon_handcuffs",
-            "weapon_handcuffs_key",
-            "ent_hg_medical_watch(small)"
-        ],
+        "base": {
+            "hg_flashlight": 1,
+            "weapon_hg_stunstick": 1,
+            "weapon_handcuffs": 1,
+            "weapon_handcuffs_key": 1,
+            "ent_hg_medical_watch(small)": 1
+        },
         "items": {
             "weapon_morphine_injector": {
                 "name": "Morphine Injector",
@@ -39,13 +39,13 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "hg_flashlight",
-            "weapon_hg_stunstick",
-            "weapon_handcuffs",
-            "weapon_handcuffs_key",
-            "ent_hg_medical_watch(small)"
-        ],
+        "base": {
+            "hg_flashlight": 1,
+            "weapon_hg_stunstick": 1,
+            "weapon_handcuffs": 1,
+            "weapon_handcuffs_key": 1,
+            "ent_hg_medical_watch(small)": 1
+        },
         "secondary": {
             "weapon_glock26": {
                 "name": "Glock 26",
@@ -120,13 +120,13 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "hg_flashlight",
-            "weapon_hg_stunstick",
-            "weapon_handcuffs",
-            "weapon_handcuffs_key",
-            "ent_hg_medical_watch(small)"
-        ],
+        "base": {
+            "hg_flashlight": 1,
+            "weapon_hg_stunstick": 1,
+            "weapon_handcuffs": 1,
+            "weapon_handcuffs_key": 1,
+            "ent_hg_medical_watch(small)": 1
+        },
         "primary": {
             "weapon_ithaca37": {
                 "name": "Ithaca Model 37",
@@ -213,13 +213,13 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "hg_flashlight",
-            "weapon_hg_stunstick",
-            "weapon_handcuffs",
-            "weapon_handcuffs_key",
-            "ent_hg_medical_watch(small)"
-        ],
+        "base": {
+            "hg_flashlight": 1,
+            "weapon_hg_stunstick": 1,
+            "weapon_handcuffs": 1,
+            "weapon_handcuffs_key": 1,
+            "ent_hg_medical_watch(small)": 1
+        },
         "primary" : {
             "weapon_uzicarbine": {
                 "name": "UZI Carbine",
@@ -306,15 +306,16 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "hg_flashlight",
-            "weapon_hg_stunstick",
-            "weapon_handcuffs",
-            "weapon_handcuffs_key",
-            "weapon_medical_pda",
-            "weapon_drag_hook",
-            "weapon_naloxone_syringe"
-        ],
+        "base": {
+            "hg_flashlight": 1,
+            "weapon_hg_stunstick": 1,
+            "weapon_handcuffs": 1,
+            "weapon_handcuffs_key": 1,
+            "weapon_medical_pda": 1,
+            "weapon_drag_hook": 1,
+            "weapon_naloxone_syringe": 1,
+            "ent_hg_medical_watch(small)": 1
+        },
         "secondary": {
             "weapon_glock26": {
                 "name": "Glock 26",
@@ -389,13 +390,13 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "hg_flashlight",
-            "weapon_hg_stunstick",
-            "weapon_handcuffs",
-            "weapon_handcuffs_key",
-            "ent_hg_medical_watch(small)"
-        ],
+        "base": {
+            "hg_flashlight": 1,
+            "weapon_hg_stunstick": 1,
+            "weapon_handcuffs": 1,
+            "weapon_handcuffs_key": 1,
+            "ent_hg_medical_watch(small)": 1
+        },
         "primary": {
             "weapon_ithaca37": {
                 "name": "Ithaca Model 37",
@@ -522,13 +523,13 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "hg_flashlight",
-            "weapon_hg_stunstick",
-            "weapon_handcuffs",
-            "weapon_handcuffs_key",
-            "ent_hg_medical_watch(small)"
-        ],
+        "base": {
+            "hg_flashlight": 1,
+            "weapon_hg_stunstick": 1,
+            "weapon_handcuffs": 1,
+            "weapon_handcuffs_key": 1,
+            "ent_hg_medical_watch(small)": 1
+        },
         "primary": {
             "weapon_coltlec": {
                 "name": "Colt Law Enforcement Carbine [AR-15]",

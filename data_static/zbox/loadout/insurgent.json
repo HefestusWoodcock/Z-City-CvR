@@ -36,11 +36,11 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "weapon_melee",
-            "hg_flashlight",
-            "weapon_walkie_talkie"
-        ],
+        "base": {
+            "weapon_melee": 1,
+            "hg_flashlight": 1,
+            "weapon_walkie_talkie": 1
+        },
         "primary": {
             "weapon_avtsvo": {
                 "name": "AVT-40",
@@ -207,11 +207,11 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "weapon_melee",
-            "hg_flashlight",
-            "weapon_walkie_talkie"
-        ],
+        "base": {
+            "weapon_melee": 1,
+            "hg_flashlight": 1,
+            "weapon_walkie_talkie": 1
+        },
         "primary": {
             "weapon_ak74u": {
                 "name": "AKS-74U",
@@ -364,11 +364,11 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "weapon_melee",
-            "hg_flashlight",
-            "weapon_walkie_talkie"
-        ],
+        "base": {
+            "weapon_melee": 1,
+            "hg_flashlight": 1,
+            "weapon_walkie_talkie": 1
+        },
         "primary": {
             "weapon_hg_rpg": {
                 "name": "RPG-7",
@@ -482,11 +482,11 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "weapon_melee",
-            "hg_flashlight",
-            "weapon_walkie_talkie"
-        ],
+        "base": {
+            "weapon_melee": 1,
+            "hg_flashlight": 1,
+            "weapon_walkie_talkie": 1
+        },
         "primary": {
             "weapon_pkm": {
                 "name": "PKM",
@@ -594,11 +594,11 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "weapon_melee",
-            "hg_flashlight",
-            "weapon_walkie_talkie"
-        ],
+        "base": {
+            "weapon_melee": 1,
+            "hg_flashlight": 1,
+            "weapon_walkie_talkie": 1
+        },
         "primary": {
             "weapon_svd": {
                 "name": "SVD",
@@ -723,12 +723,12 @@
             "canRender": false,
             "canSelect": true
         },
-        "base": [
-            "weapon_melee",
-            "hg_flashlight",
-            "weapon_walkie_talkie",
-            "weapon_medical_pda"
-        ],
+        "base": {
+            "weapon_melee": 1,
+            "hg_flashlight": 1,
+            "weapon_walkie_talkie": 1,
+            "weapon_medical_pda": 1
+        },
         "primary": {
             "weapon_skorpion": {
                 "name": "Scorpion vz. 61",

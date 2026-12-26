@@ -24,9 +24,9 @@
             "canRender": true,
             "canSelect": true
         },
-        "base": [
-            "hg_flashlight"
-        ],
+        "base": {
+            "hg_flashlight": 1
+        },
         "primary": {
             "weapon_mp40": {
                 "name": "MP 40",

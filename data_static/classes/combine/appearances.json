@@ -64,7 +64,7 @@
             },
             "models/nemez/combine_soldiers/combine_soldier_nova_pm.mdl": {
                 "name": "Combine Soldier Nova Prospect",
-                "skin": 2,
+                "skin": 1,
                 "bodygroups": [0, 0, 0, 0, 0, 0, 0, 0]
             },
             "models/nemez/combine_soldiers/combine_soldier_border_patrol_pm.mdl": {
@@ -126,7 +126,7 @@
             "models/wststr/hlvr/cmb_captain/cmb_captain_pm.mdl": {
                 "name": "Combine Ordinal",
                 "skin": 0,
-                "bodygroups": [2, 0, 0, 0, false, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0]
+                "bodygroups": [2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0]
             }
         },
         "color": { "r": 0, "g": 220, "b": 220 }
@@ -135,7 +135,7 @@
         "models": {
             "models/wststr/hlvr/cmb_grunt/cmb_grunt_pm.mdl": {
                 "name": "Combine Grunt",
-                "bodygroups": [1, 0, 0, 0, false, 1, 1, 1, 2, 0, 1, 1, 1, 0, 0, 0]
+                "bodygroups": [1, 0, 0, 0, 0, 1, 1, 1, 2, 0, 1, 1, 1, 0, 0, 0]
             }
         },
         "color": { "r": 0, "g": 220, "b": 220 }
@@ -153,7 +153,7 @@
         "models": {
             "models/wststr/hlvr/cmb_suppressor/cmb_suppressor_pm.mdl": {
                 "name": "Combine A.P.F.",
-                "bodygroups": [0, 1, 0, 0, false, 1, 0, 0, 0, 0, 0, 0, 0, 0, false, 2, 1]
+                "bodygroups": [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1]
             }
         },
         "color": { "r": 200, "g": 150, "b": 0 }
