@@ -40,10 +40,13 @@ end
 
 function PLUGIN.InCacheRadius(classId, pos, maxDist)
     local caches = caches[classId]
-    if not caches then return end
+    if not caches or table.IsEmpty(caches) then return end
     
-    for _, entry in ipairs(caches) do 
-        if not IsValid(entry.ent) then continue end
+    for i, entry in ipairs(caches) do 
+        if not IsValid(entry.ent) then 
+            table.remove(caches, i)
+            continue 
+        end
     
         local distSqr = entry.pos:DistToSqr(pos)
         if distSqr < maxDist then return true end
