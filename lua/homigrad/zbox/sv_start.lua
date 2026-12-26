@@ -2,7 +2,10 @@ ZBox = ZBox or {}
 ---@type table<string, ZBOX_PLUGIN>
 ZBox.Plugins = ZBox.Plugins or {}
 ZBox.Maps = {
-    ["rp_truenorth_v1a"] = true,
+    ["rp_buhriz"] = true,
+    ["gm_kandagal_insurgency"] = true,
+    ["rp_taliur_city9"] = true,
+    ["gm_somewhere_in_yugoslavia"] = true
 }
 
 local enabled = CreateConVar("zbox_enabled", 1, FCVAR_ARCHIVE, "Enables the ZBox plugin loader", 0, 1)
