@@ -48,63 +48,8 @@ local CACHE_DIST =  1000 * 1000
 
 local dir = "zbox/spawnpoints/"
 
-local spawnPoints = { }
-local classSpawnPoints = { }
-
----@param spawn ent_class_spawn
-local function ValidateCache(classId, spawn) 
-    local enabled = ConVars.cache_proximity:GetBool()
-    if not enabled then return true end
-
-    local pos = LOADOUT.GetFirstCache(classId)
-    if isbool(pos) and not pos then return false end
-
-    local dist = pos:DistToSqr(spawn:GetPos())
-    if dist < CACHE_DIST then return false end
-
-    return true
-end
-
-local function FindSpawnPoint(classId, spawnPoints) 
-    if table.IsEmpty(spawnPoints) then return end
-    
-    local spawns = { }
-    for i, spawn in ipairs(spawnPoints) do
-        if not IsValid(spawn) then
-            spawnPoints[i] = nil
-            continue
-        end 
-
-        local tr = util.TraceHull({
-            start = spawn:GetPos(),
-            endpos = spawn:GetPos(),
-            maxs = Vector(16, 16, 36),
-            mins = Vector(-16, -16, 4),
-            filter = spawn
-        })
-
-        if not tr.Hit and ValidateCache(classId, spawn) then
-            spawns[i] = spawn
-        end
-    end
-
-    if #spawns > 0 then return spawns[math.random(#spawns)] end
-end
-
-function Hook.PlayerSelectSpawn(ply)
-    if not ConVars.enabled:GetBool() then return end
-
-    local classId = ply.PlayerClassName
-    local spawnPoints = spawnPoints
-    if ConVars.class_enabled:GetBool() and not DISABLED_CLASSES[classId] then 
-        spawnPoints = classSpawnPoints[classId] or spawnPoints
-    end
-
-    local spawn = FindSpawnPoint(classId, spawnPoints)
-    return spawn
-end
-
-local function CreateSpawnPoint(pos, ang, ply)
+local defSpawns = { }
+local clsSpawns = { }
     local spawn = ents.Create("ent_class_spawn")
     spawn:SetPos(pos)
     spawn:SetAngles(ang)
@@ -155,47 +100,109 @@ local function CreateClassSpawnPoint(classId, pos, ang, ply)
     return spawn
 end
 
-local function GetSpawnPointsPos() 
+---@param spawn ent_class_spawn
+local function ValidateCache(classId, spawn) 
+    local enabled = ConVars.cache_proximity:GetBool()
+    if not enabled or not classId then return true end
+
+    local enemyId = ENEMY_CLASS[classId]
+    local pos = spawn:GetPos()
+    local inEnemyRadius = LOADOUT.InCacheRadius(enemyId, pos, CACHE_DIST)
+    if inEnemyRadius then return false end
+
+    local inAllyRadius = LOADOUT.InCacheRadius(classId, pos, CACHE_DIST)
+    if isbool(inAllyRadius) and not inAllyRadius then return false end
+
+    return true
+end
+
+local function FindSpawn(classId, spawns)
+    local prio = 0
+    local spawn = nil
+    for i, entry in ipairs(spawns) do
+        local candidate = entry.ent
+        if not IsValid(candidate) then
+            spawns[i] = nil
+            continue
+        end 
+
+        local tr = util.TraceHull({
+            start = candidate:GetPos(),
+            endpos = candidate:GetPos(),
+            maxs = Vector(16, 16, 36),
+            mins = Vector(-16, -16, 4),
+            filter = candidate
+        })
+
+        if not tr.Hit and entry.prio > prio and ValidateCache(classId, candidate) then
+            prio = entry.prio
+            spawn = candidate
+        end
+    end
+
+    return spawn
+end
+
+function Hook.PlayerSelectSpawn(ply)
+    if not ConVars.enabled:GetBool() then return end
+
+    local classId = ply.PlayerClassName or "default"
+    local spawn = FindSpawn(nil, defSpawns)
+    if ConVars.class_enabled:GetBool() and not DISABLED_CLASSES[classId] then 
+        local spawns = clsSpawns[classId] or { }
+        spawn = FindSpawn(classId, spawns) or spawn 
+    end
+
+    return spawn
+end
+
+local function GetSpawnPos() 
     local mapData = { }
 
-    local spawnPointsPos = { }
-    for i, ent in ipairs(spawnPoints) do 
+    local defPos = { }
+    for _, entry in ipairs(defSpawns) do
+        local ent = entry.ent
+        local prio = entry.prio
         if not IsValid(ent) then continue end
-        spawnPointsPos[i] = { pos = ent:GetPos(), ang = ent:GetAngles() }
-    end
-    mapData.default = spawnPointsPos
 
-    local classSpawnPointsPos = { }
-    for classId, spawnPoints in pairs(classSpawnPoints) do
-        local spawnPointsPos = { }
-        for i, ent in ipairs(spawnPoints) do 
-            if not IsValid(ent) then continue end
-            spawnPointsPos[i] = { pos = ent:GetPos(), ang = ent:GetAngles() }
-        end
-        classSpawnPointsPos[classId] = spawnPointsPos
+        defPos[#defPos + 1] = { pos = ent:GetPos(), ang = ent:GetAngles(), prio = prio }
     end
-    mapData.class = classSpawnPointsPos
+    mapData.def = defPos
+
+    local clsPos = { }
+    for classId, spawns in pairs(clsSpawns) do
+        local entries = { }
+        for _, entry in ipairs(spawns) do
+            local ent = entry.ent
+            local prio = entry.prio
+            if not IsValid(ent) then continue end
+
+            entries[#entries + 1] = { pos = ent:GetPos(), ang = ent:GetAngles(), prio = prio }
+        end
+        clsPos[classId] = entries
+    end
+    mapData.cls = clsPos
     
     return mapData
 end
 
-local function PopulateSpawnPoints(mapData)
+local function PopulateSpawns(mapData)
     if table.IsEmpty(mapData) then return end
 
-    spawnPoints = { }
-    classSpawnPoints = { }
+    defSpawns = { }
+    clsSpawns = { }
 
-    local spawnPointsPos = mapData.default
-    for _, spawnPointData in ipairs(spawnPointsPos) do 
-        local pos, ang = spawnPointData.pos, spawnPointData.ang
-        CreateSpawnPoint(pos, ang)
+    local defPos = mapData.def
+    for _, entry in ipairs(defPos) do 
+        local pos, ang, prio = entry.pos, entry.ang, entry.prio
+        CreateSpawn(pos, ang, prio)
     end
 
-    local classSpawnPointsPos = mapData.class
-    for classId, spawnPointsPos in pairs(classSpawnPointsPos) do 
-        for _, spawnPointData in ipairs(spawnPointsPos) do 
-            local pos, ang = spawnPointData.pos, spawnPointData.ang
-            CreateClassSpawnPoint(classId, pos, ang)
+    local clsPos = mapData.cls
+    for classId, entries in pairs(clsPos) do 
+        for _, entry in ipairs(entries) do 
+            local pos, ang, prio = entry.pos, entry.ang, entry.prio
+            CreateClassSpawn(classId, pos, ang, prio)
         end
     end
 end
@@ -204,7 +211,7 @@ local tempData = { }
 function Hook.PreCleanupMap()
     if not ConVars.enabled:GetBool() then return end
 
-    local mapData = GetSpawnPointsPos()
+    local mapData = GetSpawnPos()
     tempData = mapData
 end
 
@@ -214,7 +221,7 @@ function Hook.PostCleanupMap()
     local mapData = tempData
     tempData = { }
 
-    PopulateSpawnPoints(mapData)
+    PopulateSpawns(mapData)
 end
 
 local function ReadSpawnPoints(mapName)
@@ -235,7 +242,7 @@ local function WriteSpawnPoints(mapName)
     local maps = ZBox.Maps
     if not maps[mapName] then return end
 
-    local mapData = GetSpawnPointsPos()
+    local mapData = GetSpawnPos()
     local content = util.TableToJSON(mapData, true)
 
     local tempName = dir .. mapName .. ".tmp" .. ".json"
@@ -255,7 +262,7 @@ function Hook.ZBoxStart()
     local mapName = game.GetMap()
     local mapData = ReadSpawnPoints(mapName)
 
-    PopulateSpawnPoints(mapData)
+    PopulateSpawns(mapData)
 end
 
 function Hook.ZBoxEnd() 
