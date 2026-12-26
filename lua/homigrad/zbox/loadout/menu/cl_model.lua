@@ -699,6 +699,8 @@ local function Validate(self, appearance, selection, extras)
         local ammo = weapon.ammo
         if not ammo or table.IsEmpty(ammo) then return false, "ammo" end
     end
+
+    return true
 end
 
 function Model:GetOutput()
