@@ -116,7 +116,7 @@ local function ValidateCache(classId, spawn)
 end
 
 local function FindSpawn(classId, spawns)
-    local prio = 0
+    local prio = -1
     local spawn = nil
     for i, entry in ipairs(spawns) do
         local candidate = entry.ent
@@ -128,8 +128,8 @@ local function FindSpawn(classId, spawns)
         local tr = util.TraceHull({
             start = candidate:GetPos(),
             endpos = candidate:GetPos(),
-            maxs = Vector(16, 16, 36),
-            mins = Vector(-16, -16, 4),
+            maxs = Vector(4, 4, 36),
+            mins = Vector(-4, -4, 4),
             filter = candidate
         })
 
