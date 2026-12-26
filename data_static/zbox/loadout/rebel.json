@@ -516,12 +516,32 @@
             "weapon_walkie_talkie": 1
         },
         "primary": {
-            "weapon_carlgustaf": {
-                "name": "Carl-Gustaf M3",
+            "weapon_hg_rebelrpg": {
+                "name": "Rebel RPG",
                 "cost": 4,
                 "ammoTypes": {
                     "1": {
-                        "name": "Carl-Gustaf Rocket",
+                        "name": "RPG-7 Rocket",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_adar215": {
+                "name": "ADAR 2-15",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "5.56x45mm",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_uzicarbine": {
+                "name": "UZI Carbine",
+                "cost": 3,
+                "ammoTypes": {
+                    "4": {
+                        "name": "9x19mm PBP",
                         "cost": 1
                     }
                 }
@@ -548,8 +568,8 @@
                     }
                 }
             },
-            "weapon_miniuzi": {
-                "name": "Mini-Uzi",
+            "weapon_hk_usp": {
+                "name": "H&K USP",
                 "cost": 2,
                 "ammoTypes": {
                     "1": {
@@ -557,13 +577,13 @@
                         "cost": 1
                     }
                 }
-            },  
-            "weapon_hk_usp": {
-                "name": "H&K USP",
-                "cost": 2,
+            },
+            "weapon_handmadegrn": {
+                "name": "Homemade Grenade Launcher",
+                "cost": 3,
                 "ammoTypes": {
                     "1": {
-                        "name": "9x19mm Parabellum",
+                        "name": "VOG-25 Impact Grenade",
                         "cost": 1
                     }
                 }
