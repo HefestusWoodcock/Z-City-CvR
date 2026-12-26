@@ -38,7 +38,7 @@ PLUGIN.ConVars = {
         max = 1
     },
     radius = {
-        value = 128,
+        value = 250,
         helptext = "The radius that a candidate will check for alive player near it.",
         min = 0
     }
@@ -130,9 +130,9 @@ local function IsPlayerInRadius(ent)
     local radius = ConVars.check_radius:GetInt()
     local r2 = math.pow(radius, 2)
     local pos = ent:GetPos()
-
     for _, ply in ipairs(player:GetAll()) do 
-        if ply:GetPos():DistToSqr(pos) <= r2 then 
+        local chr = hg.GetCurrentCharacter(ply)
+        if ply:IsAlive() and chr:GetPos():DistToSqr(pos) <= r2 then 
             return true
         end
     end
