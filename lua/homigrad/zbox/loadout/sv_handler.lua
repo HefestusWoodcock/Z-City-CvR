@@ -230,7 +230,32 @@ COMMANDS.loadout = {
 
 COMMANDS.forceloadout = { 
     function(ply, args) 
+        if not args[1] then 
+            ply:zChatPrint(
+                Color(255, 0, 0), "[ERROR] ", 
+                color_white, "Enter a player name.")
+            return
+        end
 
+        local plyTbl = player.GetListByName(args[1] or "")
+        if #plyTbl == 0 then 
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ", 
+                color_white, "No player with this nickname were found.")
+            return
+        elseif #plyTbl > 1 then 
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ", 
+                color_white, "Too many players were found with a similar name.")
+            return
+        end
+        local _, aPly = next(plyTbl)
+
+        PLUGIN.OpenLoadoutMenu(aPly, true)
+
+		ply:zChatPrint(
+			Color(0, 200, 0), "[SUCCESS] ", 
+			color_white, "A forced loadout has been given to `", aPly:Nick(),"`.")
     end, 
     1
 }
