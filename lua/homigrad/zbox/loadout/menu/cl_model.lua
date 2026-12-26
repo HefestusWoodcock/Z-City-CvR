@@ -698,6 +698,8 @@ local function Validate(self, appearance, selection, extras)
 end
 
 function Model:GetOutput()
+    local class = self:GetClass()
+    local subclass = self:GetSubClass()
     local appearance = self:GetAppearance()
     local selection = self:GetSelection()
     local extras = { renderHelm = self.renderHelm, renderBody = self.renderBody }
@@ -705,6 +707,8 @@ function Model:GetOutput()
     if not ok then return false, reason end
 
     local output = { }
+    output.class = class
+    output.subclass = subclass
     output.appearance = appearance
     output.selected = selection
     output.extras = extras
