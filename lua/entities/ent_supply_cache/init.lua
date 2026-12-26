@@ -3,7 +3,8 @@ AddCSLuaFile("shared.lua")
 include("shared.lua")
 
 local MAX_HEALTH = 300
-local USE_COOLDOWN = 1   
+local DAMAGE_AMOUNT = { [DMG_BLAST] = 100, [DMG_AIRBOAT] = 50 }
+local USE_COOLDOWN = 1
 
 function ENT:Initialize()
     self:SetModel(self.Model)
@@ -28,7 +29,7 @@ end
 function ENT:OnTakeDamage(dmg)
     if self.destroyed or not IsExplosion(dmg) then return end
 
-    local damage = math.Clamp(dmg:GetDamage(), 50, 100)
+    local damage = DAMAGE_AMOUNT[dmg:GetDamageType()] or 50
     local health = self:Health() - damage
     self:SetHealth(math.max(health, 0))
 
