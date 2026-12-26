@@ -53,7 +53,9 @@ if SERVER then
     ---@param ply Player
     ---@param appearance Appearance
     function MODULE:SetAppearance(ply, appearance)
+        local name = ply:GetNWString("PlayerName", ply:Nick())
         ApplyAppearance(ply,nil,nil,nil,true)
+        ply:SetNWString("PlayerName", name)
         local Appearance = ply.CurAppearance or hg.Appearance.GetRandomAppearance()
         Appearance.AAttachments = nil
         Appearance.AColthes = ""
