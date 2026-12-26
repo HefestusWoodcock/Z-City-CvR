@@ -165,6 +165,17 @@ function SWEP:PrimaryShootPost()
 	char:GetPhysicsObjectNum(0):SetVelocity(char:GetVelocity() + owner:EyeAngles():Forward() * -2000)
 end
 
+function SWEP:Think()
+	local ply = self:GetOwner()
+	if not ply:IsPlayer() then return end
+	local subClass = ply.subClass
+	if subClass == "wallhammer" then 
+		self.RHPos = Vector(0, -16, 7)
+	else 
+		self.RHPos = Vector(-1,-15,3.5)
+	end
+end
+
 SWEP.availableAttachments = {
 }
 
