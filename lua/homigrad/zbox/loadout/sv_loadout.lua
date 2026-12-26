@@ -55,7 +55,7 @@ function PLUGIN.GetClassLoadouts(classId)
     return loadouts
 end
 
-function Hook.PlayerSpawn(ply)
+function Hook.PostPlayerSpawn(ply)
     PLUGIN.GivePlayerLoadout(ply)
 end
 
