@@ -209,7 +209,7 @@ netstream.Hook("SetLoadoutFromClient", function(ply, output)
     PLUGIN.SetPlayerLoadout(ply, output)
 end)
 
-COMMANDS.openloadout = {
+COMMANDS.loadout = {
     function(ply, args)
         PLUGIN.OpenLoadoutMenu(ply, true)
     end,
