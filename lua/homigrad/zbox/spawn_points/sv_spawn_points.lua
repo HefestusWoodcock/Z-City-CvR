@@ -19,6 +19,12 @@ PLUGIN.ConVars = {
         helptext = "Enables custom spawn points for specific classes.",
         min = 0,
         max = 1
+    },
+    cache_proximity = {
+        value = 1,
+        helptext = "Only allow those spawns that are near an active supply cache.",
+        min = 0,
+        max = 1
     }
 }
 local ConVars = PLUGIN.ConVars
@@ -33,13 +39,29 @@ local DISABLED_CLASSES = {
     overwatch = true,
     default = true
 }
+local LOADOUT = ZBox.Plugins["loadout"]
+local CACHE_DIST =  750 * 750
 
 local dir = "zbox/spawnpoints/"
 
 local spawnPoints = { }
 local classSpawnPoints = { }
 
-local function FindSpawnPoint(spawnPoints) 
+---@param spawn ent_class_spawn
+local function ValidateCache(classId, spawn) 
+    local enabled = ConVars.cache_proximity:GetBool()
+    if not enabled then return true end
+
+    local pos = LOADOUT.GetFirstCache(classId)
+    if isbool(pos) and not pos then return false end
+
+    local dist = pos:DistToSqr(spawn:GetPos())
+    if dist < CACHE_DIST then return false end
+
+    return true
+end
+
+local function FindSpawnPoint(classId, spawnPoints) 
     if table.IsEmpty(spawnPoints) then return end
     
     local spawns = { }
@@ -57,7 +79,7 @@ local function FindSpawnPoint(spawnPoints)
             filter = spawn
         })
 
-        if not tr.Hit then
+        if not tr.Hit and ValidateCache(classId, spawn) then
             spawns[i] = spawn
         end
     end
@@ -74,7 +96,7 @@ function Hook.PlayerSelectSpawn(ply)
         spawnPoints = classSpawnPoints[classId] or spawnPoints
     end
 
-    local spawn = FindSpawnPoint(spawnPoints)
+    local spawn = FindSpawnPoint(classId, spawnPoints)
     return spawn
 end
 
