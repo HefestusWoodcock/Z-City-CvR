@@ -63,11 +63,10 @@ local function ResetClassPoints(classId, subClasses)
     SetClassPoints(classId, subClasses, basePoints)
 end
 
-function PLUGIN.GetClassPoints(classId, subClass) 
+function PLUGIN.GetClassPoints(classId) 
     if DISABLED_CLASSES[classId] then return end
 
-    local supplyPoints = supplyPoints[classId]
-    local points = supplyPoints[subClass]
+    local points = supplyPoints[classId]
 
     return points
 end
