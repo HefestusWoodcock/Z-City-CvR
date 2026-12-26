@@ -22,7 +22,7 @@ PLUGIN.Hooks = PLUGIN.Hooks or { }
 local Hook = PLUGIN.Hooks
 
 local CACHE = "ent_supply_cache"
-local dir = "zbox/loadout/caches/"
+local dir = "data_static/zbox/loadout/caches/"
 
 ---@type table<string, { ent: ent_supply_cache, pos: Vector }[]>
 local caches = { }
@@ -70,7 +70,7 @@ local function ReadCachePositions(mapName)
     if not maps[mapName] then return { } end
 
     local fileName = dir .. mapName .. ".json"
-    local gamePath = "DATA"
+    local gamePath = "GAME"
     if not file.Exists(fileName, gamePath) then return { } end
 
     local json = file.Read(fileName, gamePath)
