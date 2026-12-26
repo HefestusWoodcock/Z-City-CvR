@@ -21,6 +21,7 @@ function Player:SetPlayerClass(classId, subClass, data)
 		Error("Tried to assign to player `", self:Nick(), "` non-existing class with ID: ", classId)
 	end
 
+	local oldClassId = self.PlayerClassName
 	self:PlayerClassEvent("Off")
 	registry:RemoveAssignee(class.id, self)
 
@@ -28,6 +29,11 @@ function Player:SetPlayerClass(classId, subClass, data)
 	self.subClass = class.subClasses[subClass] and subClass or "default"
 	self:PlayerClassEvent("On", data)
 	registry:AddAssignee(classId, self)
+
+	local loadout = ZBox.Plugins["loadout"]
+	if not loadout.GetPlayerLoadout(self) then 
+		loadout.OpenLoadoutMenu(self, true)
+	end
 
 	net.Start("SetupClass")
 		net.WritePlayer(self)
