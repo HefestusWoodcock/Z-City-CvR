@@ -141,7 +141,10 @@ function Model:SetBodyGroup(id, val)
     local bodyGroups = self:GetBodyGroups()
     if not bodyGroups then return false, "no_model" end
 
-    local hasVal = bodyGroups[id]
+    local appearance = self:GetAppearance()
+    local model = appearance.model
+    local config = self:GetModelConfig(model)
+    local hasVal = config.bodygroups[id]
     if hasVal then return false, "force_bodygroup" end
 
     bodyGroups[id] = val
