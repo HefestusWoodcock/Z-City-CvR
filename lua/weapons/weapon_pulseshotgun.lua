@@ -143,18 +143,23 @@ SWEP.WeaponEyeAngles = Angle(-0.147,-0.055,-0.187)
 SWEP.punchmul = 4
 SWEP.punchspeed = 0.5
 
+local USERS = {
+	wallhammer = true,
+	suppressor = true
+}
 function SWEP:PrimaryShootPost()
 	if CLIENT then return end
 
 	local owner = self:GetOwner()
-	if owner.PlayerClassName == "combine" then return end
+	if not IsValid(owner) or not owner:IsPlayer() then return end
+	if owner.PlayerClassName == "combine" and USERS[owner.subClass] then return end
 	local char = hg.GetCurrentCharacter(owner)
 	if not char:IsRagdoll() then
-		hg.AddForceRag(owner, 2, owner:EyeAngles():Forward() * -10000, 0.5)
-		hg.AddForceRag(owner, 0, owner:EyeAngles():Forward() * -10000, 0.5)
+		hg.AddForceRag(owner, 2, owner:EyeAngles():Forward() * -20000, 1)
+		hg.AddForceRag(owner, 0, owner:EyeAngles():Forward() * -20000, 1)
 
-		hg.LightStunPlayer(owner,1)
-		RunConsoleCommand("drop")
+		hg.LightStunPlayer(owner, 3)
+		owner:DropWeapon()
 	end
 	
 	char:GetPhysicsObjectNum(0):SetVelocity(char:GetVelocity() + owner:EyeAngles():Forward() * -2000)
