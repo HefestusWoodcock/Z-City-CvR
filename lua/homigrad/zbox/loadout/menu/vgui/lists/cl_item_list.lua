@@ -47,9 +47,11 @@ function LIST:ClearItems()
 end
 
 function LIST:SetItems(items)
+    self:ClearItems()
+
     local cards, order = { }, { }
     local cardType = CARD_TYPES[self.category]
-    for id, data in pairs(items) do 
+    for id, data in pairs(items or { }) do 
         ---@type ZUI_LoadoutItemCard
         local card = vgui.Create(cardType, self)
         card:SetItem(id, data)
@@ -67,7 +69,6 @@ function LIST:SetItems(items)
         order[#order + 1] = card
     end
 
-    self:ClearItems()
     self.cards = cards
     self.order = order
 
