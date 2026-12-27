@@ -11,6 +11,8 @@ LoadoutMenu.Model = Model
 
 ---@type PLAYER_CLASS_REGISTRY
 local registry = hg.registry:GetInstance("player_class")
+local presetDir = "zbox/loadout/preset/"
+local currentDir = "zbox/loadout/current"
 local WEAPON_SLOT = { primary = true, secondary = true }
 local ITEM_CATEGORIES = { utility = true, items = true }
 local ATTACHMENT_SLOTS = { sight = true, muzzle = true, underbarrel = true }
@@ -318,10 +320,11 @@ function Model:SetSubClass(subClass)
     end
 
     self.selectedSubClass = subClass
+
     self:ClearSelection(true)
     PopulateItems(self)
-
     if self.OnSubClassChanged then self:OnSubClassChanged() end
+    self:ReadCurrent()
 end
 
 ---@param self ZUI.LoadoutMenu.Model
@@ -724,5 +727,91 @@ function Model:GetOutput()
     output.selected = selection
     output.extras = extras
 
+    self:WriteCurrent(output)
+
     return output
+end
+
+local function Write(output, dir, fileName) 
+    local data = { appearance = output.appearance, selection = output.selected, extras = output.extras }
+    data.selection.base = nil
+    local content = util.TableToJSON(data, true)
+
+    file.CreateDir(dir)
+    file.Write(fileName, content)
+end
+
+function Model:WritePreset(name) 
+    local classId = self:GetClass()
+    local subClass = self:GetSubClass()
+    local dir = string.format("%s/%s/%s", presetDir, classId, subClass)
+    local fileName = string.format("%s/%s.json", dir, name)
+
+    local output, reason = self:GetOutput()
+    if not output then return reason end
+
+    Write(output, dir, fileName)
+end
+
+function Model:WriteCurrent(output) 
+    local classId = self:GetClass()
+    local subClass = self:GetSubClass()
+    local name = string.format("%s-%s", classId, subClass)
+    local fileName = string.format("%s/%s.json", currentDir, name)
+
+    Write(output, currentDir, fileName)
+end
+
+function Model:GetPresetNames()
+    local classId = self:GetClass()
+    local subClass = self:GetSubClass()
+    local dir = string.format("%s/%s/%s", presetDir, classId, subClass)
+    if not file.IsDir(dir, "DATA") then return { } end
+
+    local name = string.format("%s/*.json", dir)
+    local files = file.Find(name, "DATA")
+    local names = { }
+    for _, path in ipairs(files) do 
+        local name = string.StripExtension(path)
+        names[#names + 1] = name
+    end
+
+    return names
+end
+
+local function ReadInto(self, fileName) 
+    local json = file.Read(fileName, "DATA")
+    local data = util.JSONToTable(json)
+    PrintTable(data, 0)
+
+    local appearance = data.appearance
+    local selection = data.selection
+    local extras = data.extras
+
+    self.appearance = appearance
+    self.selected = selection
+    self.extras = extras
+
+    Notify(self)
+    UpdateTotal(self)
+end
+
+function Model:ReadPreset(name)
+    local classId = self:GetClass()
+    local subClass = self:GetSubClass()
+    local dir = string.format("%s/%s/%s", presetDir, classId, subClass)
+    local fileName = string.format("%s/%s.json", dir, name)
+    if not file.Exists(fileName, "DATA") then return false, "no_file" end
+
+    ReadInto(self, fileName)
+end
+
+function Model:ReadCurrent()
+    local classId = self:GetClass()
+    local subClass = self:GetSubClass()
+    local name = string.format("%s-%s", classId, subClass)
+    local fileName = string.format("%s/%s.json", currentDir, name)
+    if not file.Exists(fileName, "DATA") then return end
+
+    ReadInto(self, fileName)
 end
