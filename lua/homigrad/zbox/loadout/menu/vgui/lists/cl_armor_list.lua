@@ -13,6 +13,29 @@ local PLACEMENTS = {
     { title = "Body", placement = "torso"} 
 }
 
+local function Measure(self)
+    local gapH, gap = Theme:Space("xs"), Theme:Space("sm")
+    -- local headH, rowH = Theme:SizeHeight("panel"), Theme:SizeHeight("row")
+    local headH, rowH = Theme.Scale(30), Theme:SizeHeight("card")
+    return gapH, gap, headH, rowH
+end
+
+function ALIST:Init()
+    self:GetCanvas().PaintOver = function(_, w, h)
+        local _, _, headH = Measure(self)
+
+        for _, entry in ipairs(self.order) do
+            if entry.heading then
+                local x = entry.x
+                local y = entry.y + headH * 0.5
+
+                Theme:DrawLabel(entry.heading, "Title", x, y, "text", 
+                TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+            end
+        end
+    end
+end
+
 ---@param self ZUI_LoadoutArmorList
 local function Section(self, title, placement, entries) 
     if not entries or table.IsEmpty(entries) then return end
@@ -65,13 +88,6 @@ function ALIST:SetItems(items)
     self:InvalidateLayout(true)
 end
 
-local function Measure(self)
-    local gapH, gap = Theme:Space("xs"), Theme:Space("sm")
-    -- local headH, rowH = Theme:SizeHeight("panel"), Theme:SizeHeight("row")
-    local headH, rowH = Theme.Scale(30), Theme:SizeHeight("card")
-    return gapH, gap, headH, rowH
-end
-
 function ALIST:PerformLayout()
     local width = self:GetWide()
     local height = self:GetTall()
@@ -95,20 +111,6 @@ function ALIST:PerformLayout()
     end
 
     BaseClass.PerformLayout(self, width, height)
-end
-
-function ALIST:PaintOver(w, h)
-    local _, _, headH = Measure(self)
-
-    for _, entry in ipairs(self.order) do
-        if entry.heading then
-            local x = entry.x
-            local y = entry.y + headH * 0.5
-
-            Theme:DrawLabel(entry.heading, "Title", x, y, "text", 
-            TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-        end
-    end
 end
 
 vgui.Register("ZUI_LoadoutArmorList", ALIST, "ZUI_LoadoutItemList")
