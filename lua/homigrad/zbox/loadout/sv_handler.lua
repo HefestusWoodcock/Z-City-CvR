@@ -103,6 +103,40 @@ local function ClearPlayerLoadout(ply)
     playerLoadout[ply] = nil
 end
 
+function PLUGIN.GivePlayerSelection(ply)
+    local enabled = ConVars.enabled:GetBool()
+    if not enabled or not IsValid(ply) then return end
+
+    local output = PLUGIN.GetPlayerLoadout(ply)
+    if not output or table.IsEmpty(output) then return end
+
+    local classId = output.class
+    local subClass = output.subclass
+    local isSamePair = ply.PlayerClassName == classId and ply.subClass == subClass
+    if not isSamePair then return end
+
+    local selected = output.selected
+    if selected and not table.IsEmpty(selected) then 
+        ClearArmor(ply)
+        ClearItems(ply)
+
+        local armors = selected.armor
+        GiveArmor(ply, armors)
+
+        for _, slot in ipairs(WEAPON_SLOTS) do 
+            local weapon = selected[slot]
+            if not weapon or table.IsEmpty(weapon) then continue end
+            GiveWeapon(ply, weapon)
+        end
+
+        for _, category in ipairs(ITEM_CATEGORIES) do 
+            local items = selected[category]
+            if not items or table.IsEmpty(items) then continue end
+            GiveItems(ply, items)
+        end
+    end
+end
+
 function PLUGIN.GivePlayerLoadout(ply)
     local enabled = ConVars.enabled:GetBool()
     if not enabled or not IsValid(ply) then return end

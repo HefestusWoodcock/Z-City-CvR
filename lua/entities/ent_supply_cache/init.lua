@@ -68,8 +68,8 @@ function ENT:Use(activator)
         return
     end
 
-    local plugin = ZBox and ZBox.Plugins and ZBox.Plugins["loadout"]
-    if not plugin or not plugin.OpenLoadoutMenu then return end
+    local Loadout = ZBox and ZBox.Plugins and ZBox.Plugins["loadout"]
+    if not Loadout or not Loadout.GivePlayerSelection then return end
 
-    plugin.OpenLoadoutMenu(activator, true)
+    Loadout.GivePlayerSelection(activator)
 end
