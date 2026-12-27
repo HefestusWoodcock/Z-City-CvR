@@ -62,8 +62,8 @@ function MODULE:GetAppearances(class, subClass)
     return newAppearances
 end
 
-function MODULE:On(ply, data)
-    self:Super("On", ply, data)
+function MODULE:SetAppearance(ply, appearance)
+    self:Super("SetAppearance", ply, appearance)
 
     local helmet = ply.armors["head"]
     if helmet then 
