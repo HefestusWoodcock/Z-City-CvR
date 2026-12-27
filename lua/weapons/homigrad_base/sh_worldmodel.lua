@@ -700,6 +700,12 @@ local addHolsterPos = Vector(0, 1, 0)
 function SWEP:WorldModel_Transform_Holstered()
 	local model, owner = self.worldModel, self:GetOwner()
 	if not IsValid(model) then model = self:CreateWorldModel() end
+
+	-- A gun that was put away while its owner was far is still merged to his hands.
+	-- Not while it is being deployed: then it is the active one and merged on purpose
+	if not owner.GetActiveWeapon or owner:GetActiveWeapon() ~= self then
+		model = replaceFarModel(self, model)
+	end
 	
 	local ent = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
 	
