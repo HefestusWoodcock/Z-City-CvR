@@ -27,6 +27,7 @@ end
 
 if SERVER then 
     concommand.Add("test_voice", function()
+       if not eightbit then return end
        local tbl = eightbit.GetPresets()
        for k, v in pairs(tbl) do 
             print(k, " | ", v)

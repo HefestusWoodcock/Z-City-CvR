@@ -1077,23 +1077,23 @@ hook.Add( "Move", "hg_RagdollIntoWalls", function( ply, mv)
 end)
 
 if util.IsBinaryModuleInstalled("eightbit") then
-	if system.IsLinux() then
-		print("If the eightbit module doesn't work, you should update the 32-bit glibc library (and C/C++ related 32-bit libraries in general)")
-	end
+	local ok, err = pcall(require, "eightbit")
 
-	require("eightbit")
-	_G.eightbit = eightbit
+	-- a module that fails to load must not stop the rest of this file
+	if ok and eightbit then
+		if eightbit.SetDamp1 then
+			eightbit.SetDamp1(0.85)
+		end
 
-	if eightbit.SetDamp1 then
-		eightbit.SetDamp1(0.85)
-	end
+		if eightbit.SetProotCutoff then
+			eightbit.SetProotCutoff(0.7)
+		end
 
-	if eightbit.SetProotCutoff then
-		eightbit.SetProotCutoff(0.7)
-	end
-
-	if eightbit.SetProotGain then
-		eightbit.SetProotGain(0.7)
+		if eightbit.SetProotGain then
+			eightbit.SetProotGain(0.7)
+		end
+	else
+		MsgC(Color(255, 0, 0), "Eightbit is installed but did not load, voice effects are off: " .. tostring(err) .. "\n")
 	end
 else
 	MsgC(Color(255, 0, 0), "Eightbit module is not found! You are furry!\n")

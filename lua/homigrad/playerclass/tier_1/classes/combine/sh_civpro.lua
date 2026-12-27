@@ -105,6 +105,7 @@ if SERVER then
     end)
 
     hook.Add("ModulateSpeakerVoice", "CP Vocoder", function(listener, speaker)
+        if not eightbit then return end
         if speaker == listener then return end
         local sClassID = speaker.PlayerClassName
         if sClassID ~= CIVIL_PROTECTION.id then return end
@@ -123,7 +124,7 @@ function CIVIL_PROTECTION:On(player, data)
         player.organism.CantCheckPulse = true
         player.organism.recoilmul = 0.85
 
-        eightbit.EnableEffect(player:UserID(), 14)
+        if eightbit then eightbit.EnableEffect(player:UserID(), 14) end
     end
 
     self:Super("On", player, data)
@@ -136,7 +137,7 @@ function CIVIL_PROTECTION:Off(player)
             hg.organism.Clear(player.organism)
         end
 
-        eightbit.ClearPlayer(player:UserID())
+        if eightbit then eightbit.ClearPlayer(player:UserID()) end
     end
 
     self:Super("Off", player)
