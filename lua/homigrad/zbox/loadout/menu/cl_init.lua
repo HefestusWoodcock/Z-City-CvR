@@ -22,7 +22,8 @@ function LoadoutMenu:Open(loadouts, limits, classId)
 
     local model = self.Model:New(loadouts, limits)
     model:SetClass(classId)
-    model:SetSubClass("default")
+    local subClass = LocalPlayer().subClass or "default"
+    model:SetSubClass(subClass)
 
     local frame = vgui.Create("ZUI_LoadoutFrame")
     frame:SetModel(model)
