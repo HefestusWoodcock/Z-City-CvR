@@ -3,7 +3,7 @@ ZUI.LoadoutMenu = ZUI.LoadoutMenu or { }
 local LoadoutMenu = ZUI.LoadoutMenu
 
 ---@class ZUI_LoadoutArmorList : ZUI_LoadoutItemList
----@field order { heading: string, card: ZUI_LoadoutItemCard } | { }
+---@field order { heading: string, card: ZUI_LoadoutItemCard }[] | { }
 local ALIST = { }
 local Theme = LoadoutMenu.Theme
 
@@ -41,13 +41,23 @@ local function Section(self, title, placement, entries)
     end
 end
 
+function ALIST:ClearItems()
+    if #self.order == 0 then return end
+    for _, entry in ipairs(self.order) do 
+        local card = entry.card
+        if not card then continue end
+        card:Remove()
+    end 
+end
+
 function ALIST:SetItems(items)
+    self:ClearItems()
     self.cards, self.order = { }, { }
 
     for _, PLACEMENT in ipairs(PLACEMENTS) do 
         local title = PLACEMENT.title
         local placement = PLACEMENT.placement
-        local entries = items[placement]
+        local entries = items and items[placement] or { }
 
         Section(self, title, placement, entries)
     end
