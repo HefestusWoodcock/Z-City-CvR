@@ -57,14 +57,19 @@ local function CreateSpawn(pos, ang, prio, ply)
     spawn:SetAngles(ang)
     spawn:Spawn()
 
-    local index = #defSpawns + 1
-    defSpawns[index] = { ent = spawn, prio = prio or 0 }
+    local prio = prio or 1
+    local prioIndex = prio > #defSpawns and #defSpawns + 1 or prio
+    local spawns = defSpawns[prioIndex] or { enabled = true }
+    local index = #spawns + 1
+    spawns[index] = spawn
+
+    defSpawns = spawns
 
     if ply then 
         undo.Create("Spawn Point")
             undo.AddEntity(spawn)
             undo.AddFunction(function(_, index) 
-                table.remove(defSpawns, index)
+                table.remove(spawns, index)
             end, index)
             undo.SetPlayer(ply)
         undo.Finish()
@@ -75,16 +80,21 @@ end
 
 local function CreateClassSpawn(classId, pos, ang, prio, ply)
     if DISABLED_CLASSES[classId] then return false end
-    local spawns = clsSpawns[classId] or { }
+    local prios = clsSpawns[classId] or { }
 
     local spawn = ents.Create("ent_class_spawn")
     spawn:SetPos(pos)
     spawn:SetAngles(ang)
     spawn:Spawn()
 
+    local prio = prio or 1
+    local prioIndex = prio > #prios and #prios + 1 or prio
+    local spawns = prios[prioIndex] or { enabled = true }
     local index = #spawns + 1
-    spawns[index] = { ent = spawn, prio = prio or 0 }
-    clsSpawns[classId] = spawns
+    spawns[index] = spawn
+
+    prios[prioIndex] = spawns
+    clsSpawns[classId] = prios
 
     if ply then 
         undo.Create("Class Spawn Point")
@@ -115,30 +125,37 @@ local function ValidateCache(classId, spawn)
     return true
 end
 
-local function FindSpawn(classId, spawns)
-    local prio = -1
-    local spawn = nil
-    for i, entry in ipairs(spawns) do
-        local candidate = entry.ent
-        if not IsValid(candidate) then
-            spawns[i] = nil
-            continue
-        end 
+local function FindSpawn(classId, prios)
+    local candidates = { }
 
-        local tr = util.TraceHull({
-            start = candidate:GetPos(),
-            endpos = candidate:GetPos(),
-            maxs = Vector(4, 4, 36),
-            mins = Vector(-4, -4, 4),
-            filter = candidate
-        })
+    for prio = #prios, 1, -1 do 
+        local spawns = prios[prio]
+        candidates = { }
+        if not spawns or not spawns.enabled then continue end
 
-        if not tr.Hit and entry.prio > prio and ValidateCache(classId, candidate) then
-            prio = entry.prio
-            spawn = candidate
+        for i, candidate in ipairs(spawns) do 
+            if not IsValid(candidate) then 
+                spawns[i] = nil
+                continue
+            end
+
+            local tr = util.TraceHull({
+                start = candidate:GetPos(),
+                endpos = candidate:GetPos(),
+                maxs = Vector(4, 4, 36),
+                mins = Vector(-4, -4, 4),
+                filter = candidate
+            })
+
+            if not tr.Hit then 
+                candidates[#candidates + 1] = candidate
+            end
         end
+
+        if #candidates > 0 then break end
     end
 
+    local spawn = candidates[math.random(#candidates)]
     return spawn
 end
 
@@ -159,30 +176,57 @@ local function GetSpawnPos()
     local mapData = { }
 
     local defPos = { }
-    for _, entry in ipairs(defSpawns) do
-        local ent = entry.ent
-        local prio = entry.prio
-        if not IsValid(ent) then continue end
+    for prio, spawns in ipairs(defSpawns) do 
+        local pos = { }
+        for _, spawn in ipairs(spawns) do 
+            if not IsValid(spawn) then continue end
 
-        defPos[#defPos + 1] = { pos = ent:GetPos(), ang = ent:GetAngles(), prio = prio }
+            pos[#pos + 1] = { pos = spawn:GetPos(), ang = spawn:GetAngles() }
+        end
+        defPos[prio] = pos
     end
     mapData.def = defPos
 
     local clsPos = { }
-    for classId, spawns in pairs(clsSpawns) do
-        local entries = { }
-        for _, entry in ipairs(spawns) do
-            local ent = entry.ent
-            local prio = entry.prio
-            if not IsValid(ent) then continue end
+    for classId, prios in pairs(clsSpawns) do 
+        local priosPos = { }
+        for prio, spawns in ipairs(prios) do 
+            local pos = { }
+            for _, spawn in ipairs(spawns) do 
+                if not IsValid(spawn) then continue end
 
-            entries[#entries + 1] = { pos = ent:GetPos(), ang = ent:GetAngles(), prio = prio }
+                pos[#pos + 1] = { pos = spawn:GetPos(), ang = spawn:GetAngles() }
+            end
+            priosPos[prio] = pos
         end
-        clsPos[classId] = entries
+        clsPos[classId] = priosPos
     end
     mapData.cls = clsPos
     
     return mapData
+end
+
+local function ClearSpawns() 
+    for _, spawns in ipairs(defSpawns) do 
+        local pos = { }
+        for _, spawn in ipairs(spawns) do 
+            if not IsValid(spawn) then continue end
+
+            spawn:Remove()
+        end
+    end
+    defSpawns = { }
+
+    for _, prios in pairs(clsSpawns) do 
+        for _, spawns in ipairs(prios) do 
+            for _, spawn in ipairs(spawns) do 
+                if not IsValid(spawn) then continue end
+
+                spawn:Remove()
+            end
+        end
+    end
+    clsSpawns = { }
 end
 
 local function PopulateSpawns(mapData)
@@ -192,16 +236,20 @@ local function PopulateSpawns(mapData)
     clsSpawns = { }
 
     local defPos = mapData.def
-    for _, entry in ipairs(defPos) do 
-        local pos, ang, prio = entry.pos, entry.ang, entry.prio
-        CreateSpawn(pos, ang, prio)
+    for prio, entries in ipairs(defPos) do 
+        for _, entry in ipairs(entries) do 
+            local pos, ang = entry.pos, entry.ang
+            CreateSpawn(pos, ang, prio)
+        end
     end
 
     local clsPos = mapData.cls
-    for classId, entries in pairs(clsPos) do 
-        for _, entry in ipairs(entries) do 
-            local pos, ang, prio = entry.pos, entry.ang, entry.prio
-            CreateClassSpawn(classId, pos, ang, prio)
+    for classId, prios in pairs(clsPos) do 
+        for prio, entries in ipairs(prios) do 
+            for _, entry in ipairs(entries) do 
+                local pos, ang = entry.pos, entry.ang
+                CreateClassSpawn(classId, pos, ang, prio)
+            end
         end
     end
 end
@@ -244,15 +292,10 @@ local function WriteSpawnPoints(mapName)
     local mapData = GetSpawnPos()
     local content = util.TableToJSON(mapData, true)
 
-    local tempName = dir .. mapName .. ".tmp" .. ".json"
     local fileName = dir .. mapName .. ".json"
-    local gamePath = "DATA"
-    file.CreateDir(dir)
-    -- Protects from data corruption on interrupted write.
 
-    file.Write(tempName, content)
-    if file.Exists(fileName, gamePath) then file.Delete(fileName, gamePath) end
-    file.Rename(tempName, fileName)
+    file.CreateDir(dir)
+    file.Write(fileName, content)
 end
 
 function Hook.ZBoxStart()
@@ -262,14 +305,6 @@ function Hook.ZBoxStart()
     local mapData = ReadSpawnPoints(mapName)
 
     PopulateSpawns(mapData)
-end
-
-function Hook.ZBoxEnd() 
-    if not ConVars.enabled:GetBool() then return end
-
-    local mapName = game.GetMap()
-
-    WriteSpawnPoints(mapName)
 end
 
 COMMANDS.setspawn = {
@@ -329,6 +364,56 @@ COMMANDS.setclassspawn = {
                 Color(0, 200, 0), "[SUCCESS] ", 
                 color_white, "Spawn point has been placed.")
         end
+    end,
+    1
+}
+
+COMMANDS.disableprio = {
+    function(ply, args)
+        local prio = tonumber(args[1])
+        local classId = args[2] or ""
+        local prios = clsSpawns[classId] or defSpawns
+
+        local spawns = prios[prio]
+        if not spawns then 
+            ply:zChatPrint(
+                Color(255, 150, 0), "[WARNING] ", 
+                color_white, "No spawns of this priority exist.")
+            return
+        end
+
+        local enabled = not spawns.enabled
+        spawns.enabled = enabled
+
+        ply:zChatPrint(
+            Color(0, 200, 0), "[SUCCESS] ", 
+            color_white, "Spawn points have been ", enabled and "enabled" or "disabled", ".")
+    end,
+    1
+}
+
+COMMANDS.readspawns = { 
+    function(ply, args) 
+        local mapName = game.GetMap()
+        local mapData = ReadSpawnPoints(mapName)
+        ClearSpawns()
+        PopulateSpawns(mapData)
+
+        ply:zChatPrint(
+            Color(0, 200, 0), "[SUCCESS] ", 
+            color_white, "Spawn point have been repopulated from file.")
+    end,
+    1
+}
+
+COMMANDS.writespawns = { 
+    function(ply, args) 
+        local mapName = game.GetMap()
+        WriteSpawnPoints(mapName)
+
+        ply:zChatPrint(
+            Color(0, 200, 0), "[SUCCESS] ", 
+            color_white, "Spawn point have been written to file.")
     end,
     1
 }
