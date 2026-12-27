@@ -121,6 +121,7 @@ else
     end)
 
     hook.Add("ModulateSpeakerVoice", "OTA Vocoder", function(listener, speaker)
+        if not eightbit then return end
         if speaker == listener then return end
         local sClassID = speaker.PlayerClassName
         if sClassID ~= COMBINE.id then return end
@@ -185,7 +186,7 @@ function COMBINE:On(ply, data)
             SetTranshumanOrganism(ply.organism)
         end
 
-        eightbit.EnableEffect(ply:UserID(), 42263)
+        if eightbit then eightbit.EnableEffect(ply:UserID(), 42263) end
     end
 
     self:Super("On", ply, data)
@@ -196,7 +197,7 @@ function COMBINE:Off(ply)
         ply.organism.CantCheckPulse = nil
         hg.organism.Clear(ply.organism)
 
-        eightbit.ClearPlayer(ply:UserID())
+        if eightbit then eightbit.ClearPlayer(ply:UserID()) end
     end
 
     self:Super("Off", ply)
