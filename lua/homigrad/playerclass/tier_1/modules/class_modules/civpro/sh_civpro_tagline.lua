@@ -47,8 +47,6 @@ end
 function MODULE:GenerateTagline(tag, config)
     local prefix = config.prefix
 
-    print("ran")
-
     local tagline
     if isMasked then 
         local serial = RandomNumber(999)
