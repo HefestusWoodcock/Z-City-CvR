@@ -30,9 +30,10 @@ function Player:SetPlayerClass(classId, subClass, data)
 	self:PlayerClassEvent("On", data)
 	registry:AddAssignee(classId, self)
 
-	local loadout = ZBox.Plugins["loadout"]
-	if not loadout.GetPlayerLoadout(self) then 
-		loadout.OpenLoadoutMenu(self, true)
+	local Loadout = ZBox.Plugins["loadout"]
+	local output = Loadout.GetPlayerLoadout(self)
+	if not output or output.class ~= classId then 
+		Loadout.OpenLoadoutMenu(self, true)
 	end
 
 	net.Start("SetupClass")
