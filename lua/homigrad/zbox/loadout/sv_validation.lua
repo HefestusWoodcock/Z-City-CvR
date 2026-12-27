@@ -37,10 +37,12 @@ function PLUGIN.IsValidLoadout(selected, config, limit)
         total = total + wData.cost or 0
 
         local ammo = weapon.ammo
-        local id = ammo.id
-        local count = ammo.count or 0
-        local data = wData.ammoTypes[id]
-        total = total + data.cost * count
+        if ammo and not table.IsEmpty(ammo) then 
+            local id = ammo.id
+            local count = ammo.count or 0
+            local data = wData.ammoTypes[id]
+            total = total + data.cost * count
+        end
 
         local attach = weapon.attach
         local attachments = wData.attachments

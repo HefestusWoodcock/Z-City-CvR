@@ -703,7 +703,7 @@ local function Validate(self, appearance, selection, extras)
         if not weapon or table.IsEmpty(weapon) then continue end
 
         local ammo = weapon.ammo
-        if not ammo or table.IsEmpty(ammo) then return false, "ammo" end
+        --if not ammo.id then return false, "ammo" end
     end
 
     return true
