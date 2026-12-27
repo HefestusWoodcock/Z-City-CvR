@@ -265,3 +265,7 @@ hook.Add("PostCleanupMap","cleanupshells",function()
     end
     hg_shelles = {}
 end)
+
+timer.Create("hg_forget_removed_shells", 5, 0, function()
+    hg.ForgetRemovedEntities(hg_shelles)
+end)
