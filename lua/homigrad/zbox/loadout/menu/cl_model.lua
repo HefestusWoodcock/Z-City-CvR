@@ -791,8 +791,8 @@ local function ReadInto(self, fileName)
     self.selected = selection
     self.extras = extras
 
-    Notify(self)
     UpdateTotal(self)
+    Notify(self)
 end
 
 function Model:ReadPreset(name)
