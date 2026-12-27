@@ -30,7 +30,7 @@
         "primary": {
             "weapon_mp40": {
                 "name": "MP 40",
-                "cost": 5,
+                "cost": 12,
                 "ammoTypes": {
                     "1": {
                         "name": "9x19mm Parabellum",
@@ -40,7 +40,7 @@
             },
             "weapon_mp34smg": {
                 "name": "MP 34",
-                "cost": 5,
+                "cost": 12,
                 "ammoTypes": {
                     "1": {
                         "name": "9x19mm Parabellum",
@@ -50,19 +50,73 @@
             },
             "weapon_mosin": {
                 "name": "Mosin Nagant M38",
-                "cost": 5,
+                "cost": 10,
                 "ammoTypes": {
                     "1": {
                         "name": "7.62x54R",
                         "cost": 1
                     }
                 }
+            },
+            "weapon_tumberahui": {
+                "name": "Makeshift Shotgun",
+                "cost": 6,
+                "ammoTypes": {
+                    "1": {
+                        "name": "12/70 gauge",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_bat": {
+                "name": "Bat",
+                "cost": 2
+            },
+            "weapon_hg_crowbar": {
+                "name": "Crowbar",
+                "cost": 2
+            },
+            "weapon_hatchet": {
+                "name": "Hatchet",
+                "cost": 2
+            },
+            "weapon_leadpipe": {
+                "name": "Pipe",
+                "cost": 1
+            },
+            "weapon_hg_machete": {
+                "name": "Machete",
+                "cost": 3
+            },
+            "weapon_tomahawkasspocket": {
+                "name": "Tomahawk",
+                "cost": 2
+            },
+            "weapon_hg_tonfa": {
+                "name": "Baton",
+                "cost": 2
+            },
+            "weapon_hg_shovel": {
+                "name": "Shovel",
+                "cost": 1
+            },
+            "weapon_hg_sledgehammer": {
+                "name": "Sledgehammer",
+                "cost": 2
+            },
+            "weapon_hg_spear": {
+                "name": "Wooden Spear",
+                "cost": 2
+            },
+            "weapon_hg_axe": {
+                "name": "Axe",
+                "cost": 2
             }
         },
         "secondary": {
             "weapon_makarov": {
                 "name": "Makarov",
-                "cost": 3,
+                "cost": 8,
                 "ammoTypes": {
                     "1": {
                         "name": "9x18mm",
@@ -72,7 +126,7 @@
             },
             "weapon_revolversw686": {
                 "name": "S&W M686",
-                "cost": 3,
+                "cost": 8,
                 "ammoTypes": {
                     "1": {
                         "name": ".38 Special",
@@ -82,28 +136,68 @@
             },
             "weapon_browninghp": {
                 "name": "Browning Hi-Power",
-                "cost": 3,
+                "cost": 8,
                 "ammoTypes": {
                     "1": {
                         "name": "9x19mm Parabellum",
                         "cost": 1
                     }
                 }
+            },
+            "weapon_flintlock": {
+                "name": "Flintlock",
+                "cost": 5,
+                "ammoTypes": {
+                    "1": {
+                        "name": "20mm",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_brick": {
+                "name": "Brick",
+                "cost": 1
+            },
+            "weapon_pocketknife": {
+                "name": "Pocket Knife",
+                "cost": 1
+            }
+        },
+        "utility": {
+            "weapon_hg_molotov_tpik": {
+                "name": "Molotov Cocktail",
+                "max": 3,
+                "cost": 2
+            },
+            "weapon_hg_pipebomb_tpik": {
+                "name": "Pipebomb",
+                "max": 3,
+                "cost": 3
+            },
+            "weapon_hg_smokenade_tpik": {
+                "name": "Makeshift Smoke Bomb",
+                "max": 3,
+                "cost": 2
             }
         },
         "items": {
-            "weapon_bigbandage_sh": {
-                "name": "Big Bandage",
+            "weapon_bandage_package": {
+                "name": "Bandage Package",
                 "cost": 2
             },
-            "weapon_painkillers": {
+            "weapon_ibuprofen": {
                 "name": "Painkillers",
                 "cost": 1
             },
-            "weapon_medkit_sh": {
-                "name": "Medkit",
+            "weapon_car": {
+                "name": "CAR Medkit",
                 "cost": 4
-            }
+            },
+            "weapon_morphine_injector": {
+                "name": "Morphine",
+                "cost": 3
+			}
         }
+
     }
 }
