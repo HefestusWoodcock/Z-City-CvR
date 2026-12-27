@@ -127,10 +127,10 @@ local function IsPlayerInRadius(ent)
     local radiusCheck = ConVars.check_radius:GetBool()
     if not radiusCheck then return false end
 
-    local radius = ConVars.check_radius:GetInt()
+    local radius = ConVars.radius:GetInt()
     local r2 = math.pow(radius, 2)
     local pos = ent:GetPos()
-    for _, ply in ipairs(player:GetAll()) do 
+    for _, ply in player.Iterator() do 
         local chr = hg.GetCurrentCharacter(ply)
         if ply:Alive() and chr:GetPos():DistToSqr(pos) <= r2 then 
             return true
