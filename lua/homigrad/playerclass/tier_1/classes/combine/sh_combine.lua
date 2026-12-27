@@ -120,6 +120,7 @@ else
         end
     end)
 
+    --[[
     hook.Add("ModulateSpeakerVoice", "OTA Vocoder", function(listener, speaker)
         if speaker == listener then return end
         local sClassID = speaker.PlayerClassName
@@ -132,6 +133,7 @@ else
             eightbit.SetShouldHearEffect(listener:UserID(), speaker:UserID(), false)
         end
     end)
+    ]]
 
     --[[
     hook.Add("HG_StartVoice", "TAC-Radio OTA", function(output)
@@ -185,7 +187,7 @@ function COMBINE:On(ply, data)
             SetTranshumanOrganism(ply.organism)
         end
 
-        eightbit.EnableEffect(ply:UserID(), 42263)
+        --eightbit.EnableEffect(ply:UserID(), 42263)
     end
 
     self:Super("On", ply, data)
@@ -196,7 +198,7 @@ function COMBINE:Off(ply)
         ply.organism.CantCheckPulse = nil
         hg.organism.Clear(ply.organism)
 
-        eightbit.ClearPlayer(ply:UserID())
+        --eightbit.ClearPlayer(ply:UserID())
     end
 
     self:Super("Off", ply)

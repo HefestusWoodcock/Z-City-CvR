@@ -219,6 +219,7 @@ else
         end
     end)
 
+    --[[
     hook.Add("ModulateSpeakerVoice", "Overwatch Encryption", function(listener, speaker)
         if speaker == listener then return end
         local sClassID = speaker.PlayerClassName
@@ -230,7 +231,7 @@ else
         else
             eightbit.SetShouldHearEffect(listener:UserID(), speaker:UserID(), false)
         end
-    end)
+    end)]]
 
 end
 
@@ -279,7 +280,7 @@ function OVERWATCH:On(player, data)
         if not player.cloak then COMMANDS.zc_cloak[1](player) end
         if not player.organism.godmode then COMMANDS.zc_god[1](player) end
 
-        eightbit.EnableEffect(player:UserID(), 51694)
+        --eightbit.EnableEffect(player:UserID(), 51694)
     end
 
     self:Super("On", player, data)
@@ -297,7 +298,7 @@ function OVERWATCH:Off(player)
         if player.cloak then COMMANDS.zc_cloak[1](player) end
         if player.organism.godmode then COMMANDS.zc_god[1](player) end
 
-        eightbit.ClearPlayer(player:UserID())
+        --eightbit.ClearPlayer(player:UserID())
     end
 
     self:Super("Off", player)   
