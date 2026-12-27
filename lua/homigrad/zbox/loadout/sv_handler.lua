@@ -120,17 +120,6 @@ function PLUGIN.GivePlayerLoadout(ply)
         ply:SetPlayerClass(classId, subClass)
     end
 
-    local class = ply:GetPlayerClass()
-    local moduleId = class:HasModule("class_appearance")
-    ---@type CLASS_APPEARANCE
-    local module = registry:GetPlayerClassModule(moduleId)
-    local appearance = output.appearance
-    local c = appearance.color
-    appearance.color = Color(c.r, c.g, c.b)
-    if module and appearance then 
-        module:SetAppearance(ply, appearance)
-    end
-
     local selected = output.selected
     if selected and not table.IsEmpty(selected) then 
         ClearArmor(ply)
@@ -158,6 +147,17 @@ function PLUGIN.GivePlayerLoadout(ply)
         local renderBody = extras.renderBody
         ply:SetNetVar("PlayerHideHelm", not renderHelm)
         ply:SetNetVar("PlayerHideVest", not renderBody)
+    end
+
+    local class = ply:GetPlayerClass()
+    local moduleId = class:HasModule("class_appearance")
+    ---@type CLASS_APPEARANCE
+    local module = registry:GetPlayerClassModule(moduleId)
+    local appearance = output.appearance
+    local c = appearance.color
+    appearance.color = Color(c.r, c.g, c.b)
+    if module and appearance then 
+        module:SetAppearance(ply, appearance)
     end
 
     PLUGIN.ClearForceLoadout(ply)
