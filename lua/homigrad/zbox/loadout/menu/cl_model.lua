@@ -782,7 +782,6 @@ end
 local function ReadInto(self, fileName) 
     local json = file.Read(fileName, "DATA")
     local data = util.JSONToTable(json)
-    PrintTable(data, 0)
 
     local appearance = data.appearance
     local selection = data.selection
