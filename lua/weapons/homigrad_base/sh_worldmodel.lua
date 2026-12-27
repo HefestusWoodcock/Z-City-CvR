@@ -558,6 +558,18 @@ hook.Add("NotifyShouldTransmit", "PvsThingy", function(ent, shouldTransmit)
 	end
 end)
 
+-- The far model is merged to its owner and can't be placed by hand anymore, so make a new one.
+-- Entities can't be removed while rendering, that's why it is delayed.
+local function replaceFarModel(self, model)
+	if self.farModel ~= model then return model end
+
+	self.farModel = nil
+	model:SetNoDraw(true)
+	SafeRemoveEntityDelayed(model, 0)
+
+	return self:CreateWorldModel()
+end
+
 function SWEP:WorldModel_Transform(bNoApply, bNoAdditional, model)
 	local model, owner = model or self.worldModel, self:GetOwner()
 	if not IsValid(model) then self.worldModel = self:CreateWorldModel() model = self.worldModel end
@@ -579,12 +591,14 @@ function SWEP:WorldModel_Transform(bNoApply, bNoAdditional, model)
 				model:SetModel(self.WorldModel)
 				model:AddEffects(EF_BONEMERGE)
 				model:SetParent(owner)
-				model:Remove()
-				model = nil
+				-- Keep it: removing it here meant a new model every frame for every far player
+				self.farModel = model
 			end
 
 			return
 		end
+
+		model = replaceFarModel(self, model)
 		
 		-- if not should then ent:SetupBones() end
 		
@@ -655,6 +669,8 @@ function SWEP:WorldModel_Transform(bNoApply, bNoAdditional, model)
 		model:SetAngles(newAng)
 		self:DrawShadow(true)
 	else
+		model = replaceFarModel(self, model)
+
 		local pos, ang = self:GetPos(), self:GetAngles()
 
 		if self:ShouldUseFakeModel() then
@@ -684,6 +700,12 @@ local addHolsterPos = Vector(0, 1, 0)
 function SWEP:WorldModel_Transform_Holstered()
 	local model, owner = self.worldModel, self:GetOwner()
 	if not IsValid(model) then model = self:CreateWorldModel() end
+
+	-- A gun that was put away while its owner was far is still merged to his hands.
+	-- Not while it is being deployed: then it is the active one and merged on purpose
+	if not owner.GetActiveWeapon or owner:GetActiveWeapon() ~= self then
+		model = replaceFarModel(self, model)
+	end
 	
 	local ent = IsValid(owner.FakeRagdoll) and owner.FakeRagdoll or owner
 	

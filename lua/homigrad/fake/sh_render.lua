@@ -4,6 +4,9 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 --\\ Smooth UnRagdoll
 	local vecSmall = Vector(0.01, 0.01, 0.01)
 	function hg.SmoothUnfake(ent, ply)
+		-- Drawn as himself: this would blend every bone with itself. Our own head still gets hidden here
+		if ent == ply and ply ~= lply then return end
+
 		if ply.gettingup and (ply.gettingup + 1 - CurTime()) > 0 and IsValid(ply) then
 			for i = 0, ent:GetBoneCount() - 1 do
 				local m1 = ent:GetBoneMatrix(i)
@@ -35,6 +38,86 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 				ply:SetBoneMatrix(i, newmat)
 			end
 		end
+	end
+--//
+--\\ Arm IK once per frame
+	-- A player gets drawn several times per frame (view, shadow maps, mirrors) and the arms come out the same
+	-- every time. Remember the bones that were set on the first draw and only put them back on the others.
+	-- This wraps the call and not hg.MainTPIKFunction itself, so it also works for addons that replace it.
+	local entMeta = FindMetaTable("Entity")
+	local armPoses = {}
+	local recording, setBoneMatrix
+
+	if CLIENT then
+		hook.Add("EntityRemoved", "hg_arm_poses", function(ent) armPoses[ent] = nil end)
+	end
+
+	local function recordBone(ent, bone, matrix)
+		setBoneMatrix(ent, bone, matrix)
+
+		local n = recording.n + 1
+		recording.n = n
+
+		local set = recording[n]
+		if set then
+			set.ent, set.bone = ent, bone
+			set.matrix:Set(matrix)
+		else
+			recording[n] = {ent = ent, bone = bone, matrix = Matrix(matrix)}
+		end
+	end
+
+	-- In these cases the function moves more than the arms, or moves them on every draw
+	local function canReuseArms(ply, wep)
+		return ply ~= lply and lply:GetNWEntity("spect") ~= ply
+			and not (IsValid(wep) and wep.blockingR)
+			and not ply.zmanipstart and not ply:InVehicle()
+			and not ply:GetNetVar("headcrab") and not IsValid(ply:GetNetVar("carryent2"))
+	end
+
+	local function solveArms(ent, ply, wep)
+		if recording or not ply:IsPlayer() or not canReuseArms(ply, wep) then
+			return hg.MainTPIKFunction(ent, ply, wep)
+		end
+
+		local pose, frame = armPoses[ply], FrameNumber()
+		if not pose then
+			pose = {draws = 0}
+			armPoses[ply] = pose
+		end
+
+		if pose.frame == frame then
+			pose.draws = pose.draws + 1
+
+			if not pose.ready or pose.wep ~= wep or pose.ent ~= ent then
+				return hg.MainTPIKFunction(ent, ply, wep)
+			end
+
+			for i = 1, pose.n do
+				local set = pose[i]
+				set.ent:SetBoneMatrix(set.bone, set.matrix)
+			end
+
+			return
+		end
+
+		local drawnOnce = pose.draws < 2 -- last frame, no need to record then
+		pose.frame, pose.wep, pose.ent, pose.n, pose.draws, pose.ready = frame, wep, ent, 0, 1, false
+		if drawnOnce then return hg.MainTPIKFunction(ent, ply, wep) end
+
+		local lerp_lh, lerp_rh, lerphand = ply.lerp_lh, ply.lerp_rh, IsValid(wep) and wep.lerphand or 0
+
+		recording, setBoneMatrix = pose, entMeta.SetBoneMatrix
+		entMeta.SetBoneMatrix = recordBone
+		local ok, err = pcall(hg.MainTPIKFunction, ent, ply, wep)
+		entMeta.SetBoneMatrix = setBoneMatrix
+		recording = nil
+
+		if not ok then error(err, 0) end
+
+		-- Hands that are moving to or from the gun advance a bit on every draw, they would become slower
+		pose.ready = lerp_lh == ply.lerp_lh and lerp_rh == ply.lerp_rh
+			and math.abs(lerphand - (IsValid(wep) and wep.lerphand or 0)) < 0.01
 	end
 --//
 --\\ DrawPlayerRagdoll
@@ -77,7 +160,7 @@ local IsValid, math_Clamp = IsValid, math.Clamp
 
 		ent:SetupBones()
 
-		hg.MainTPIKFunction(ent, ply, wep)
+		solveArms(ent, ply, wep)
 
 		if IsValid(ply.OldRagdoll) then
 			hg.SmoothUnfake(ent, ply)

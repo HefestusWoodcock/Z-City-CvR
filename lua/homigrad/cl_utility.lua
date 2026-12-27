@@ -142,6 +142,26 @@ hg.ConVars = hg.ConVars or {}
 	end
 
 	hook.Add("PostCleanupMap","fuckclientsidemodels",hg.ClearClientsideModels)
+
+	-- Drops the entities that are already removed from a list. Without this the lists only grow until
+	-- the next map cleanup, and the garbage collector has to walk all of it in one go
+	function hg.ForgetRemovedEntities(list)
+		local count, valid = #list, 0
+
+		for i = 1, count do
+			local ent = list[i]
+			if not IsValid(ent) then continue end
+
+			valid = valid + 1
+			list[valid] = ent
+		end
+
+		for i = valid + 1, count do list[i] = nil end
+	end
+
+	timer.Create("hg_forget_removed_models", 5, 0, function()
+		hg.ForgetRemovedEntities(hg.ClientsideModels)
+	end)
 	hook.Add("PostCleanupMap","remove_this_stupid_clside_ragdolls",function()
 		for k,v in ipairs(ents.FindByClass('class C_ClientRagdoll')) do v:Remove() end
 	end)
