@@ -149,10 +149,6 @@ function PLUGIN.GivePlayerLoadout(ply)
         ClearPlayerLoadout(ply) 
         return 
     end
-    local subClass = output.subclass
-    if classId and subClass then 
-        ply:SetPlayerClass(classId, subClass)
-    end
 
     local selected = output.selected
     if selected and not table.IsEmpty(selected) then 
@@ -183,6 +179,11 @@ function PLUGIN.GivePlayerLoadout(ply)
         ply:SetNetVar("PlayerHideVest", not renderBody)
     end
 
+    local subClass = output.subclass
+    if classId and subClass then 
+        ply:SetPlayerClass(classId, subClass)
+    end
+    --[[
     local class = ply:GetPlayerClass()
     local moduleId = class:HasModule("class_appearance")
     ---@type CLASS_APPEARANCE
@@ -193,6 +194,7 @@ function PLUGIN.GivePlayerLoadout(ply)
     if module and appearance then 
         module:SetAppearance(ply, appearance)
     end
+    ]]
 
     PLUGIN.ClearForceLoadout(ply)
 end
