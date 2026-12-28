@@ -63,7 +63,7 @@ local function CreateSpawn(pos, ang, prio, ply)
     local index = #spawns + 1
     spawns[index] = spawn
 
-    defSpawns = spawns
+    defSpawns[prioIndex] = spawns
 
     if ply then 
         undo.Create("Spawn Point")
@@ -208,7 +208,6 @@ end
 
 local function ClearSpawns() 
     for _, spawns in ipairs(defSpawns) do 
-        local pos = { }
         for _, spawn in ipairs(spawns) do 
             if not IsValid(spawn) then continue end
 
