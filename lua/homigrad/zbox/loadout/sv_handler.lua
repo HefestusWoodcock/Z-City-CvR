@@ -183,7 +183,7 @@ function PLUGIN.GivePlayerLoadout(ply)
     if classId and subClass then 
         ply:SetPlayerClass(classId, subClass)
     end
-    --[[
+
     local class = ply:GetPlayerClass()
     local moduleId = class:HasModule("class_appearance")
     ---@type CLASS_APPEARANCE
@@ -194,7 +194,6 @@ function PLUGIN.GivePlayerLoadout(ply)
     if module and appearance then 
         module:SetAppearance(ply, appearance)
     end
-    ]]
 
     PLUGIN.ClearForceLoadout(ply)
 end
