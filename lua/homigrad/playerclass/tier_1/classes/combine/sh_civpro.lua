@@ -28,7 +28,7 @@ CIVIL_PROTECTION.CanUseDefaultPhrase = false
 
 if SERVER then 
     local ALLOWED_CLASSES = {
-        combine = true,
+        civpro = true,
         overwatch = true,
         gamemaster = true
     }
