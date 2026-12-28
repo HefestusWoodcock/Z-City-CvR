@@ -734,7 +734,6 @@ end
 
 local function Write(output, dir, fileName) 
     local data = { appearance = output.appearance, selection = output.selected, extras = output.extras }
-    data.selection.base = nil
     local content = util.TableToJSON(data, true)
 
     file.CreateDir(dir)
@@ -784,6 +783,7 @@ local function ReadInto(self, fileName)
     local data = util.JSONToTable(json)
 
     local appearance = data.appearance
+    data.selection.base = nil
     local selection = data.selection
     local extras = data.extras
 
