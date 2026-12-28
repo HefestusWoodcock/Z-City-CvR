@@ -371,6 +371,139 @@
             }
         }
     },
+    "hi": {
+        "armor": {
+            "head": {
+                "metrocop_helmet": {
+                    "name": "Civil Protection Standard Helmet",
+                    "cost": 2
+                }
+            },
+            "torso": {
+                "metrocop_armor": {
+                    "name": "Civil Protection Standard Soft-Armor",
+                    "cost": 2
+                }
+            }
+        },
+        "armorOptions": {
+            "canRender": false,
+            "canSelect": true
+        },
+        "base": {
+            "hg_flashlight": 1,
+            "weapon_hg_stunstick": 1,
+            "weapon_handcuffs": 1,
+            "weapon_handcuffs_key": 1,
+            "ent_hg_medical_watch(small)": 1
+        },
+        "primary": {
+            "weapon_ithaca37": {
+                "name": "Ithaca Model 37",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "12/70 Gauge",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_devochkaump": {
+                "name": "H&K UMP .45",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": ".45 ACP",
+                        "cost": 2
+                    }
+                },
+                "attachments": {
+                    "underbarrel": {
+                        "laser3": {
+                            "name": "Olight \"Baldr Pro\"",
+                            "cost": 1
+                        }
+                    }
+                }
+            },
+            "weapon_mp510mm": {
+                "name": "H&K MP5/10",
+                "cost": 4,
+                "ammoTypes": {
+                    "1": {
+                        "name": "10mm AUTO",
+                        "cost": 2
+                    }
+                },
+                "attachments": {
+                    "underbarrel": {
+                        "laser3": {
+                            "name": "Olight \"Baldr Pro\"",
+                            "cost": 1
+                        }
+                    }
+                }
+            }
+        },
+        "secondary": {
+            "weapon_hk_usp": {
+                "name": "H&K USP",
+                "cost": 2,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_m9beretta": {
+                "name": "Beretta M9",
+                "cost": 2,
+                "ammoTypes": {
+                    "1": {
+                        "name": "9x19mm Parabellum",
+                        "cost": 1
+                    }
+                }
+            },
+            "weapon_glock22": {
+                "name": "Glock 22",
+                "cost": 2,
+                "ammoTypes": {
+                    "1": {
+                        "name": ".40 SW",
+                        "cost": 1
+                    }
+                }
+            }
+        },
+        "items": {
+            "weapon_aptechka": {
+                "name": "Surgical Kit",
+                "cost": 2
+            },
+            "weapon_morphine_injector": {
+                "name": "Morphine Injector",
+                "cost": 1
+            },
+            "weapon_chestseal": {
+                "name": "Chest Seal",
+                "cost": 1
+            },
+            "weapon_tourniquet": {
+                "name": "Tourniquet",
+                "cost": 1
+            },
+            "weapon_bandage_package": {
+                "name": "Bandage Package",
+                "cost": 1
+            },
+            "weapon_salewa": {
+                "name": "Salewa First Aid",
+                "cost": 2
+            }
+        }
+    },
     "sgt": {
         "armor": {
             "head": {
