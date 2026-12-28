@@ -21,9 +21,9 @@ function Player:SetPlayerClass(classId, subClass, data)
 		Error("Tried to assign to player `", self:Nick(), "` non-existing class with ID: ", classId)
 	end
 
-	local oldClassId = self.PlayerClassName
+	local oldClassId = self.PlayerClassName or "default"
 	self:PlayerClassEvent("Off")
-	registry:RemoveAssignee(class.id, self)
+	registry:RemoveAssignee(oldClassId, self)
 
 	self.PlayerClassName = classId
 	self.subClass = class.subClasses[subClass] and subClass or "default"

@@ -54,11 +54,12 @@ if CLIENT then
 		local ply = net.ReadPlayer()
 		if not IsValid(ply) then return end
 
+		local oldClassId = ply.PlayerClassName or "default"
 		local classId = net.ReadString()
 		local class = registry:GetPlayerClass(classId)
 		if not class then return end
 
-		registry:RemoveAssignee(class.id, ply)
+		registry:RemoveAssignee(oldClassId, ply)
 		registry:AddAssignee(classId, ply)
 
 		local subClass = net.ReadString()
