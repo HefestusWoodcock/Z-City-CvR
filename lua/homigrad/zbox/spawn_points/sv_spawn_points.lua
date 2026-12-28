@@ -272,9 +272,6 @@ function Hook.PostCleanupMap()
 end
 
 local function ReadSpawnPoints(mapName)
-    local maps = ZBox.Maps
-    if not maps[mapName] then return { } end
-
     local fileName = dir .. mapName .. ".json"
     local gamePath = "DATA"
     if not file.Exists(fileName, gamePath) then return { } end
@@ -286,9 +283,6 @@ local function ReadSpawnPoints(mapName)
 end
 
 local function WriteSpawnPoints(mapName) 
-    local maps = ZBox.Maps
-    if not maps[mapName] then return end
-
     local mapData = GetSpawnPos()
     local content = util.TableToJSON(mapData, true)
 
